@@ -40,6 +40,8 @@
       --fs-title: 21px;
       --fs-party: 18px;
       --fs-amt: 19px;
+      --fs-tx-amt: 16.5px;
+      --amt-col-w: 108px;
       --fs-summary: 22px;
       --fs-sub: 13.5px;
       --fs-note: 15px;
@@ -50,6 +52,8 @@
       --fs-title: 18px;
       --fs-party: 15.5px;
       --fs-amt: 16.5px;
+      --fs-tx-amt: 15px;
+      --amt-col-w: 94px;
       --fs-summary: 19px;
       --fs-sub: 12px;
       --fs-note: 13.5px;
@@ -60,6 +64,8 @@
       --fs-title: 21px;
       --fs-party: 18px;
       --fs-amt: 19px;
+      --fs-tx-amt: 16.5px;
+      --amt-col-w: 108px;
       --fs-summary: 22px;
       --fs-sub: 13.5px;
       --fs-note: 15px;
@@ -70,6 +76,8 @@
       --fs-title: 23px;
       --fs-party: 20.5px;
       --fs-amt: 21.5px;
+      --fs-tx-amt: 18px;
+      --amt-col-w: 118px;
       --fs-summary: 24px;
       --fs-sub: 15px;
       --fs-note: 17px;
@@ -392,6 +400,8 @@
       font-size: var(--fs-amt);
       font-weight: 800;
       line-height: 1.2;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
     .party-tag {
       font-size: calc(var(--fs-sub) - 1px);
@@ -549,7 +559,7 @@
 
     .tx-header-row {
       display: grid;
-      grid-template-columns: 1fr 94px 94px;
+      grid-template-columns: minmax(0, 1fr) var(--amt-col-w) var(--amt-col-w);
       padding: 8px 12px;
       font-size: 12px;
       font-weight: 700;
@@ -559,7 +569,7 @@
       border-bottom: 1px solid var(--border);
     }
     .tx-header-row div:nth-child(2),
-    .tx-header-row div:nth-child(3) { text-align: right; }
+    .tx-header-row div:nth-child(3) { text-align: right; padding-right: 4px; }
 
     .tx-list {
       padding: 8px 10px 100px;
@@ -573,7 +583,7 @@
       border: 1px solid #EDF0F5;
       overflow: hidden;
       display: grid;
-      grid-template-columns: 1fr 96px 96px;
+      grid-template-columns: minmax(0, 1fr) var(--amt-col-w) var(--amt-col-w);
       cursor: pointer;
     }
     .tx-card:active { filter: brightness(0.97); }
@@ -614,16 +624,30 @@
       border-radius: 6px;
       background: #F3F4F6;
       color: #374151;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
     .tx-col {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding: 10px 9px;
-      font-size: calc(var(--fs-amt) - 2px);
+      padding: 10px 6px;
+      font-size: var(--fs-tx-amt);
       font-weight: 800;
-      word-break: break-all;
+      white-space: nowrap;
+      word-break: normal;
+      overflow: hidden;
+      letter-spacing: -0.35px;
+      font-variant-numeric: tabular-nums;
       text-align: right;
+    }
+    .amt-compact {
+      font-size: calc(var(--fs-tx-amt) - 2px) !important;
+      letter-spacing: -0.5px !important;
+    }
+    .amt-xcompact {
+      font-size: calc(var(--fs-tx-amt) - 3.5px) !important;
+      letter-spacing: -0.6px !important;
     }
     .tx-col-dr { background: #FFF5F5; color: var(--red); border-left: 1px solid #F3F4F6; }
     .tx-col-cr { background: #F0FDF4; color: var(--green); border-left: 1px solid #F3F4F6; }
@@ -767,8 +791,10 @@
       margin-bottom: 3px;
     }
     .report-tot-val {
-      font-size: var(--fs-amt);
+      font-size: calc(var(--fs-amt) - 1px);
       font-weight: 800;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
     .report-tx-list {
       background: #fff;
@@ -777,7 +803,7 @@
     }
     .report-row {
       display: grid;
-      grid-template-columns: 1fr 98px 98px;
+      grid-template-columns: minmax(0, 1fr) var(--amt-col-w) var(--amt-col-w);
       border-bottom: 1px solid #EDF0F5;
       cursor: pointer;
     }
@@ -814,11 +840,15 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding: 10px;
-      font-size: calc(var(--fs-amt) - 1px);
+      padding: 10px 6px;
+      font-size: var(--fs-tx-amt);
       font-weight: 800;
       text-align: right;
-      word-break: break-all;
+      white-space: nowrap;
+      word-break: normal;
+      overflow: hidden;
+      letter-spacing: -0.35px;
+      font-variant-numeric: tabular-nums;
     }
     .report-row-cr {
       background: #FFFFFF;
@@ -826,11 +856,15 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding: 10px;
-      font-size: calc(var(--fs-amt) - 1px);
+      padding: 10px 6px;
+      font-size: var(--fs-tx-amt);
       font-weight: 800;
       text-align: right;
-      word-break: break-all;
+      white-space: nowrap;
+      word-break: normal;
+      overflow: hidden;
+      letter-spacing: -0.35px;
+      font-variant-numeric: tabular-nums;
     }
     .btn-outline-blue {
       background: #fff;
@@ -1032,6 +1066,50 @@
       max-height: 240px;
     }
 
+    .confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,39,0.58);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .confirm-backdrop.open { display: flex; }
+    .confirm-box {
+      background: #fff;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 18px;
+      padding: 20px 18px 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+    }
+    .confirm-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .confirm-msg {
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .confirm-actions button {
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .toast {
       position: fixed;
       bottom: 84px;
@@ -1039,7 +1117,7 @@
       transform: translateX(-50%);
       background: #111827;
       color: #fff;
-      padding: 11px 18px;
+      padding: 11px 16px;
       border-radius: 999px;
       font-size: 14px;
       font-weight: 600;
@@ -1047,10 +1125,25 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s;
-      max-width: 90%;
+      max-width: 92%;
       text-align: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
     }
-    .toast.show { opacity: 1; }
+    .toast.show { opacity: 1; pointer-events: auto; }
+    .toast-undo-btn {
+      background: #FBBF24;
+      color: #111827;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body data-font="large">
@@ -1443,6 +1536,18 @@
       </div>
     </div>
 
+    <!-- ================= IN-APP CONFIRM DIALOG (NO BROWSER URL POPUP) ================= -->
+    <div id="confirmModal" class="confirm-backdrop">
+      <div class="confirm-box">
+        <div id="confirmTitle" class="confirm-title">Confirm</div>
+        <div id="confirmMsg" class="confirm-msg"></div>
+        <div class="confirm-actions">
+          <button type="button" class="btn-outline" id="btnConfirmCancel">Cancel</button>
+          <button type="button" class="btn-primary" id="btnConfirmOk">OK</button>
+        </div>
+      </div>
+    </div>
+
     <div id="toast" class="toast"></div>
   </div>
 
@@ -1673,12 +1778,34 @@
     }
 
     let toastTimer = null;
-    function showToast(msg) {
+    function showToast(msg, undoLabel = null, undoCallback = null, duration = 2600) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      el.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.appendChild(span);
+      if (undoLabel && typeof undoCallback === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toast-undo-btn';
+        btn.textContent = undoLabel;
+        btn.onclick = () => {
+          clearTimeout(toastTimer);
+          el.classList.remove('show');
+          undoCallback();
+        };
+        el.appendChild(btn);
+      }
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function amtSizeClass(formattedStr) {
+      if (!formattedStr) return '';
+      if (formattedStr.length >= 11) return ' amt-xcompact';
+      if (formattedStr.length >= 9) return ' amt-compact';
+      return '';
     }
 
     // =========================================================
@@ -1815,7 +1942,11 @@
     // =========================================================
     // 5. RENDER PARTY DETAIL SCREEN
     // =========================================================
-    function openParty(partyId) {
+    let modalStack = [];
+    let ignorePopCount = 0;
+    let confirmResolver = null;
+
+    function openParty(partyId, replaceModalState = false) {
       state.activePartyId = partyId;
       state.reportActive = false;
       document.getElementById('txSearchInput').value = '';
@@ -1824,7 +1955,13 @@
       document.getElementById('reportScreen').classList.remove('active');
       document.getElementById('partyScreen').classList.add('active');
       window.scrollTo(0, 0);
-      try { history.pushState({ view: 'party', partyId }, ''); } catch (e) {}
+      try {
+        if (replaceModalState && history.state && history.state.modal) {
+          history.replaceState({ view: 'party', partyId }, '');
+        } else {
+          history.pushState({ view: 'party', partyId }, '');
+        }
+      } catch (e) {}
       renderPartyDetail();
     }
 
@@ -1836,7 +1973,8 @@
       document.getElementById('homeScreen').classList.add('active');
       renderHome();
       if (!fromPop && history.state && history.state.view === 'party') {
-        try { history.back(); } catch (e) {}
+        ignorePopCount++;
+        try { history.back(); } catch (e) { ignorePopCount = Math.max(0, ignorePopCount - 1); }
       }
     }
 
@@ -1862,7 +2000,8 @@
       document.getElementById('partyScreen').classList.add('active');
       renderPartyDetail();
       if (!fromPop && history.state && history.state.view === 'report') {
-        try { history.back(); } catch (e) {}
+        ignorePopCount++;
+        try { history.back(); } catch (e) { ignorePopCount = Math.max(0, ignorePopCount - 1); }
       }
     }
 
@@ -1978,16 +2117,32 @@
               <div class="report-row-bal">Bal. ₹ ${formatINR(t.runBal)}${rbTag}</div>
               ${t.note ? `<div class="report-row-note">${escapeHtml(t.note)}</div>` : ''}
             </div>
-            <div class="report-row-dr">${t.type === 'debit' ? '₹ ' + formatINR(t.amount) : ''}</div>
-            <div class="report-row-cr">${t.type === 'credit' ? '₹ ' + formatINR(t.amount) : ''}</div>
+            <div class="report-row-dr${t.type === 'debit' ? amtSizeClass(formatINR(t.amount)) : ''}">${t.type === 'debit' ? '₹' + formatINR(t.amount) : ''}</div>
+            <div class="report-row-cr${t.type === 'credit' ? amtSizeClass(formatINR(t.amount)) : ''}">${t.type === 'credit' ? '₹' + formatINR(t.amount) : ''}</div>
           </div>`;
       }).join('');
     }
 
     window.addEventListener('popstate', () => {
-      const openModals = document.querySelectorAll('.modal-backdrop.open');
-      if (openModals.length > 0) {
-        openModals.forEach((m) => m.classList.remove('open'));
+      if (ignorePopCount > 0) {
+        ignorePopCount--;
+        return;
+      }
+      if (modalStack.length > 0) {
+        const topId = modalStack[modalStack.length - 1];
+        if (topId === 'confirmModal' && confirmResolver) {
+          const resolveFn = confirmResolver;
+          confirmResolver = null;
+          closeModal('confirmModal', true);
+          resolveFn(false);
+          return;
+        }
+        closeModal(topId, true);
+        return;
+      }
+      const fallbackModals = document.querySelectorAll('.modal-backdrop.open, .confirm-backdrop.open');
+      if (fallbackModals.length > 0) {
+        fallbackModals.forEach((m) => m.classList.remove('open'));
         return;
       }
       if (state.reportActive) {
@@ -2039,7 +2194,11 @@
         balEl.className = 'val-muted';
         balEl.textContent = '₹ 0';
       }
-      document.getElementById('detailEntryCount').textContent = `${chrono.length} entries`;
+      document.getElementById('detailEntryCount').textContent = `${chrono.length} ${chrono.length === 1 ? 'entry' : 'entries'}`;
+      const delPartyBtn = document.getElementById('btnDeleteParty');
+      if (delPartyBtn) {
+        delPartyBtn.style.display = chrono.length === 0 ? 'inline-flex' : 'none';
+      }
       document.getElementById('detailTotalDr').textContent = '₹ ' + formatINR(totDr);
       document.getElementById('detailTotalCr').textContent = '₹ ' + formatINR(totCr);
 
@@ -2071,8 +2230,8 @@
               ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
               <div class="tx-runbal" style="${rbColor}">Bal: ₹ ${formatINR(t.runBal)} ${rbTag}</div>
             </div>
-            <div class="tx-col tx-col-dr">${t.type === 'debit' ? '₹ ' + formatINR(t.amount) : ''}</div>
-            <div class="tx-col tx-col-cr">${t.type === 'credit' ? '₹ ' + formatINR(t.amount) : ''}</div>
+            <div class="tx-col tx-col-dr${t.type === 'debit' ? amtSizeClass(formatINR(t.amount)) : ''}">${t.type === 'debit' ? '₹' + formatINR(t.amount) : ''}</div>
+            <div class="tx-col tx-col-cr${t.type === 'credit' ? amtSizeClass(formatINR(t.amount)) : ''}">${t.type === 'credit' ? '₹' + formatINR(t.amount) : ''}</div>
           </div>`;
       }).join('');
     }
@@ -2080,8 +2239,39 @@
     // =========================================================
     // 6. CRUD: PARTIES & TRANSACTIONS
     // =========================================================
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const alreadyOpen = el.classList.contains('open');
+      el.classList.add('open');
+      if (!alreadyOpen) {
+        modalStack.push(id);
+        try { history.pushState({ modal: id }, ''); } catch (e) {}
+      }
+    }
+
+    function closeModal(id, fromPop = false) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+      const idx = modalStack.lastIndexOf(id);
+      if (idx >= 0) modalStack.splice(idx, 1);
+      if (!fromPop && history.state && history.state.modal === id) {
+        ignorePopCount++;
+        try { history.back(); } catch (e) { ignorePopCount = Math.max(0, ignorePopCount - 1); }
+      }
+    }
+
+    function customConfirm(title, msg, okText = 'OK', isDanger = false) {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMsg').textContent = msg;
+        const okBtn = document.getElementById('btnConfirmOk');
+        okBtn.textContent = okText;
+        okBtn.className = isDanger ? 'btn-red' : 'btn-primary';
+        openModal('confirmModal');
+      });
+    }
 
     function openPartyModal(partyId) {
       state.editingPartyId = partyId;
@@ -2114,16 +2304,16 @@
         const existing = state.parties.find((p) => p.name.toLowerCase() === name.toLowerCase());
         if (existing) {
           showToast('Yeh party pehle se maujood hai!');
-          closeModal('partyModal');
-          openParty(existing.id);
+          closeModal('partyModal', true);
+          openParty(existing.id, true);
           return;
         }
         const newParty = { id: makeId('p'), name, phone, createdAt: now, updatedAt: now };
         state.parties.push(newParty);
         await dbPut('parties', newParty);
-        closeModal('partyModal');
+        closeModal('partyModal', true);
         renderHome();
-        openParty(newParty.id);
+        openParty(newParty.id, true);
         showToast('Party added!');
         maybeAutoSync();
       }
@@ -2133,7 +2323,17 @@
       const party = state.parties.find((p) => p.id === state.activePartyId);
       if (!party) return;
       const txsToDel = state.transactions.filter((t) => t.partyId === party.id);
-      if (!confirm(`"${party.name}" aur iski ${txsToDel.length} entries Recycle Bin mein move karein? (30 din tak restore kar sakte hain)`)) return;
+      if (txsToDel.length > 0) {
+        showToast('Is party mein entries hain — sirf khaali (0 entries) party hi delete ho sakti hai.');
+        return;
+      }
+      const ok = await customConfirm(
+        'Delete Blank Party?',
+        `"${party.name}" mein koi entry nahi hai. Ise Recycle Bin mein move karein?`,
+        'Move to Bin',
+        true
+      );
+      if (!ok) return;
 
       const deletedAt = new Date().toISOString();
       const delParty = { ...party, deletedAt };
@@ -2236,7 +2436,6 @@
 
     async function deleteCurrentTx() {
       if (!state.editingTxId) return;
-      if (!confirm('Is entry ko Recycle Bin mein move karna hai? (30 din tak restore kar sakte hain)')) return;
       const tx = state.transactions.find((t) => t.id === state.editingTxId);
       if (!tx) return;
       const party = state.parties.find((p) => p.id === tx.partyId);
@@ -2253,7 +2452,8 @@
       closeModal('txModal');
       renderPartyDetail();
       if (state.reportActive) renderPartyReport();
-      showToast('Entry Recycle Bin mein move ho gayi (30 din safe)');
+      const deletedId = delTx.id;
+      showToast('Entry Recycle Bin mein gayi', 'UNDO', () => restoreDeletedTx(deletedId), 4500);
       maybeAutoSync();
     }
 
@@ -2406,7 +2606,8 @@
     }
 
     async function permanentlyDeleteTx(txId) {
-      if (!confirm('Is entry ko Recycle Bin se hamesha ke liye delete karein?')) return;
+      const ok = await customConfirm('Delete Forever?', 'Yeh entry Recycle Bin se hamesha ke liye delete ho jayegi.', 'Delete', true);
+      if (!ok) return;
       await dbDelete('deletedTransactions', txId);
       state.deletedTransactions = state.deletedTransactions.filter((t) => t.id !== txId);
       updateRecycleBadge();
@@ -2416,7 +2617,8 @@
     }
 
     async function permanentlyDeleteParty(partyId) {
-      if (!confirm('Is party ko Recycle Bin se hamesha ke liye delete karein?')) return;
+      const ok = await customConfirm('Delete Party Forever?', 'Yeh party Recycle Bin se hamesha ke liye delete ho jayegi.', 'Delete', true);
+      if (!ok) return;
       await dbDelete('deletedParties', partyId);
       state.deletedParties = state.deletedParties.filter((p) => p.id !== partyId);
       updateRecycleBadge();
@@ -3169,7 +3371,8 @@ function runMonthlyBackup() {
     async function pullFromGoogleSheet() {
       const url = (state.sheetUrl || '').trim();
       if (!url) { showToast('Pehle Google Apps Script URL paste karein'); return; }
-      if (!confirm('Google Sheet se data restore karein? Isse local data replace ho jayega.')) return;
+      const ok = await customConfirm('Restore from Google Sheet?', 'Google Sheet ka backup load hoga aur local data replace ho jayega.', 'Restore', false);
+      if (!ok) return;
       try {
         showToast('Google Sheet se data la rahe hain...');
         const resp = await fetch(url);
@@ -3358,7 +3561,19 @@ function runMonthlyBackup() {
         btn.addEventListener('click', () => closeModal(btn.dataset.close));
       });
       document.querySelectorAll('.modal-backdrop').forEach((bg) => {
-        bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+        bg.addEventListener('click', (e) => { if (e.target === bg) closeModal(bg.id); });
+      });
+      const finishConfirm = (val) => {
+        if (!confirmResolver) return;
+        const resolveFn = confirmResolver;
+        confirmResolver = null;
+        closeModal('confirmModal');
+        resolveFn(val);
+      };
+      document.getElementById('btnConfirmCancel').addEventListener('click', () => finishConfirm(false));
+      document.getElementById('btnConfirmOk').addEventListener('click', () => finishConfirm(true));
+      document.getElementById('confirmModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) finishConfirm(false);
       });
 
       document.getElementById('btnSaveParty').addEventListener('click', saveParty);
