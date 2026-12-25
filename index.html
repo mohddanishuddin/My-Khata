@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>My Khata — Personal Ledger</title>
+  <meta name="theme-color" content="#1248A0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="My Khata" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Offline-cached libraries for PDF & Excel export -->
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #1248A0;
+      --primary-dark: #0D357A;
+      --primary-light: #E8F0FE;
+      --bg: #F3F5F9;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --green: #15803D;
+      --green-bg: #EAF7EE;
+      --red: #C81E1E;
+      --red-bg: #FDECEC;
+      --accent: #B81D5B;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(17, 24, 39, 0.06);
+
+      /* Default Font Scale: LARGE */
+      --fs-base: 16px;
+      --fs-title: 21px;
+      --fs-party: 18px;
+      --fs-amt: 19px;
+      --fs-summary: 22px;
+      --fs-sub: 13.5px;
+      --fs-note: 15px;
+    }
+
+    body[data-font="normal"] {
+      --fs-base: 14.5px;
+      --fs-title: 18px;
+      --fs-party: 15.5px;
+      --fs-amt: 16.5px;
+      --fs-summary: 19px;
+      --fs-sub: 12px;
+      --fs-note: 13.5px;
+    }
+
+    body[data-font="large"] {
+      --fs-base: 16px;
+      --fs-title: 21px;
+      --fs-party: 18px;
+      --fs-amt: 19px;
+      --fs-summary: 22px;
+      --fs-sub: 13.5px;
+      --fs-note: 15px;
+    }
+
+    body[data-font="xl"] {
+      --fs-base: 18px;
+      --fs-title: 23px;
+      --fs-party: 20.5px;
+      --fs-amt: 21.5px;
+      --fs-summary: 24px;
+      --fs-sub: 15px;
+      --fs-note: 17px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--fs-base);
+      min-height: 100%;
+      overscroll-behavior-y: contain;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 14px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .app-title {
+      font-size: var(--fs-title);
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ADE80;
+      flex-shrink: 0;
+    }
+    .status-dot.offline { background: #FBBF24; }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.16);
+      border: none;
+      color: #fff;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .icon-btn:active { background: rgba(255,255,255,0.28); }
+
+    /* Install Banner */
+    .install-bar {
+      background: #FEF3C7;
+      color: #92400E;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      border-bottom: 1px solid #FDE68A;
+    }
+    .install-bar.show { display: flex; }
+    .install-bar button {
+      background: #1248A0;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Summary Hero */
+    .hero-wrap {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary) 62%, var(--bg) 62%, var(--bg) 100%);
+      padding: 4px 12px 10px;
+    }
+    .summary-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid rgba(18,72,160,0.08);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .summary-col {
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .summary-col:first-child {
+      border-right: 1px solid var(--border);
+    }
+    .summary-label {
+      font-size: var(--fs-sub);
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .summary-val {
+      font-size: var(--fs-summary);
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .val-green { color: var(--green); }
+    .val-red { color: var(--red); }
+    .val-muted { color: var(--muted); }
+
+    .summary-footer {
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: #FAFBFE;
+    }
+    .summary-footer-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 11px 8px;
+      color: var(--primary);
+      font-size: var(--fs-sub);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .summary-footer-btn + .summary-footer-btn {
+      border-left: 1px solid var(--border);
+    }
+    .summary-footer-btn:active { background: var(--primary-light); }
+
+    /* Search & Sort Toolbar */
+    .controls-wrap {
+      padding: 6px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 46px;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: var(--fs-base);
+      color: var(--text);
+      padding-left: 8px;
+    }
+    .sort-select {
+      height: 46px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 10px;
+      font-size: var(--fs-sub);
+      font-weight: 700;
+      color: var(--primary);
+      outline: none;
+      max-width: 155px;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: var(--fs-sub);
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .meta-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 14px 6px;
+      font-size: var(--fs-sub);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Party List */
+    .party-list {
+      padding: 0 10px 95px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .party-card {
+      background: var(--card);
+      border-radius: 13px;
+      padding: 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(17,24,39,0.04);
+      border: 1px solid #EDF0F5;
+      cursor: pointer;
+    }
+    .party-card:active { background: #F8FAFF; }
+    .party-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .party-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .party-name {
+      font-size: var(--fs-party);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .party-sub {
+      font-size: var(--fs-sub);
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .party-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .party-bal {
+      font-size: var(--fs-amt);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .party-tag {
+      font-size: calc(var(--fs-sub) - 1px);
+      font-weight: 600;
+      margin-top: 3px;
+      color: var(--muted);
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      bottom: 20px;
+      right: max(18px, calc(50% - 252px));
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(184,29,91,0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 25;
+    }
+    .fab:active { transform: scale(0.97); }
+
+    /* Empty State */
+    .empty-box {
+      background: var(--card);
+      margin: 16px 12px;
+      padding: 28px 18px;
+      border-radius: 16px;
+      text-align: center;
+      border: 1px dashed #CBD5E1;
+    }
+    .empty-box h3 { margin: 0 0 8px; font-size: 20px; }
+    .empty-box p { margin: 0 0 16px; color: var(--muted); line-height: 1.5; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-green {
+      background: #15803D;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-red {
+      background: #C81E1E;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Party Detail Screen */
+    .screen { display: none; flex-direction: column; min-height: 100vh; }
+    .screen.active { display: flex; }
+
+    .party-hero {
+      background: var(--primary);
+      padding: 2px 12px 14px;
+    }
+    .party-balance-card {
+      background: #fff;
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .party-totals-strip {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      font-size: var(--fs-sub);
+      font-weight: 700;
+    }
+    .party-actions-bar {
+      background: #fff;
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .party-actions-bar .btn-green {
+      flex: 1;
+      padding: 11px 12px;
+      font-size: var(--fs-sub);
+    }
+    .party-actions-bar .btn-outline {
+      padding: 10px 12px;
+      font-size: var(--fs-sub);
+    }
+
+    .tx-header-row {
+      display: grid;
+      grid-template-columns: 1fr 94px 94px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .tx-header-row div:nth-child(2),
+    .tx-header-row div:nth-child(3) { text-align: right; }
+
+    .tx-list {
+      padding: 8px 10px 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tx-card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #EDF0F5;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 96px 96px;
+      cursor: pointer;
+    }
+    .tx-card:active { filter: brightness(0.97); }
+    .tx-main {
+      padding: 11px 10px;
+      min-width: 0;
+    }
+    .tx-date-line {
+      font-size: calc(var(--fs-sub) - 0.5px);
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mode-pill {
+      background: #EEF2FF;
+      color: #3730A3;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tx-note {
+      font-size: var(--fs-note);
+      color: var(--text);
+      margin-top: 4px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .tx-runbal {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #F3F4F6;
+      color: #374151;
+    }
+    .tx-col {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 10px 9px;
+      font-size: calc(var(--fs-amt) - 2px);
+      font-weight: 800;
+      word-break: break-all;
+      text-align: right;
+    }
+    .tx-col-dr { background: #FFF5F5; color: var(--red); border-left: 1px solid #F3F4F6; }
+    .tx-col-cr { background: #F0FDF4; color: var(--green); border-left: 1px solid #F3F4F6; }
+
+    .bottom-dual-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      z-index: 30;
+    }
+    .bottom-dual-bar button {
+      padding: 14px 10px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    /* Modals & Drawers */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,39,0.55);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 540px;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .close-btn {
+      background: #F3F4F6;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label {
+      display: block;
+      font-size: var(--fs-sub);
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 12px;
+      font-size: var(--fs-base);
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      background: #fff;
+    }
+    .form-control:focus { border-color: var(--primary); }
+    .amount-input {
+      font-size: 28px;
+      font-weight: 800;
+      text-align: left;
+      padding: 14px;
+    }
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .toggle-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 11px;
+      border-radius: 11px;
+      font-size: var(--fs-base);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-btn.active-red { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+    .toggle-btn.active-green { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+    .toggle-btn.active-blue { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    .settings-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .settings-card h4 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--primary-dark);
+    }
+    .settings-card p {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-row > * { flex: 1; }
+
+    .safe-badge {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .code-pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 240px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body data-font="large">
+  <div class="app-shell">
+
+    <!-- ================= HOME SCREEN ================= -->
+    <div id="homeScreen" class="screen active">
+      <div class="topbar">
+        <div class="topbar-left">
+          <div id="onlineDot" class="status-dot" title="Online"></div>
+          <div id="headerTitle" class="app-title">My Khata</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnFontCycle" title="Change Font Size">Aa</button>
+          <button class="icon-btn" id="btnOpenSettings" title="Backup & Settings">⚙️</button>
+        </div>
+      </div>
+
+      <div id="installBar" class="install-bar">
+        <span>Home screen par app install karein (100% offline)</span>
+        <button id="btnInstallApp">Install App</button>
+      </div>
+
+      <div class="hero-wrap">
+        <div class="summary-card">
+          <div class="summary-grid">
+            <div class="summary-col">
+              <div class="summary-label">You will give</div>
+              <div id="sumGive" class="summary-val val-green">₹ 0</div>
+            </div>
+            <div class="summary-col">
+              <div class="summary-label">You will get</div>
+              <div id="sumGet" class="summary-val val-red">₹ 0</div>
+            </div>
+          </div>
+          <div class="summary-footer">
+            <button class="summary-footer-btn" id="btnOpenReports">📊 Reports &amp; Excel</button>
+            <button class="summary-footer-btn" id="btnQuickSync">☁️ Backup / Sync</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-wrap">
+        <div class="search-row">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="searchParty" placeholder="Search party name..." autocomplete="off" />
+          </div>
+          <select id="sortSelect" class="sort-select" title="Sort Order (Fixed)">
+            <option value="highest">Highest Amt</option>
+            <option value="recent">Most Recent</option>
+            <option value="name">Name (A-Z)</option>
+            <option value="least">Least Amt</option>
+            <option value="oldest">Oldest</option>
+          </select>
+        </div>
+
+        <div class="chip-row" id="filterChips">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="get">You will get</button>
+          <button class="chip" data-filter="give">You will give</button>
+          <button class="chip" data-filter="settled">Settled</button>
+        </div>
+      </div>
+
+      <div class="meta-strip">
+        <span id="metaSortLabel">Sorted: Highest Amount (Fixed)</span>
+        <span id="metaCountLabel">0 parties</span>
+      </div>
+
+      <div id="partyList" class="party-list"></div>
+
+      <button class="fab" id="btnAddParty">+ ADD PARTY</button>
+    </div>
+
+    <!-- ================= PARTY LEDGER SCREEN ================= -->
+    <div id="partyScreen" class="screen">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="btnBackHome" style="padding:0 8px;">←</button>
+          <div id="detailPartyName" class="app-title">Party Name</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnEditParty" title="Edit Party">✏️</button>
+          <button class="icon-btn" id="btnDeleteParty" title="Delete Party">🗑️</button>
+        </div>
+      </div>
+
+      <div class="party-hero">
+        <div class="party-balance-card">
+          <div>
+            <div id="detailBalLabel" style="font-size:var(--fs-sub);color:var(--muted);font-weight:700;">Net Balance</div>
+            <div id="detailBalValue" style="font-size:var(--fs-summary);font-weight:800;">₹ 0</div>
+          </div>
+          <div style="text-align:right;font-size:var(--fs-sub);color:var(--muted);font-weight:600;">
+            <div id="detailEntryCount">0 entries</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="party-totals-strip">
+        <span class="val-red">Gave (-): <span id="detailTotalDr">₹ 0</span></span>
+        <span class="val-green">Got (+): <span id="detailTotalCr">₹ 0</span></span>
+      </div>
+
+      <div class="party-actions-bar">
+        <button class="btn-green" id="btnSharePartyPdf">📄 WhatsApp / Share PDF</button>
+        <button class="btn-outline" id="btnDownloadPartyPdf" title="Download PDF">⬇️ PDF</button>
+        <button class="btn-outline" id="btnToggleTxSearch" title="Search notes">🔍</button>
+      </div>
+
+      <div id="txSearchWrap" style="display:none;padding:8px 12px;background:#fff;border-bottom:1px solid var(--border);">
+        <input type="text" id="txSearchInput" class="form-control" placeholder="Search details / amount / date..." style="padding:9px 12px;" />
+      </div>
+
+      <div class="tx-header-row">
+        <div>Entries &amp; Details</div>
+        <div>You Gave</div>
+        <div>You Got</div>
+      </div>
+
+      <div id="txList" class="tx-list"></div>
+
+      <div class="bottom-dual-bar">
+        <button class="btn-red" id="btnYouGave">YOU GAVE ₹</button>
+        <button class="btn-green" id="btnYouGot">YOU GOT ₹</button>
+      </div>
+    </div>
+
+    <!-- ================= ADD / EDIT PARTY MODAL ================= -->
+    <div id="partyModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div id="partyModalTitle" class="modal-title">Add New Party</div>
+          <button class="close-btn" data-close="partyModal">✕</button>
+        </div>
+        <div class="form-group">
+          <label>Party / Head Name *</label>
+          <input type="text" id="inputPartyName" class="form-control" placeholder="e.g. Jamal Bhai, Godown ROI, ZAKAT" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number (Optional)</label>
+          <input type="tel" id="inputPartyPhone" class="form-control" placeholder="+91 98XXXXXXXX" />
+        </div>
+        <button class="btn-primary" id="btnSaveParty" style="width:100%;">Save Party</button>
+      </div>
+    </div>
+
+    <!-- ================= ADD / EDIT TRANSACTION MODAL ================= -->
+    <div id="txModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div id="txModalTitle" class="modal-title">Add Entry</div>
+          <button class="close-btn" data-close="txModal">✕</button>
+        </div>
+
+        <div class="form-group">
+          <label>Transaction Type</label>
+          <div class="toggle-group">
+            <button type="button" id="toggleDebit" class="toggle-btn">YOU GAVE (Debit -)</button>
+            <button type="button" id="toggleCredit" class="toggle-btn">YOU GOT (Credit +)</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Amount (₹) *</label>
+          <input type="number" step="0.01" inputmode="decimal" id="inputTxAmount" class="form-control amount-input" placeholder="0" />
+        </div>
+
+        <div class="btn-row">
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="inputTxDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Payment Mode</label>
+            <select id="inputTxMode" class="form-control">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Details / Description</label>
+          <textarea id="inputTxNote" class="form-control" rows="3" placeholder="e.g. cash diye, rent, gpay..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-outline" id="btnDeleteTx" style="display:none;color:var(--red);border-color:#FCA5A5;">🗑️ Delete</button>
+          <button class="btn-primary" id="btnSaveTx" style="flex:2;">Save Entry</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= REPORTS & EXCEL MODAL ================= -->
+    <div id="reportsModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">Reports &amp; Export</div>
+          <button class="close-btn" data-close="reportsModal">✕</button>
+        </div>
+
+        <div class="settings-card">
+          <h4>Overall Summary</h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;">
+            <div><strong>Total Parties:</strong> <span id="repParties">0</span></div>
+            <div><strong>Total Entries:</strong> <span id="repEntries">0</span></div>
+            <div class="val-red"><strong>Total Debit (-):</strong><br><span id="repTotalDr">₹ 0</span></div>
+            <div class="val-green"><strong>Total Credit (+):</strong><br><span id="repTotalCr">₹ 0</span></div>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:16px;font-weight:800;">
+            Net Balance: <span id="repNetBal">₹ 0</span>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn-green" id="btnExportExcel">📗 Export Master Excel (.xlsx)</button>
+          <button class="btn-primary" id="btnExportAllPdf">📄 Export All-Transactions PDF</button>
+          <button class="btn-secondary" id="btnExportCsv">📑 Export Cashbook CSV (Transactions.csv)</button>
+          <button class="btn-outline" id="btnExportJson">💾 Download Full Offline Backup (.json)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SETTINGS, IMPORT & CLOUD SYNC MODAL ================= -->
+    <div id="settingsModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">Settings &amp; Backup</div>
+          <button class="close-btn" data-close="settingsModal">✕</button>
+        </div>
+
+        <div class="safe-badge">
+          🔒 <strong>Data Safe Guarantee:</strong> Aapka poora data phone ke private <strong>IndexedDB</strong> storage mein save hota hai. GitHub par <code>index.html</code> update karne se aapka data kabhi delete nahi hota.
+        </div>
+
+        <div class="settings-card">
+          <h4>1. Import Data (Transactions.csv / Backup JSON)</h4>
+          <p>Apna Cashbook folder ka <strong>Transactions.csv</strong> (2,890 entries) ya purana <strong>.json</strong> backup 1-tap mein load karein.</p>
+          <input type="file" id="fileImportInput" accept=".csv,.json,text/csv,application/json" style="display:none;" />
+          <div class="btn-stack">
+            <button class="btn-primary" id="btnTriggerImport">📥 Import Transactions.csv / Backup</button>
+          </div>
+          <div id="importPreviewBox" style="display:none;margin-top:10px;padding:10px;background:#fff;border:1px solid var(--border);border-radius:10px;font-size:13.5px;"></div>
+        </div>
+
+        <div class="settings-card">
+          <h4>2. Display &amp; PDF Header</h4>
+          <div class="form-group">
+            <label>Font Size</label>
+            <div class="toggle-group" style="grid-template-columns:1fr 1fr 1fr;">
+              <button type="button" class="toggle-btn font-opt" data-size="normal">Normal</button>
+              <button type="button" class="toggle-btn font-opt" data-size="large">Large</button>
+              <button type="button" class="toggle-btn font-opt" data-size="xl">XL</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Your Name / Phone (PDF Header mein dikhega)</label>
+            <input type="text" id="inputOwnerLabel" class="form-control" placeholder="e.g. My Khata or Phone No." />
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h4>3. Google Sheets Cloud Auto-Backup (Optional)</h4>
+          <p>Apni private Google Sheet ka Apps Script Web App URL daalein — har entry automatic Google Drive Sheet mein save hogi.</p>
+          <div class="form-group">
+            <input type="url" id="inputSheetUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:10px;cursor:pointer;">
+            <input type="checkbox" id="chkAutoSync" style="width:18px;height:18px;" />
+            Har entry save hone par auto-sync karein
+          </label>
+          <div class="btn-row" style="margin-bottom:8px;">
+            <button class="btn-green" id="btnPushSheet">☁️ Sync Now</button>
+            <button class="btn-outline" id="btnPullSheet">⬇️ Restore Sheet</button>
+          </div>
+          <button class="btn-secondary" id="btnShowGasCode" style="width:100%;">📋 Google Apps Script Code Dekhein</button>
+          <div id="syncStatusText" style="margin-top:8px;font-size:12.5px;color:var(--muted);"></div>
+        </div>
+
+        <div class="settings-card" style="border-color:#FECACA;background:#FFF5F5;">
+          <h4 style="color:var(--red);">Danger Zone</h4>
+          <button class="btn-outline" id="btnClearAllData" style="width:100%;color:var(--red);border-color:#FCA5A5;">Clear All Local Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= GAS CODE MODAL ================= -->
+    <div id="gasModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">Google Sheets Sync Script</div>
+          <button class="close-btn" data-close="gasModal">✕</button>
+        </div>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:0;line-height:1.45;">
+          1. Google Drive mein nayi <strong>Google Sheet</strong> kholein.<br>
+          2. <strong>Extensions → Apps Script</strong> kholein, purana code hata kar yeh paste karein.<br>
+          3. <strong>Deploy → New Deployment → Web App</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>) aur URL yahan Settings mein paste kar dein.
+        </p>
+        <pre id="gasCodePre" class="code-pre"></pre>
+        <button class="btn-primary" id="btnCopyGas" style="width:100%;margin-top:10px;">📋 Copy Code</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. INDEXEDDB STORAGE (Persistent across GitHub updates!)
+    // =========================================================
+    const DB_NAME = 'MyKhataDB';
+    const DB_VERSION = 1;
+    let db = null;
+
+    let state = {
+      parties: [],
+      transactions: [],
+      activePartyId: null,
+      editingPartyId: null,
+      editingTxId: null,
+      txType: 'debit',
+      filter: 'all',
+      sort: localStorage.getItem('mk_sort') || 'highest',
+      font: localStorage.getItem('mk_font') || 'large',
+      ownerLabel: localStorage.getItem('mk_owner') || '',
+      sheetUrl: localStorage.getItem('mk_sheet_url') || '',
+      autoSync: localStorage.getItem('mk_auto_sync') === 'true',
+      lastSync: localStorage.getItem('mk_last_sync') || '',
+      pendingImport: null
+    };
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('parties')) {
+            d.createObjectStore('parties', { keyPath: 'id' });
+          }
+          if (!d.objectStoreNames.contains('transactions')) {
+            const txStore = d.createObjectStore('transactions', { keyPath: 'id' });
+            txStore.createIndex('partyId', 'partyId', { unique: false });
+          }
+        };
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(storeName, obj) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(obj);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function dbDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function dbBulkReplace(parties, transactions) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['parties', 'transactions'], 'readwrite');
+        const pStore = tx.objectStore('parties');
+        const tStore = tx.objectStore('transactions');
+        pStore.clear();
+        tStore.clear();
+        for (const p of parties) pStore.put(p);
+        for (const t of transactions) tStore.put(t);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function dbBulkPut(parties, transactions) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(['parties', 'transactions'], 'readwrite');
+        const pStore = tx.objectStore('parties');
+        const tStore = tx.objectStore('transactions');
+        for (const p of parties) pStore.put(p);
+        for (const t of transactions) tStore.put(t);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadAllData() {
+      const [parties, transactions] = await Promise.all([
+        dbGetAll('parties'),
+        dbGetAll('transactions')
+      ]);
+      state.parties = parties;
+      state.transactions = transactions;
+    }
+
+    // =========================================================
+    // 2. HELPERS & FORMATTING
+    // =========================================================
+    const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+    function formatINR(num, forceDecimals = false) {
+      const val = round2(Math.abs(num));
+      const hasDec = Math.abs(val - Math.round(val)) > 0.001;
+      const opts = forceDecimals || hasDec
+        ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        : { minimumFractionDigits: 0, maximumFractionDigits: 0 };
+      return val.toLocaleString('en-IN', opts);
+    }
+
+    function getInitials(name) {
+      const parts = (name || '?').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[c]);
+    }
+
+    function makeId(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const dPart = iso.slice(0, 10);
+      const [y, m, d] = dPart.split('-').map(Number);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      if (!y || !m || !d) return dPart;
+      return `${String(d).padStart(2,'0')} ${months[m - 1]} ${y}`;
+    }
+
+    function formatRelative(iso) {
+      if (!iso) return 'No entries';
+      const d = new Date(iso.slice(0, 10) + 'T00:00:00');
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((today - d) / 86400000);
+      if (diffDays <= 0) return 'Today';
+      if (diffDays === 1) return 'Yesterday';
+      if (diffDays < 30) return `${diffDays} days ago`;
+      if (diffDays < 365) return `${Math.floor(diffDays / 30)} mo ago`;
+      return formatShortDate(iso);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // =========================================================
+    // 3. LEDGER CALCULATIONS
+    // =========================================================
+    function computePartyStats() {
+      const map = new Map();
+      for (const p of state.parties) {
+        map.set(p.id, {
+          ...p,
+          debit: 0,
+          credit: 0,
+          net: 0,
+          count: 0,
+          lastDate: '',
+          firstDate: ''
+        });
+      }
+      for (const t of state.transactions) {
+        const rec = map.get(t.partyId);
+        if (!rec) continue;
+        if (t.type === 'credit') rec.credit = round2(rec.credit + t.amount);
+        else rec.debit = round2(rec.debit + t.amount);
+        rec.count += 1;
+        if (!rec.lastDate || t.date > rec.lastDate) rec.lastDate = t.date;
+        if (!rec.firstDate || t.date < rec.firstDate) rec.firstDate = t.date;
+      }
+      for (const rec of map.values()) {
+        rec.net = round2(rec.credit - rec.debit);
+      }
+      return Array.from(map.values());
+    }
+
+    // =========================================================
+    // 4. RENDER HOME SCREEN
+    // =========================================================
+    function renderHome() {
+      const stats = computePartyStats();
+      let totalGive = 0; // sum of positive net (Credit > Debit)
+      let totalGet = 0;  // sum of negative net (Debit > Credit)
+      for (const p of stats) {
+        if (p.net > 0.004) totalGive = round2(totalGive + p.net);
+        else if (p.net < -0.004) totalGet = round2(totalGet + Math.abs(p.net));
+      }
+
+      document.getElementById('sumGive').textContent = '₹ ' + formatINR(totalGive);
+      document.getElementById('sumGet').textContent = '₹ ' + formatINR(totalGet);
+
+      const q = (document.getElementById('searchParty').value || '').trim().toLowerCase();
+      let list = stats.filter((p) => {
+        if (q && !p.name.toLowerCase().includes(q)) return false;
+        if (state.filter === 'get') return p.net < -0.004;
+        if (state.filter === 'give') return p.net > 0.004;
+        if (state.filter === 'settled') return Math.abs(p.net) <= 0.004;
+        return true;
+      });
+
+      const s = state.sort;
+      list.sort((a, b) => {
+        if (s === 'highest') {
+          const diff = Math.abs(b.net) - Math.abs(a.net);
+          if (Math.abs(diff) > 0.001) return diff;
+          return (b.lastDate || '').localeCompare(a.lastDate || '') || a.name.localeCompare(b.name);
+        }
+        if (s === 'least') {
+          const aZero = Math.abs(a.net) <= 0.004 ? 1 : 0;
+          const bZero = Math.abs(b.net) <= 0.004 ? 1 : 0;
+          if (aZero !== bZero) return aZero - bZero;
+          const diff = Math.abs(a.net) - Math.abs(b.net);
+          if (Math.abs(diff) > 0.001) return diff;
+          return a.name.localeCompare(b.name);
+        }
+        if (s === 'recent') {
+          return (b.lastDate || '').localeCompare(a.lastDate || '') || a.name.localeCompare(b.name);
+        }
+        if (s === 'oldest') {
+          return (a.lastDate || '9999').localeCompare(b.lastDate || '9999') || a.name.localeCompare(b.name);
+        }
+        return a.name.localeCompare(b.name);
+      });
+
+      const sortNames = {
+        highest: 'Highest Amount (Fixed)',
+        recent: 'Most Recent',
+        name: 'Name (A-Z)',
+        least: 'Least Amount',
+        oldest: 'Oldest'
+      };
+      document.getElementById('metaSortLabel').textContent = 'Sorted: ' + (sortNames[s] || 'Highest Amount');
+      document.getElementById('metaCountLabel').textContent = `${list.length} of ${stats.length} parties`;
+
+      const container = document.getElementById('partyList');
+      if (stats.length === 0) {
+        container.innerHTML = `
+          <div class="empty-box">
+            <h3>Welcome to My Khata</h3>
+            <p>Aapka ad-free personal ledger ready hai. Apna purana <strong>Transactions.csv</strong> (2,890 entries) 1-tap mein import karein ya naya party add karein.</p>
+            <div class="btn-stack">
+              <button class="btn-primary" onclick="openSettingsAndImport()">📥 Import Transactions.csv</button>
+              <button class="btn-secondary" onclick="openPartyModal(null)">+ Add First Party</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-box"><p>Koi matching party nahi mili.</p></div>`;
+        return;
+      }
+
+      const html = list.map((p) => {
+        const isGive = p.net > 0.004;
+        const isGet = p.net < -0.004;
+        const balClass = isGive ? 'val-green' : (isGet ? 'val-red' : 'val-muted');
+        const tagText = isGive ? 'You will give' : (isGet ? 'You will get' : 'Settled');
+        return `
+          <div class="party-card" data-party-id="${escapeHtml(p.id)}">
+            <div class="party-left">
+              <div class="avatar">${escapeHtml(getInitials(p.name))}</div>
+              <div class="party-info">
+                <div class="party-name">${escapeHtml(p.name)}</div>
+                <div class="party-sub">${escapeHtml(formatRelative(p.lastDate))} • ${p.count} entries</div>
+              </div>
+            </div>
+            <div class="party-right">
+              <div class="party-bal ${balClass}">₹ ${formatINR(p.net)}</div>
+              <div class="party-tag">${tagText}</div>
+            </div>
+          </div>`;
+      }).join('');
+      container.innerHTML = html;
+    }
+
+    // =========================================================
+    // 5. RENDER PARTY DETAIL SCREEN
+    // =========================================================
+    function openParty(partyId) {
+      state.activePartyId = partyId;
+      document.getElementById('txSearchInput').value = '';
+      document.getElementById('txSearchWrap').style.display = 'none';
+      document.getElementById('homeScreen').classList.remove('active');
+      document.getElementById('partyScreen').classList.add('active');
+      window.scrollTo(0, 0);
+      try { history.pushState({ view: 'party', partyId }, ''); } catch (e) {}
+      renderPartyDetail();
+    }
+
+    function backToHome(fromPop = false) {
+      state.activePartyId = null;
+      document.getElementById('partyScreen').classList.remove('active');
+      document.getElementById('homeScreen').classList.add('active');
+      renderHome();
+      if (!fromPop && history.state && history.state.view === 'party') {
+        try { history.back(); } catch (e) {}
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      const openModals = document.querySelectorAll('.modal-backdrop.open');
+      if (openModals.length > 0) {
+        openModals.forEach((m) => m.classList.remove('open'));
+        return;
+      }
+      if (state.activePartyId) {
+        backToHome(true);
+      }
+    });
+
+    function getPartyTransactionsChrono(partyId) {
+      const txs = state.transactions
+        .filter((t) => t.partyId === partyId)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)));
+      let run = 0;
+      return txs.map((t) => {
+        run = t.type === 'credit' ? round2(run + t.amount) : round2(run - t.amount);
+        return { ...t, runBal: run };
+      });
+    }
+
+    function renderPartyDetail() {
+      const party = state.parties.find((p) => p.id === state.activePartyId);
+      if (!party) { backToHome(); return; }
+
+      document.getElementById('detailPartyName').textContent = party.name;
+
+      const chrono = getPartyTransactionsChrono(party.id);
+      let totDr = 0, totCr = 0;
+      for (const t of chrono) {
+        if (t.type === 'credit') totCr = round2(totCr + t.amount);
+        else totDr = round2(totDr + t.amount);
+      }
+      const net = round2(totCr - totDr);
+
+      const balEl = document.getElementById('detailBalValue');
+      const lblEl = document.getElementById('detailBalLabel');
+      if (net > 0.004) {
+        lblEl.textContent = 'You will give (Cr)';
+        balEl.className = 'val-green';
+        balEl.textContent = '₹ ' + formatINR(net);
+      } else if (net < -0.004) {
+        lblEl.textContent = 'You will get (Dr)';
+        balEl.className = 'val-red';
+        balEl.textContent = '₹ ' + formatINR(net);
+      } else {
+        lblEl.textContent = 'Settled';
+        balEl.className = 'val-muted';
+        balEl.textContent = '₹ 0';
+      }
+      document.getElementById('detailEntryCount').textContent = `${chrono.length} entries`;
+      document.getElementById('detailTotalDr').textContent = '₹ ' + formatINR(totDr);
+      document.getElementById('detailTotalCr').textContent = '₹ ' + formatINR(totCr);
+
+      const q = (document.getElementById('txSearchInput').value || '').trim().toLowerCase();
+      // Display newest first
+      const displayList = chrono.slice().reverse().filter((t) => {
+        if (!q) return true;
+        return (t.note || '').toLowerCase().includes(q) ||
+               String(t.amount).includes(q) ||
+               formatShortDate(t.date).toLowerCase().includes(q);
+      });
+
+      const txListEl = document.getElementById('txList');
+      if (displayList.length === 0) {
+        txListEl.innerHTML = `<div class="empty-box"><p>Koi entry nahi mili. Neeche <strong>YOU GAVE</strong> ya <strong>YOU GOT</strong> se entry add karein.</p></div>`;
+        return;
+      }
+
+      txListEl.innerHTML = displayList.map((t) => {
+        const rbTag = t.runBal > 0.004 ? 'Cr' : (t.runBal < -0.004 ? 'Dr' : '');
+        const rbColor = t.runBal > 0.004 ? 'color:#15803D;background:#EAF7EE;' : (t.runBal < -0.004 ? 'color:#C81E1E;background:#FDECEC;' : '');
+        return `
+          <div class="tx-card" data-tx-id="${escapeHtml(t.id)}">
+            <div class="tx-main">
+              <div class="tx-date-line">
+                <span>${escapeHtml(formatShortDate(t.date))}</span>
+                <span class="mode-pill">${escapeHtml(t.mode || 'Cash')}</span>
+              </div>
+              ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
+              <div class="tx-runbal" style="${rbColor}">Bal: ₹ ${formatINR(t.runBal)} ${rbTag}</div>
+            </div>
+            <div class="tx-col tx-col-dr">${t.type === 'debit' ? '₹ ' + formatINR(t.amount) : ''}</div>
+            <div class="tx-col tx-col-cr">${t.type === 'credit' ? '₹ ' + formatINR(t.amount) : ''}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // =========================================================
+    // 6. CRUD: PARTIES & TRANSACTIONS
+    // =========================================================
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openPartyModal(partyId) {
+      state.editingPartyId = partyId;
+      const party = partyId ? state.parties.find((p) => p.id === partyId) : null;
+      document.getElementById('partyModalTitle').textContent = party ? 'Edit Party' : 'Add New Party';
+      document.getElementById('inputPartyName').value = party ? party.name : '';
+      document.getElementById('inputPartyPhone').value = party ? (party.phone || '') : '';
+      openModal('partyModal');
+      setTimeout(() => document.getElementById('inputPartyName').focus(), 120);
+    }
+
+    async function saveParty() {
+      const name = document.getElementById('inputPartyName').value.trim();
+      const phone = document.getElementById('inputPartyPhone').value.trim();
+      if (!name) { showToast('Party ka naam likhein'); return; }
+
+      const now = new Date().toISOString();
+      if (state.editingPartyId) {
+        const idx = state.parties.findIndex((p) => p.id === state.editingPartyId);
+        if (idx >= 0) {
+          state.parties[idx] = { ...state.parties[idx], name, phone, updatedAt: now };
+          await dbPut('parties', state.parties[idx]);
+          closeModal('partyModal');
+          if (state.activePartyId === state.editingPartyId) renderPartyDetail();
+          renderHome();
+          showToast('Party updated!');
+          maybeAutoSync();
+        }
+      } else {
+        const existing = state.parties.find((p) => p.name.toLowerCase() === name.toLowerCase());
+        if (existing) {
+          showToast('Yeh party pehle se maujood hai!');
+          closeModal('partyModal');
+          openParty(existing.id);
+          return;
+        }
+        const newParty = { id: makeId('p'), name, phone, createdAt: now, updatedAt: now };
+        state.parties.push(newParty);
+        await dbPut('parties', newParty);
+        closeModal('partyModal');
+        renderHome();
+        openParty(newParty.id);
+        showToast('Party added!');
+        maybeAutoSync();
+      }
+    }
+
+    async function deleteCurrentParty() {
+      const party = state.parties.find((p) => p.id === state.activePartyId);
+      if (!party) return;
+      const txCount = state.transactions.filter((t) => t.partyId === party.id).length;
+      if (!confirm(`"${party.name}" aur iski saari ${txCount} entries permanently delete karein?`)) return;
+
+      const txsToDel = state.transactions.filter((t) => t.partyId === party.id);
+      for (const t of txsToDel) await dbDelete('transactions', t.id);
+      await dbDelete('parties', party.id);
+
+      state.transactions = state.transactions.filter((t) => t.partyId !== party.id);
+      state.parties = state.parties.filter((p) => p.id !== party.id);
+      showToast('Party deleted');
+      backToHome();
+      maybeAutoSync();
+    }
+
+    function setTxTypeUI(type) {
+      state.txType = type;
+      const drBtn = document.getElementById('toggleDebit');
+      const crBtn = document.getElementById('toggleCredit');
+      drBtn.className = 'toggle-btn' + (type === 'debit' ? ' active-red' : '');
+      crBtn.className = 'toggle-btn' + (type === 'credit' ? ' active-green' : '');
+    }
+
+    function openTxModal(type, txId = null) {
+      state.editingTxId = txId;
+      const tx = txId ? state.transactions.find((t) => t.id === txId) : null;
+      const finalType = tx ? tx.type : type;
+      setTxTypeUI(finalType);
+
+      document.getElementById('txModalTitle').textContent = tx ? 'Edit Entry' : (finalType === 'debit' ? 'You Gave (Debit)' : 'You Got (Credit)');
+      document.getElementById('inputTxAmount').value = tx ? tx.amount : '';
+      document.getElementById('inputTxDate').value = tx ? tx.date.slice(0, 10) : todayISO();
+      document.getElementById('inputTxMode').value = tx ? (tx.mode || 'Cash') : 'Cash';
+      document.getElementById('inputTxNote').value = tx ? (tx.note || '') : '';
+      document.getElementById('btnDeleteTx').style.display = tx ? 'inline-flex' : 'none';
+      openModal('txModal');
+      if (!tx) setTimeout(() => document.getElementById('inputTxAmount').focus(), 120);
+    }
+
+    async function saveTx() {
+      const amt = round2(parseFloat(document.getElementById('inputTxAmount').value));
+      const dStr = document.getElementById('inputTxDate').value || todayISO();
+      const mode = document.getElementById('inputTxMode').value || 'Cash';
+      const note = document.getElementById('inputTxNote').value.trim();
+
+      if (!amt || amt <= 0) { showToast('Sahi amount daalein'); return; }
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+
+      if (state.editingTxId) {
+        const idx = state.transactions.findIndex((t) => t.id === state.editingTxId);
+        if (idx >= 0) {
+          const old = state.transactions[idx];
+          const keepTime = old.date.slice(0, 10) === dStr ? old.date.slice(11) : `${timeStr}.000`;
+          const updated = {
+            ...old,
+            type: state.txType,
+            amount: amt,
+            date: `${dStr}T${keepTime}`,
+            mode,
+            note,
+            updatedAt: now.toISOString()
+          };
+          state.transactions[idx] = updated;
+          await dbPut('transactions', updated);
+          closeModal('txModal');
+          renderPartyDetail();
+          showToast('Entry updated!');
+          maybeAutoSync();
+        }
+      } else {
+        const newTx = {
+          id: makeId('t'),
+          partyId: state.activePartyId,
+          type: state.txType,
+          amount: amt,
+          date: `${dStr}T${timeStr}.000`,
+          mode,
+          note,
+          createdAt: now.toISOString(),
+          updatedAt: now.toISOString()
+        };
+        state.transactions.push(newTx);
+        await dbPut('transactions', newTx);
+        closeModal('txModal');
+        renderPartyDetail();
+        showToast('Entry saved!');
+        maybeAutoSync();
+      }
+    }
+
+    async function deleteCurrentTx() {
+      if (!state.editingTxId) return;
+      if (!confirm('Is entry ko delete karna hai?')) return;
+      await dbDelete('transactions', state.editingTxId);
+      state.transactions = state.transactions.filter((t) => t.id !== state.editingTxId);
+      closeModal('txModal');
+      renderPartyDetail();
+      showToast('Entry deleted');
+      maybeAutoSync();
+    }
+
+    // =========================================================
+    // 7. CSV & JSON IMPORTER (Exact Cashbook Transactions.csv)
+    // =========================================================
+    function parseCSV(text) {
+      // Remove UTF-8 BOM
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (text[i + 1] === '"') { field += '"'; i++; }
+            else { inQuotes = false; }
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r') {
+            if (text[i + 1] === '\n') i++;
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else if (ch === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows.filter((r) => r.some((c) => c.trim() !== ''));
+    }
+
+    function normalizeDateStr(raw) {
+      const s = (raw || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+        return s.length >= 19 ? s : `${s.slice(0,10)}T09:00:00.000`;
+      }
+      // Handle DD-Mon-YYYY (e.g. 02-Feb-2017)
+      const m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[-\s](\d{4})$/);
+      if (m) {
+        const months = {jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+        const mon = months[m[2].toLowerCase()] || '01';
+        return `${m[3]}-${mon}-${m[1].padStart(2,'0')}T09:00:00.000`;
+      }
+      return `${todayISO()}T09:00:00.000`;
+    }
+
+    function parseImportedFile(fileName, content) {
+      if (fileName.toLowerCase().endsWith('.json')) {
+        const data = JSON.parse(content);
+        if (!Array.isArray(data.parties) || !Array.isArray(data.transactions)) {
+          throw new Error('Invalid JSON backup format');
+        }
+        return { parties: data.parties, transactions: data.transactions };
+      }
+
+      const rows = parseCSV(content);
+      if (rows.length < 2) throw new Error('CSV file khaali hai');
+      const headers = rows[0].map((h) => h.trim().toLowerCase());
+
+      const colIdx = (names) => {
+        for (const n of names) {
+          const i = headers.indexOf(n);
+          if (i >= 0) return i;
+        }
+        return -1;
+      };
+
+      const iDate = colIdx(['transaction date', 'date']);
+      const iName = colIdx(['account name', 'name', 'client name', 'party']);
+      const iAmt = colIdx(['total amount', 'amount']);
+      const iCrDr = colIdx(['credit/debit', 'type']);
+      const iDebit = colIdx(['debit (-)', 'debit(-)']);
+      const iCredit = colIdx(['credit (+)', 'credit(+)']);
+      const iNote = colIdx(['note', 'details', 'description']);
+      const iMode = colIdx(['payment mode', 'mode']);
+
+      if (iName < 0 || iDate < 0) {
+        throw new Error('CSV mein Account Name / Date column nahi mila');
+      }
+
+      const partyMap = new Map();
+      const parties = [];
+      const transactions = [];
+      const now = new Date().toISOString();
+
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        const pName = (cols[iName] || '').trim();
+        if (!pName) continue;
+
+        let pObj = partyMap.get(pName);
+        if (!pObj) {
+          pObj = { id: 'p_' + (parties.length + 1), name: pName, phone: '', createdAt: now, updatedAt: now };
+          partyMap.set(pName, pObj);
+          parties.push(pObj);
+        }
+
+        let amount = 0;
+        let type = 'debit';
+
+        if (iAmt >= 0 && iCrDr >= 0) {
+          amount = round2(parseFloat((cols[iAmt] || '0').replace(/,/g, '')));
+          const v = (cols[iCrDr] || '').trim().toLowerCase();
+          type = (v === '1' || v === 'credit' || v === 'cr') ? 'credit' : 'debit';
+        } else if (iDebit >= 0 && iCredit >= 0) {
+          const dr = round2(parseFloat((cols[iDebit] || '0').replace(/,/g, '')));
+          const cr = round2(parseFloat((cols[iCredit] || '0').replace(/,/g, '')));
+          if (cr > 0) { amount = cr; type = 'credit'; }
+          else { amount = dr; type = 'debit'; }
+        }
+        if (amount <= 0) continue;
+
+        transactions.push({
+          id: 't_' + r,
+          partyId: pObj.id,
+          date: normalizeDateStr(cols[iDate]),
+          amount,
+          type,
+          note: iNote >= 0 ? (cols[iNote] || '').trim() : '',
+          mode: iMode >= 0 && (cols[iMode] || '').trim() ? (cols[iMode] || '').trim() : 'Cash',
+          createdAt: now,
+          updatedAt: now
+        });
+      }
+      return { parties, transactions };
+    }
+
+    function handleImportFileSelected(e) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = parseImportedFile(file.name, reader.result);
+          state.pendingImport = parsed;
+
+          let dr = 0, cr = 0;
+          for (const t of parsed.transactions) {
+            if (t.type === 'credit') cr = round2(cr + t.amount);
+            else dr = round2(dr + t.amount);
+          }
+          const net = round2(cr - dr);
+          const box = document.getElementById('importPreviewBox');
+          box.style.display = 'block';
+          box.innerHTML = `
+            <div style="font-weight:800;color:#15803D;margin-bottom:6px;">✅ File Verified: ${escapeHtml(file.name)}</div>
+            <div>Parties: <strong>${parsed.parties.length}</strong> | Entries: <strong>${parsed.transactions.length}</strong></div>
+            <div>Total Debit: <strong>₹ ${formatINR(dr, true)}</strong></div>
+            <div>Total Credit: <strong>₹ ${formatINR(cr, true)}</strong></div>
+            <div style="margin-bottom:10px;">Net Balance: <strong>₹ ${formatINR(net, true)} ${net >= 0 ? 'Cr' : 'Dr'}</strong></div>
+            <div class="btn-row">
+              <button class="btn-primary" onclick="confirmImport('replace')">Replace All Data</button>
+              <button class="btn-outline" onclick="confirmImport('cancel')">Cancel</button>
+            </div>`;
+        } catch (err) {
+          showToast('Import error: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function confirmImport(mode) {
+      const box = document.getElementById('importPreviewBox');
+      if (mode === 'cancel' || !state.pendingImport) {
+        state.pendingImport = null;
+        box.style.display = 'none';
+        return;
+      }
+      const { parties, transactions } = state.pendingImport;
+      await dbBulkReplace(parties, transactions);
+      state.parties = parties;
+      state.transactions = transactions;
+      state.pendingImport = null;
+      box.style.display = 'none';
+      closeModal('settingsModal');
+      renderHome();
+      showToast(`Imported ${parties.length} parties & ${transactions.length} entries!`);
+    }
+
+    // =========================================================
+    // 8. KHATABOOK-STYLE PARTY PDF + WHATSAPP SHARE
+    // =========================================================
+    function buildPartyPdf(partyId) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF library load ho rahi hai — 1 baar internet on karke app kholein.');
+        return null;
+      }
+      const party = state.parties.find((p) => p.id === partyId);
+      if (!party) return null;
+
+      const chrono = getPartyTransactionsChrono(party.id);
+      let totDr = 0, totCr = 0;
+      for (const t of chrono) {
+        if (t.type === 'credit') totCr = round2(totCr + t.amount);
+        else totDr = round2(totDr + t.amount);
+      }
+      const net = round2(totCr - totDr);
+      const firstD = chrono.length ? formatShortDate(chrono[0].date) : formatShortDate(todayISO());
+      const lastD = chrono.length ? formatShortDate(chrono[chrono.length - 1].date) : formatShortDate(todayISO());
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'p', unit: 'pt', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+
+      // Top Royal Blue Header Strip
+      doc.setFillColor(18, 72, 160);
+      doc.rect(0, 0, pageW, 44, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(state.ownerLabel || 'My Khata', 28, 27);
+      doc.text('My Khata Statement', pageW - 28, 27, { align: 'right' });
+
+      // Party Title & Range
+      doc.setTextColor(17, 24, 39);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text(`${party.name} Statement`, pageW / 2, 72, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(107, 114, 128);
+      doc.text(`(${firstD} - ${lastD})`, pageW / 2, 88, { align: 'center' });
+
+      // Summary Box (4 columns like Khatabook)
+      const boxX = 28, boxY = 102, boxW = pageW - 56, boxH = 54;
+      doc.setDrawColor(215, 222, 232);
+      doc.setFillColor(250, 251, 254);
+      doc.roundedRect(boxX, boxY, boxW, boxH, 5, 5, 'FD');
+
+      const colW = boxW / 4;
+      const labels = ['Opening Balance', 'Total Debit(-)', 'Total Credit(+)', 'Net Balance'];
+      const netSub = net > 0.004 ? 'Cr (You will give)' : (net < -0.004 ? 'Dr (You will get)' : 'Settled');
+      const vals = [
+        'Rs. 0.00',
+        'Rs. ' + formatINR(totDr, true),
+        'Rs. ' + formatINR(totCr, true),
+        'Rs. ' + formatINR(net, true) + (net > 0.004 ? ' Cr' : (net < -0.004 ? ' Dr' : ''))
+      ];
+
+      for (let i = 0; i < 4; i++) {
+        const cx = boxX + i * colW + 10;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(107, 114, 128);
+        doc.text(labels[i], cx, boxY + 18);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        if (i === 3) {
+          if (net > 0.004) doc.setTextColor(21, 128, 61);
+          else if (net < -0.004) doc.setTextColor(200, 30, 30);
+          else doc.setTextColor(17, 24, 39);
+        } else {
+          doc.setTextColor(17, 24, 39);
+        }
+        doc.text(vals[i], cx, boxY + 35);
+        if (i === 3) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7.5);
+          doc.setTextColor(107, 114, 128);
+          doc.text(netSub, cx, boxY + 46);
+        }
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(55, 65, 81);
+      doc.text(`No. of Entries: ${chrono.length}`, 28, 174);
+
+      // Group entries month-wise with monthly totals
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const shortMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const bodyRows = [];
+
+      let curYM = '';
+      let mDr = 0, mCr = 0;
+      const flushMonth = (ym) => {
+        if (!ym) return;
+        const mIdx = parseInt(ym.slice(5, 7), 10) - 1;
+        bodyRows.push([
+          { content: `${monthNames[mIdx]} Total`, colSpan: 2, styles: { fontStyle: 'bold', fillColor: [243, 245, 249], textColor: [17, 24, 39] } },
+          { content: formatINR(mDr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [243, 245, 249] } },
+          { content: formatINR(mCr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [243, 245, 249] } },
+          { content: '', styles: { fillColor: [243, 245, 249] } }
+        ]);
+      };
+
+      for (const t of chrono) {
+        const ym = t.date.slice(0, 7);
+        if (ym !== curYM) {
+          if (curYM) flushMonth(curYM);
+          curYM = ym;
+          mDr = 0; mCr = 0;
+          const y = ym.slice(0, 4);
+          const mIdx = parseInt(ym.slice(5, 7), 10) - 1;
+          bodyRows.push([
+            { content: `${monthNames[mIdx]} ${y}`, colSpan: 5, styles: { fontStyle: 'bold', fillColor: [232, 240, 254], textColor: [18, 72, 160], fontSize: 9.5 } }
+          ]);
+        }
+
+        if (t.type === 'credit') mCr = round2(mCr + t.amount);
+        else mDr = round2(mDr + t.amount);
+
+        const day = t.date.slice(8, 10);
+        const mIdx = parseInt(t.date.slice(5, 7), 10) - 1;
+        const balSuffix = t.runBal > 0.004 ? ' Cr' : (t.runBal < -0.004 ? ' Dr' : '');
+        const balColor = t.runBal > 0.004 ? [21, 128, 61] : (t.runBal < -0.004 ? [200, 30, 30] : [55, 65, 81]);
+        const detailText = (t.note || '-') + (t.mode && t.mode !== 'Cash' ? ` [${t.mode}]` : '');
+
+        bodyRows.push([
+          `${day} ${shortMonths[mIdx]}`,
+          detailText,
+          { content: t.type === 'debit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fillColor: [253, 236, 236], textColor: [153, 27, 27] } },
+          { content: t.type === 'credit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fillColor: [234, 247, 238], textColor: [22, 101, 52] } },
+          { content: formatINR(t.runBal, true) + balSuffix, styles: { halign: 'right', fontStyle: 'bold', textColor: balColor } }
+        ]);
+      }
+      if (curYM) flushMonth(curYM);
+
+      // Grand Total Row
+      bodyRows.push([
+        { content: 'Grand Total', colSpan: 2, styles: { fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(totDr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(totCr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(net, true) + (net > 0.004 ? ' Cr' : (net < -0.004 ? ' Dr' : '')), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } }
+      ]);
+
+      doc.autoTable({
+        startY: 184,
+        margin: { left: 28, right: 28, bottom: 38 },
+        head: [['Date', 'Details', 'Debit(-)', 'Credit(+)', 'Balance']],
+        body: bodyRows,
+        theme: 'grid',
+        styles: { font: 'helvetica', fontSize: 8.8, cellPadding: 5, lineColor: [229, 231, 235], lineWidth: 0.5, valign: 'middle' },
+        headStyles: { fillColor: [243, 244, 246], textColor: [17, 24, 39], fontStyle: 'bold', lineColor: [209, 213, 219] },
+        columnStyles: {
+          0: { cellWidth: 52 },
+          1: { cellWidth: 'auto' },
+          2: { cellWidth: 78, halign: 'right' },
+          3: { cellWidth: 78, halign: 'right' },
+          4: { cellWidth: 92, halign: 'right' }
+        },
+        didDrawPage: () => {}
+      });
+
+      const totalPages = doc.internal.getNumberOfPages();
+      const pageH = doc.internal.pageSize.getHeight();
+      for (let p = 1; p <= totalPages; p++) {
+        doc.setPage(p);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120);
+        doc.text(`Generated: ${formatShortDate(todayISO())}`, 28, pageH - 18);
+        doc.text(`Page ${p} of ${totalPages}`, pageW - 28, pageH - 18, { align: 'right' });
+      }
+
+      const safeName = party.name.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Party';
+      const fileName = `${safeName}_Statement_${todayISO()}.pdf`;
+      return { doc, fileName, party, net };
+    }
+
+    async function shareOrDownloadPartyPdf(shareMode) {
+      const res = buildPartyPdf(state.activePartyId);
+      if (!res) return;
+      const { doc, fileName, party, net } = res;
+      const blob = doc.output('blob');
+
+      if (shareMode && navigator.share && navigator.canShare) {
+        const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare({ files: [pdfFile] })) {
+          try {
+            const netTxt = net > 0.004 ? `Rs. ${formatINR(net)} Cr` : (net < -0.004 ? `Rs. ${formatINR(net)} Dr` : 'Settled (Rs. 0)');
+            await navigator.share({
+              files: [pdfFile],
+              title: `${party.name} Statement`,
+              text: `${party.name} Hisab Statement — Net Balance: ${netTxt}`
+            });
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+      }
+      doc.save(fileName);
+      showToast('PDF downloaded! WhatsApp par attach kar dein.');
+    }
+
+    // =========================================================
+    // 9. ALL REPORTS, EXCEL (.xlsx), CSV & JSON BACKUP
+    // =========================================================
+    function openReportsModal() {
+      const stats = computePartyStats();
+      let dr = 0, cr = 0;
+      for (const p of stats) {
+        dr = round2(dr + p.debit);
+        cr = round2(cr + p.credit);
+      }
+      const net = round2(cr - dr);
+      document.getElementById('repParties').textContent = stats.length;
+      document.getElementById('repEntries').textContent = state.transactions.length;
+      document.getElementById('repTotalDr').textContent = '₹ ' + formatINR(dr, true);
+      document.getElementById('repTotalCr').textContent = '₹ ' + formatINR(cr, true);
+      const netEl = document.getElementById('repNetBal');
+      netEl.textContent = '₹ ' + formatINR(net, true) + (net >= 0 ? ' Cr' : ' Dr');
+      netEl.className = net >= 0 ? 'val-green' : 'val-red';
+      openModal('reportsModal');
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function exportMasterExcel() {
+      if (!window.XLSX) {
+        showToast('Excel library load ho rahi hai — 1 baar internet on karke kholein.');
+        return;
+      }
+      const stats = computePartyStats().sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
+      const partyNameById = new Map(state.parties.map((p) => [p.id, p.name]));
+
+      const sumRows = stats.map((p) => ({
+        'Account Name': p.name,
+        'Entries': p.count,
+        'Total Debit (-)': p.debit,
+        'Total Credit (+)': p.credit,
+        'Net (Cr - Dr)': p.net,
+        'Status': Math.abs(p.net) <= 0.004 ? 'Settled' : (p.net > 0 ? 'You will give (Cr)' : 'You will get (Dr)')
+      }));
+
+      const chronoAll = state.transactions.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const txRows = chronoAll.map((t, idx) => ({
+        'Sr No': idx + 1,
+        'Date': formatShortDate(t.date),
+        'Account Name': partyNameById.get(t.partyId) || '',
+        'Details': t.note || '',
+        'Debit (-)': t.type === 'debit' ? t.amount : 0,
+        'Credit (+)': t.type === 'credit' ? t.amount : 0,
+        'Type': t.type === 'credit' ? 'Credit' : 'Debit',
+        'Payment Mode': t.mode || 'Cash'
+      }));
+
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.json_to_sheet(sumRows);
+      const ws2 = XLSX.utils.json_to_sheet(txRows);
+      XLSX.utils.book_append_sheet(wb, ws1, 'Account Summary');
+      XLSX.utils.book_append_sheet(wb, ws2, 'All Transactions');
+      XLSX.writeFile(wb, `My_Khata_Master_${todayISO()}.xlsx`);
+      showToast('Excel (.xlsx) downloaded!');
+    }
+
+    function exportAllPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF library load nahi hui.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'p', unit: 'pt', format: 'a4' });
+      const stats = computePartyStats().sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
+      let totDr = 0, totCr = 0;
+      stats.forEach((p) => { totDr = round2(totDr + p.debit); totCr = round2(totCr + p.credit); });
+      const net = round2(totCr - totDr);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(15);
+      doc.text('My Khata — Complete Account Summary', 28, 36);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(`Date: ${formatShortDate(todayISO())} | Parties: ${stats.length} | Entries: ${state.transactions.length}`, 28, 52);
+
+      const rows = stats.map((p) => [
+        p.name,
+        String(p.count),
+        formatINR(p.debit, true),
+        formatINR(p.credit, true),
+        formatINR(p.net, true) + (p.net > 0.004 ? ' Cr' : (p.net < -0.004 ? ' Dr' : ''))
+      ]);
+      rows.push([
+        { content: 'GRAND TOTAL', styles: { fontStyle: 'bold' } },
+        { content: String(state.transactions.length), styles: { fontStyle: 'bold' } },
+        { content: formatINR(totDr, true), styles: { fontStyle: 'bold', halign: 'right' } },
+        { content: formatINR(totCr, true), styles: { fontStyle: 'bold', halign: 'right' } },
+        { content: formatINR(net, true) + (net >= 0 ? ' Cr' : ' Dr'), styles: { fontStyle: 'bold', halign: 'right' } }
+      ]);
+
+      doc.autoTable({
+        startY: 66,
+        margin: { left: 28, right: 28 },
+        head: [['Account Name', 'Entries', 'Debit(-)', 'Credit(+)', 'Net Balance']],
+        body: rows,
+        styles: { fontSize: 9, cellPadding: 5 },
+        headStyles: { fillColor: [18, 72, 160] },
+        columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } }
+      });
+      doc.save(`My_Khata_Summary_${todayISO()}.pdf`);
+      showToast('Summary PDF downloaded!');
+    }
+
+    function csvEscape(v) {
+      const s = String(v == null ? '' : v);
+      if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function exportCashbookCsv() {
+      const partyNameById = new Map(state.parties.map((p) => [p.id, p.name]));
+      const partyNumId = new Map(state.parties.map((p, idx) => [p.id, idx + 1]));
+      const chrono = state.transactions.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const lines = [
+        'Transaction Id,Transaction Date,Invoice No,Account Id,Account Name,Discount,Total Amount,Credit/Debit,Is Reminder,ReminderDate,Note,Current Due,Payment Mode'
+      ];
+      chrono.forEach((t, idx) => {
+        lines.push([
+          idx + 1,
+          t.date,
+          0,
+          partyNumId.get(t.partyId) || 1,
+          partyNameById.get(t.partyId) || '',
+          '0.0',
+          t.amount.toFixed(2),
+          t.type === 'credit' ? 1 : 0,
+          0,
+          t.date.slice(0, 10),
+          t.note || '',
+          '',
+          t.mode || 'Cash'
+        ].map(csvEscape).join(','));
+      });
+      const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      triggerBlobDownload(blob, `Transactions_${todayISO()}.csv`);
+      showToast('Transactions.csv downloaded!');
+    }
+
+    function exportJsonBackup() {
+      const payload = {
+        app: 'My Khata PWA',
+        exportedAt: new Date().toISOString(),
+        parties: state.parties,
+        transactions: state.transactions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerBlobDownload(blob, `My_Khata_Backup_${todayISO()}.json`);
+      showToast('Full JSON backup saved!');
+    }
+
+    // =========================================================
+    // 10. GOOGLE SHEETS AUTO-SYNC (Optional Cloud Backup)
+    // =========================================================
+    const GAS_TEMPLATE = `function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('MyKhataBackup') || ss.insertSheet('MyKhataBackup');
+  sheet.clearContents();
+  sheet.appendRow(['Type','Id','PartyId','NameOrDate','Amount','CrDr','Mode','Note']);
+  var rows = [];
+  (data.parties || []).forEach(function(p){
+    rows.push(['PARTY', p.id, '', p.name, '', '', p.phone || '', '']);
+  });
+  (data.transactions || []).forEach(function(t){
+    rows.push(['TX', t.id, t.partyId, t.date, t.amount, t.type, t.mode || 'Cash', t.note || '']);
+  });
+  if (rows.length > 0) sheet.getRange(2, 1, rows.length, 8).setValues(rows);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: rows.length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('MyKhataBackup');
+  if (!sheet) return ContentService.createTextOutput(JSON.stringify({ parties: [], transactions: [] }))
+    .setMimeType(ContentService.MimeType.JSON);
+  var vals = sheet.getDataRange().getValues();
+  var parties = [], transactions = [];
+  for (var i = 1; i < vals.length; i++) {
+    var r = vals[i];
+    if (r[0] === 'PARTY') parties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || '') });
+    else if (r[0] === 'TX') transactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || '') });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ parties: parties, transactions: transactions }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    async function pushToGoogleSheet(silent = false) {
+      const url = (state.sheetUrl || '').trim();
+      if (!url) {
+        if (!silent) showToast('Pehle Google Apps Script URL paste karein');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (!silent) showToast('Offline hain — net aate hi sync karein');
+        return;
+      }
+      try {
+        if (!silent) showToast('Google Sheet par backup bhej rahe hain...');
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ parties: state.parties, transactions: state.transactions })
+        });
+        state.lastSync = new Date().toLocaleString('en-IN');
+        localStorage.setItem('mk_last_sync', state.lastSync);
+        updateSyncStatusUI();
+        if (!silent) showToast('Google Sheet sync complete!');
+      } catch (err) {
+        if (!silent) showToast('Sync failed: ' + err.message);
+      }
+    }
+
+    async function pullFromGoogleSheet() {
+      const url = (state.sheetUrl || '').trim();
+      if (!url) { showToast('Pehle Google Apps Script URL paste karein'); return; }
+      if (!confirm('Google Sheet se data restore karein? Isse local data replace ho jayega.')) return;
+      try {
+        showToast('Google Sheet se data la rahe hain...');
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (!Array.isArray(data.parties) || !Array.isArray(data.transactions)) {
+          throw new Error('Sheet mein valid backup nahi mila');
+        }
+        await dbBulkReplace(data.parties, data.transactions);
+        state.parties = data.parties;
+        state.transactions = data.transactions;
+        closeModal('settingsModal');
+        renderHome();
+        showToast(`Restored ${data.parties.length} parties & ${data.transactions.length} entries!`);
+      } catch (err) {
+        showToast('Restore failed: ' + err.message);
+      }
+    }
+
+    function maybeAutoSync() {
+      if (state.autoSync && state.sheetUrl && navigator.onLine) {
+        pushToGoogleSheet(true);
+      }
+    }
+
+    function updateSyncStatusUI() {
+      const el = document.getElementById('syncStatusText');
+      if (el) {
+        el.textContent = state.lastSync ? `Last synced: ${state.lastSync}` : 'Abhi cloud sync configured nahi hai.';
+      }
+    }
+
+    // =========================================================
+    // 11. FONT & UI SETTINGS
+    // =========================================================
+    function applyFont(size) {
+      state.font = size;
+      document.body.setAttribute('data-font', size);
+      localStorage.setItem('mk_font', size);
+      document.querySelectorAll('.font-opt').forEach((btn) => {
+        btn.className = 'toggle-btn font-opt' + (btn.dataset.size === size ? ' active-blue' : '');
+      });
+    }
+
+    function openSettingsAndImport() {
+      openSettings();
+      document.getElementById('fileImportInput').click();
+    }
+
+    function openSettings() {
+      document.getElementById('inputOwnerLabel').value = state.ownerLabel;
+      document.getElementById('inputSheetUrl').value = state.sheetUrl;
+      document.getElementById('chkAutoSync').checked = state.autoSync;
+      applyFont(state.font);
+      updateSyncStatusUI();
+      openModal('settingsModal');
+    }
+
+    // =========================================================
+    // 12. PWA INSTALL & SERVICE WORKER
+    // =========================================================
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBar').classList.add('show');
+    });
+
+    function updateOnlineStatus() {
+      const dot = document.getElementById('onlineDot');
+      if (navigator.onLine) {
+        dot.classList.remove('offline');
+        dot.title = 'Online';
+      } else {
+        dot.classList.add('offline');
+        dot.title = 'Offline Mode';
+      }
+    }
+
+    // =========================================================
+    // 13. BOOTSTRAP & EVENT WIRING
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyFont(state.font);
+      document.getElementById('sortSelect').value = state.sort;
+      document.getElementById('gasCodePre').textContent = GAS_TEMPLATE;
+      updateOnlineStatus();
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      await openDB();
+      await loadAllData();
+      renderHome();
+
+      // Top bar & Home events
+      document.getElementById('btnFontCycle').addEventListener('click', () => {
+        const order = ['normal', 'large', 'xl'];
+        const next = order[(order.indexOf(state.font) + 1) % order.length];
+        applyFont(next);
+        showToast('Font: ' + next.toUpperCase());
+      });
+
+      document.getElementById('btnOpenSettings').addEventListener('click', openSettings);
+      document.getElementById('btnQuickSync').addEventListener('click', openSettings);
+      document.getElementById('btnOpenReports').addEventListener('click', openReportsModal);
+      document.getElementById('btnAddParty').addEventListener('click', () => openPartyModal(null));
+
+      document.getElementById('btnInstallApp').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('installBar').classList.remove('show');
+      });
+
+      document.getElementById('searchParty').addEventListener('input', renderHome);
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        localStorage.setItem('mk_sort', state.sort);
+        renderHome();
+      });
+
+      document.getElementById('filterChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === btn));
+        renderHome();
+      });
+
+      document.getElementById('partyList').addEventListener('click', (e) => {
+        const card = e.target.closest('.party-card');
+        if (card) openParty(card.dataset.partyId);
+      });
+
+      // Party Detail events
+      document.getElementById('btnBackHome').addEventListener('click', backToHome);
+      document.getElementById('btnEditParty').addEventListener('click', () => openPartyModal(state.activePartyId));
+      document.getElementById('btnDeleteParty').addEventListener('click', deleteCurrentParty);
+      document.getElementById('btnYouGave').addEventListener('click', () => openTxModal('debit'));
+      document.getElementById('btnYouGot').addEventListener('click', () => openTxModal('credit'));
+      document.getElementById('btnSharePartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(true));
+      document.getElementById('btnDownloadPartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(false));
+      document.getElementById('btnToggleTxSearch').addEventListener('click', () => {
+        const w = document.getElementById('txSearchWrap');
+        w.style.display = w.style.display === 'none' ? 'block' : 'none';
+        if (w.style.display === 'block') document.getElementById('txSearchInput').focus();
+      });
+      document.getElementById('txSearchInput').addEventListener('input', renderPartyDetail);
+      document.getElementById('txList').addEventListener('click', (e) => {
+        const card = e.target.closest('.tx-card');
+        if (card) openTxModal('debit', card.dataset.txId);
+      });
+
+      // Modals
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+        bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+      });
+
+      document.getElementById('btnSaveParty').addEventListener('click', saveParty);
+      document.getElementById('toggleDebit').addEventListener('click', () => setTxTypeUI('debit'));
+      document.getElementById('toggleCredit').addEventListener('click', () => setTxTypeUI('credit'));
+      document.getElementById('btnSaveTx').addEventListener('click', saveTx);
+      document.getElementById('btnDeleteTx').addEventListener('click', deleteCurrentTx);
+
+      // Reports exports
+      document.getElementById('btnExportExcel').addEventListener('click', exportMasterExcel);
+      document.getElementById('btnExportAllPdf').addEventListener('click', exportAllPdf);
+      document.getElementById('btnExportCsv').addEventListener('click', exportCashbookCsv);
+      document.getElementById('btnExportJson').addEventListener('click', exportJsonBackup);
+
+      // Settings events
+      document.getElementById('btnTriggerImport').addEventListener('click', () => {
+        document.getElementById('fileImportInput').click();
+      });
+      document.getElementById('fileImportInput').addEventListener('change', handleImportFileSelected);
+
+      document.querySelectorAll('.font-opt').forEach((btn) => {
+        btn.addEventListener('click', () => applyFont(btn.dataset.size));
+      });
+
+      document.getElementById('inputOwnerLabel').addEventListener('change', (e) => {
+        state.ownerLabel = e.target.value.trim();
+        localStorage.setItem('mk_owner', state.ownerLabel);
+        showToast('PDF header updated');
+      });
+
+      document.getElementById('inputSheetUrl').addEventListener('change', (e) => {
+        state.sheetUrl = e.target.value.trim();
+        localStorage.setItem('mk_sheet_url', state.sheetUrl);
+      });
+      document.getElementById('chkAutoSync').addEventListener('change', (e) => {
+        state.autoSync = e.target.checked;
+        localStorage.setItem('mk_auto_sync', String(state.autoSync));
+      });
+      document.getElementById('btnPushSheet').addEventListener('click', () => pushToGoogleSheet(false));
+      document.getElementById('btnPullSheet').addEventListener('click', pullFromGoogleSheet);
+      document.getElementById('btnShowGasCode').addEventListener('click', () => openModal('gasModal'));
+      document.getElementById('btnCopyGas').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(GAS_TEMPLATE);
+          showToast('Apps Script code copied!');
+        } catch {
+          showToast('Code ko manually select karke copy karein');
+        }
+      });
+
+      document.getElementById('btnClearAllData').addEventListener('click', async () => {
+        if (!confirm('Kya aap sach mein phone ka saara local data delete karna chahte hain?')) return;
+        await dbBulkReplace([], []);
+        state.parties = [];
+        state.transactions = [];
+        closeModal('settingsModal');
+        renderHome();
+        showToast('All local data cleared');
+      });
+    });
+  </script>
+</body>
+</html>
