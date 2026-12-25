@@ -651,6 +651,203 @@
       letter-spacing: 0.2px;
     }
 
+
+    /* Party Report Screen (Khatabook-style) */
+    .report-controls-blue {
+      background: var(--primary);
+      padding: 4px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .report-date-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .report-date-cell {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      position: relative;
+    }
+    .report-date-cell:first-child {
+      border-right: 1px solid var(--border);
+    }
+    .report-date-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.4px;
+    }
+    .report-date-cell input[type="date"] {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      width: 100%;
+      padding: 2px 0;
+    }
+    .report-search-pair {
+      display: grid;
+      grid-template-columns: 1fr 122px;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      align-items: center;
+    }
+    .report-search-input-wrap {
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      border-right: 1px solid var(--border);
+      height: 44px;
+    }
+    .report-search-input-wrap input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: var(--fs-base);
+      padding-left: 7px;
+      color: var(--text);
+      background: transparent;
+    }
+    .report-filter-select {
+      border: none;
+      outline: none;
+      background: #fff;
+      height: 44px;
+      padding: 0 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--primary);
+      width: 100%;
+    }
+    .report-summary-box {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .report-net-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .report-net-title {
+      font-size: var(--fs-party);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .report-net-val {
+      font-size: var(--fs-summary);
+      font-weight: 800;
+    }
+    .report-totals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      padding-top: 10px;
+      gap: 6px;
+      align-items: end;
+    }
+    .report-tot-col:nth-child(2) { text-align: right; }
+    .report-tot-col:nth-child(3) { text-align: right; }
+    .report-tot-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+      margin-bottom: 3px;
+    }
+    .report-tot-val {
+      font-size: var(--fs-amt);
+      font-weight: 800;
+    }
+    .report-tx-list {
+      background: #fff;
+      padding-bottom: 92px;
+      flex: 1;
+    }
+    .report-row {
+      display: grid;
+      grid-template-columns: 1fr 98px 98px;
+      border-bottom: 1px solid #EDF0F5;
+      cursor: pointer;
+    }
+    .report-row:active { filter: brightness(0.97); }
+    .report-row-main {
+      padding: 11px 12px;
+      min-width: 0;
+    }
+    .report-row-date {
+      font-size: var(--fs-base);
+      font-weight: 700;
+      color: var(--text);
+    }
+    .report-row-bal {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4B5563;
+      background: #F3F4F6;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .report-row-note {
+      margin-top: 5px;
+      font-size: var(--fs-note);
+      color: #4B5563;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .report-row-dr {
+      background: #FFF6F7;
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 10px;
+      font-size: calc(var(--fs-amt) - 1px);
+      font-weight: 800;
+      text-align: right;
+      word-break: break-all;
+    }
+    .report-row-cr {
+      background: #FFFFFF;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 10px;
+      font-size: calc(var(--fs-amt) - 1px);
+      font-weight: 800;
+      text-align: right;
+      word-break: break-all;
+    }
+    .btn-outline-blue {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      padding: 13px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-outline-blue:active { background: var(--primary-light); }
+
     /* Modals & Drawers */
     .modal-backdrop {
       position: fixed;
@@ -912,8 +1109,9 @@
       </div>
 
       <div class="party-actions-bar">
-        <button class="btn-green" id="btnSharePartyPdf">📄 WhatsApp / Share PDF</button>
-        <button class="btn-outline" id="btnDownloadPartyPdf" title="Download PDF">⬇️ PDF</button>
+        <button class="btn-primary" id="btnOpenPartyReport" style="flex:1;padding:11px 10px;font-size:var(--fs-sub);">📊 Report</button>
+        <button class="btn-green" id="btnSharePartyPdf" style="flex:1.15;padding:11px 10px;font-size:var(--fs-sub);">📄 WhatsApp PDF</button>
+        <button class="btn-outline" id="btnDownloadPartyPdf" title="Download PDF">⬇️</button>
         <button class="btn-outline" id="btnToggleTxSearch" title="Search notes">🔍</button>
       </div>
 
@@ -932,6 +1130,76 @@
       <div class="bottom-dual-bar">
         <button class="btn-red" id="btnYouGave">YOU GAVE ₹</button>
         <button class="btn-green" id="btnYouGot">YOU GOT ₹</button>
+      </div>
+    </div>
+
+
+    <!-- ================= PARTY REPORT SCREEN (KHATABOOK STYLE) ================= -->
+    <div id="reportScreen" class="screen">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="btnBackFromReport" style="padding:0 8px;">←</button>
+          <div id="reportScreenTitle" class="app-title">Report</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnResetReportFilters" title="Reset Filters" style="font-size:13px;">Reset</button>
+        </div>
+      </div>
+
+      <div class="report-controls-blue">
+        <div class="report-date-pair">
+          <div class="report-date-cell">
+            <span class="report-date-lbl">📅 START DATE</span>
+            <input type="date" id="repStartDate" />
+          </div>
+          <div class="report-date-cell">
+            <span class="report-date-lbl">📅 END DATE</span>
+            <input type="date" id="repEndDate" />
+          </div>
+        </div>
+
+        <div class="report-search-pair">
+          <div class="report-search-input-wrap">
+            <span>🔍</span>
+            <input type="text" id="repSearchInput" placeholder="Search Entries" autocomplete="off" />
+          </div>
+          <select id="repQuickFilter" class="report-filter-select">
+            <option value="all">ALL</option>
+            <option value="this_month">This Month</option>
+            <option value="last_month">Last Month</option>
+            <option value="this_year">This Year</option>
+            <option value="debit">You Gave</option>
+            <option value="credit">You Got</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="report-summary-box">
+        <div class="report-net-row">
+          <span class="report-net-title">Net Balance</span>
+          <span id="repScreenNetVal" class="report-net-val val-green">₹ 0</span>
+        </div>
+        <div class="report-totals-grid">
+          <div class="report-tot-col">
+            <div class="report-tot-lbl">TOTAL</div>
+            <div id="repScreenCount" class="report-tot-val" style="color:var(--text);">0 Entries</div>
+          </div>
+          <div class="report-tot-col">
+            <div class="report-tot-lbl">YOU GAVE</div>
+            <div id="repScreenGave" class="report-tot-val val-red">₹ 0</div>
+          </div>
+          <div class="report-tot-col">
+            <div class="report-tot-lbl">YOU GOT</div>
+            <div id="repScreenGot" class="report-tot-val val-green">₹ 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="reportTxList" class="report-tx-list"></div>
+
+      <div class="bottom-dual-bar">
+        <button class="btn-outline-blue" id="btnReportPdfDownload">📄 Download</button>
+        <button class="btn-primary" id="btnReportPdfShare">🔗 Share</button>
       </div>
     </div>
 
@@ -1126,6 +1394,7 @@
       parties: [],
       transactions: [],
       activePartyId: null,
+      reportActive: false,
       editingPartyId: null,
       editingTxId: null,
       txType: 'debit',
@@ -1424,9 +1693,11 @@
     // =========================================================
     function openParty(partyId) {
       state.activePartyId = partyId;
+      state.reportActive = false;
       document.getElementById('txSearchInput').value = '';
       document.getElementById('txSearchWrap').style.display = 'none';
       document.getElementById('homeScreen').classList.remove('active');
+      document.getElementById('reportScreen').classList.remove('active');
       document.getElementById('partyScreen').classList.add('active');
       window.scrollTo(0, 0);
       try { history.pushState({ view: 'party', partyId }, ''); } catch (e) {}
@@ -1435,7 +1706,9 @@
 
     function backToHome(fromPop = false) {
       state.activePartyId = null;
+      state.reportActive = false;
       document.getElementById('partyScreen').classList.remove('active');
+      document.getElementById('reportScreen').classList.remove('active');
       document.getElementById('homeScreen').classList.add('active');
       renderHome();
       if (!fromPop && history.state && history.state.view === 'party') {
@@ -1443,10 +1716,158 @@
       }
     }
 
+    function openPartyReport() {
+      const party = state.parties.find((p) => p.id === state.activePartyId);
+      if (!party) return;
+      state.reportActive = true;
+      document.getElementById('reportScreenTitle').textContent = 'Report of ' + party.name;
+      document.getElementById('repStartDate').value = '';
+      document.getElementById('repEndDate').value = '';
+      document.getElementById('repSearchInput').value = '';
+      document.getElementById('repQuickFilter').value = 'all';
+      document.getElementById('partyScreen').classList.remove('active');
+      document.getElementById('reportScreen').classList.add('active');
+      window.scrollTo(0, 0);
+      try { history.pushState({ view: 'report', partyId: party.id }, ''); } catch (e) {}
+      renderPartyReport();
+    }
+
+    function backFromReport(fromPop = false) {
+      state.reportActive = false;
+      document.getElementById('reportScreen').classList.remove('active');
+      document.getElementById('partyScreen').classList.add('active');
+      renderPartyDetail();
+      if (!fromPop && history.state && history.state.view === 'report') {
+        try { history.back(); } catch (e) {}
+      }
+    }
+
+    function formatCompactDate(iso) {
+      if (!iso) return '';
+      const dPart = iso.slice(0, 10);
+      const [y, m, d] = dPart.split('-').map(Number);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      if (!y || !m || !d) return dPart;
+      return `${String(d).padStart(2,'0')} ${months[m - 1]} ${String(y).slice(-2)}`;
+    }
+
+    function getFilteredPartyReportData(partyId) {
+      const chrono = getPartyTransactionsChrono(partyId);
+      const startDate = (document.getElementById('repStartDate').value || '').trim();
+      const endDate = (document.getElementById('repEndDate').value || '').trim();
+      const q = (document.getElementById('repSearchInput').value || '').trim().toLowerCase();
+      const filterVal = document.getElementById('repQuickFilter').value || 'all';
+
+      let openingBal = 0;
+      const filtered = [];
+
+      for (const t of chrono) {
+        const d10 = t.date.slice(0, 10);
+        if (startDate && d10 < startDate) {
+          openingBal = t.runBal;
+          continue;
+        }
+        if (endDate && d10 > endDate) continue;
+        if (filterVal === 'debit' && t.type !== 'debit') continue;
+        if (filterVal === 'credit' && t.type !== 'credit') continue;
+        if (q) {
+          const match = (t.note || '').toLowerCase().includes(q) ||
+                        String(t.amount).includes(q) ||
+                        formatShortDate(t.date).toLowerCase().includes(q) ||
+                        formatCompactDate(t.date).toLowerCase().includes(q);
+          if (!match) continue;
+        }
+        filtered.push(t);
+      }
+
+      let totDr = 0, totCr = 0;
+      for (const t of filtered) {
+        if (t.type === 'credit') totCr = round2(totCr + t.amount);
+        else totDr = round2(totDr + t.amount);
+      }
+      // Period net (or overall net when no startDate)
+      const net = startDate ? round2(openingBal + totCr - totDr) : round2(totCr - totDr);
+      return { filtered, totDr, totCr, net, openingBal, startDate, endDate, q, filterVal };
+    }
+
+    function applyQuickFilterPreset(val) {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth(); // 0-based
+      const pad = (n) => String(n).padStart(2, '0');
+      const startEl = document.getElementById('repStartDate');
+      const endEl = document.getElementById('repEndDate');
+
+      if (val === 'this_month') {
+        startEl.value = `${y}-${pad(m + 1)}-01`;
+        endEl.value = todayISO();
+      } else if (val === 'last_month') {
+        const prevFirst = new Date(y, m - 1, 1);
+        const prevLast = new Date(y, m, 0);
+        startEl.value = `${prevFirst.getFullYear()}-${pad(prevFirst.getMonth() + 1)}-01`;
+        endEl.value = `${prevLast.getFullYear()}-${pad(prevLast.getMonth() + 1)}-${pad(prevLast.getDate())}`;
+      } else if (val === 'this_year') {
+        startEl.value = `${y}-01-01`;
+        endEl.value = todayISO();
+      } else if (val === 'all') {
+        startEl.value = '';
+        endEl.value = '';
+      }
+      renderPartyReport();
+    }
+
+    function renderPartyReport() {
+      const party = state.parties.find((p) => p.id === state.activePartyId);
+      if (!party) { backToHome(); return; }
+
+      const data = getFilteredPartyReportData(party.id);
+      const netEl = document.getElementById('repScreenNetVal');
+      if (data.net > 0.004) {
+        netEl.className = 'report-net-val val-green';
+        netEl.textContent = '₹ ' + formatINR(data.net);
+      } else if (data.net < -0.004) {
+        netEl.className = 'report-net-val val-red';
+        netEl.textContent = '₹ ' + formatINR(data.net);
+      } else {
+        netEl.className = 'report-net-val val-muted';
+        netEl.textContent = '₹ 0';
+      }
+
+      document.getElementById('repScreenCount').textContent = `${data.filtered.length} Entries`;
+      document.getElementById('repScreenGave').textContent = '₹ ' + formatINR(data.totDr);
+      document.getElementById('repScreenGot').textContent = '₹ ' + formatINR(data.totCr);
+
+      const listEl = document.getElementById('reportTxList');
+      if (data.filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-box"><p>Is date range ya filter mein koi entry nahi mili.</p></div>`;
+        return;
+      }
+
+      // Show newest first (matching Khatabook Report screen)
+      const displayRows = data.filtered.slice().reverse();
+      listEl.innerHTML = displayRows.map((t) => {
+        const rbTag = t.runBal > 0.004 ? ' Cr' : (t.runBal < -0.004 ? ' Dr' : '');
+        return `
+          <div class="report-row" data-tx-id="${escapeHtml(t.id)}">
+            <div class="report-row-main">
+              <div class="report-row-date">${escapeHtml(formatCompactDate(t.date))}</div>
+              <div class="report-row-bal">Bal. ₹ ${formatINR(t.runBal)}${rbTag}</div>
+              ${t.note ? `<div class="report-row-note">${escapeHtml(t.note)}</div>` : ''}
+            </div>
+            <div class="report-row-dr">${t.type === 'debit' ? '₹ ' + formatINR(t.amount) : ''}</div>
+            <div class="report-row-cr">${t.type === 'credit' ? '₹ ' + formatINR(t.amount) : ''}</div>
+          </div>`;
+      }).join('');
+    }
+
     window.addEventListener('popstate', () => {
       const openModals = document.querySelectorAll('.modal-backdrop.open');
       if (openModals.length > 0) {
         openModals.forEach((m) => m.classList.remove('open'));
+        return;
+      }
+      if (state.reportActive) {
+        backFromReport(true);
         return;
       }
       if (state.activePartyId) {
@@ -1654,6 +2075,7 @@
           await dbPut('transactions', updated);
           closeModal('txModal');
           renderPartyDetail();
+          if (state.reportActive) renderPartyReport();
           showToast('Entry updated!');
           maybeAutoSync();
         }
@@ -1685,6 +2107,7 @@
       state.transactions = state.transactions.filter((t) => t.id !== state.editingTxId);
       closeModal('txModal');
       renderPartyDetail();
+      if (state.reportActive) renderPartyReport();
       showToast('Entry deleted');
       maybeAutoSync();
     }
@@ -1891,7 +2314,7 @@
     // =========================================================
     // 8. KHATABOOK-STYLE PARTY PDF + WHATSAPP SHARE
     // =========================================================
-    function buildPartyPdf(partyId) {
+    function buildPartyPdf(partyId, useReportFilter = false) {
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast('PDF library load ho rahi hai — 1 baar internet on karke app kholein.');
         return null;
@@ -1899,15 +2322,29 @@
       const party = state.parties.find((p) => p.id === partyId);
       if (!party) return null;
 
-      const chrono = getPartyTransactionsChrono(party.id);
-      let totDr = 0, totCr = 0;
-      for (const t of chrono) {
-        if (t.type === 'credit') totCr = round2(totCr + t.amount);
-        else totDr = round2(totDr + t.amount);
+      let chrono, totDr = 0, totCr = 0, net = 0, openingBal = 0;
+      let startDate = '', endDate = '';
+
+      if (useReportFilter) {
+        const rep = getFilteredPartyReportData(party.id);
+        chrono = rep.filtered;
+        totDr = rep.totDr;
+        totCr = rep.totCr;
+        net = rep.net;
+        openingBal = rep.openingBal;
+        startDate = rep.startDate;
+        endDate = rep.endDate;
+      } else {
+        chrono = getPartyTransactionsChrono(party.id);
+        for (const t of chrono) {
+          if (t.type === 'credit') totCr = round2(totCr + t.amount);
+          else totDr = round2(totDr + t.amount);
+        }
+        net = round2(totCr - totDr);
       }
-      const net = round2(totCr - totDr);
-      const firstD = chrono.length ? formatShortDate(chrono[0].date) : formatShortDate(todayISO());
-      const lastD = chrono.length ? formatShortDate(chrono[chrono.length - 1].date) : formatShortDate(todayISO());
+
+      const firstD = startDate ? formatShortDate(startDate) : (chrono.length ? formatShortDate(chrono[0].date) : formatShortDate(todayISO()));
+      const lastD = endDate ? formatShortDate(endDate) : (chrono.length ? formatShortDate(chrono[chrono.length - 1].date) : formatShortDate(todayISO()));
 
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'p', unit: 'pt', format: 'a4' });
@@ -1941,8 +2378,9 @@
       const colW = boxW / 4;
       const labels = ['Opening Balance', 'Total Debit(-)', 'Total Credit(+)', 'Net Balance'];
       const netSub = net > 0.004 ? 'Cr (You will give)' : (net < -0.004 ? 'Dr (You will get)' : 'Settled');
+      const openStr = 'Rs. ' + formatINR(openingBal, true) + (openingBal > 0.004 ? ' Cr' : (openingBal < -0.004 ? ' Dr' : ''));
       const vals = [
-        'Rs. 0.00',
+        openStr,
         'Rs. ' + formatINR(totDr, true),
         'Rs. ' + formatINR(totCr, true),
         'Rs. ' + formatINR(net, true) + (net > 0.004 ? ' Cr' : (net < -0.004 ? ' Dr' : ''))
@@ -2070,8 +2508,8 @@
       return { doc, fileName, party, net };
     }
 
-    async function shareOrDownloadPartyPdf(shareMode) {
-      const res = buildPartyPdf(state.activePartyId);
+    async function shareOrDownloadPartyPdf(shareMode, useReportFilter = false) {
+      const res = buildPartyPdf(state.activePartyId, useReportFilter);
       if (!res) return;
       const { doc, fileName, party, net } = res;
       const blob = doc.output('blob');
@@ -2473,8 +2911,28 @@ function doGet() {
       document.getElementById('btnDeleteParty').addEventListener('click', deleteCurrentParty);
       document.getElementById('btnYouGave').addEventListener('click', () => openTxModal('debit'));
       document.getElementById('btnYouGot').addEventListener('click', () => openTxModal('credit'));
-      document.getElementById('btnSharePartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(true));
-      document.getElementById('btnDownloadPartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(false));
+      document.getElementById('btnOpenPartyReport').addEventListener('click', openPartyReport);
+      document.getElementById('btnBackFromReport').addEventListener('click', () => backFromReport(false));
+      document.getElementById('btnResetReportFilters').addEventListener('click', () => {
+        document.getElementById('repStartDate').value = '';
+        document.getElementById('repEndDate').value = '';
+        document.getElementById('repSearchInput').value = '';
+        document.getElementById('repQuickFilter').value = 'all';
+        renderPartyReport();
+        showToast('Filters reset');
+      });
+      document.getElementById('repStartDate').addEventListener('change', renderPartyReport);
+      document.getElementById('repEndDate').addEventListener('change', renderPartyReport);
+      document.getElementById('repSearchInput').addEventListener('input', renderPartyReport);
+      document.getElementById('repQuickFilter').addEventListener('change', (e) => applyQuickFilterPreset(e.target.value));
+      document.getElementById('reportTxList').addEventListener('click', (e) => {
+        const row = e.target.closest('.report-row');
+        if (row) openTxModal('debit', row.dataset.txId);
+      });
+      document.getElementById('btnReportPdfDownload').addEventListener('click', () => shareOrDownloadPartyPdf(false, true));
+      document.getElementById('btnReportPdfShare').addEventListener('click', () => shareOrDownloadPartyPdf(true, true));
+      document.getElementById('btnSharePartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(true, false));
+      document.getElementById('btnDownloadPartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(false, false));
       document.getElementById('btnToggleTxSearch').addEventListener('click', () => {
         const w = document.getElementById('txSearchWrap');
         w.style.display = w.style.display === 'none' ? 'block' : 'none';
