@@ -848,6 +848,54 @@
     }
     .btn-outline-blue:active { background: var(--primary-light); }
 
+
+    /* Recycle Bin */
+    .recycle-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .recycle-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .recycle-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #FEE2E2;
+      color: #B91C1C;
+      letter-spacing: 0.3px;
+    }
+    .recycle-badge.party {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .recycle-expiry {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .recycle-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .recycle-actions button {
+      padding: 8px 12px;
+      font-size: 13.5px;
+      border-radius: 9px;
+    }
+
     /* Modals & Drawers */
     .modal-backdrop {
       position: fixed;
@@ -1355,10 +1403,26 @@
           <div id="syncStatusText" style="margin-top:8px;font-size:12.5px;color:var(--muted);"></div>
         </div>
 
-        <div class="settings-card" style="border-color:#FECACA;background:#FFF5F5;">
-          <h4 style="color:var(--red);">Danger Zone</h4>
-          <button class="btn-outline" id="btnClearAllData" style="width:100%;color:var(--red);border-color:#FCA5A5;">Clear All Local Data</button>
+        <div class="settings-card" style="border-color:#FED7AA;background:#FFFBEB;">
+          <h4 style="color:#9A3412;">4. Recycle Bin (30 Din Safe)</h4>
+          <p>Galti se delete hui entries aur parties yahan <strong>30 din</strong> tak safe rehti hain aur Google Sheet mein <strong>DELETED</strong> status ke saath backup hoti hain. 30 din baad apne aap permanently delete ho jayengi.</p>
+          <button class="btn-outline" id="btnOpenRecycleBin" style="width:100%;color:#9A3412;border-color:#FDBA74;">🗑️ Open Recycle Bin (<span id="recycleCountBadge">0</span>)</button>
         </div>
+      </div>
+    </div>
+
+
+    <!-- ================= RECYCLE BIN MODAL ================= -->
+    <div id="recycleModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">🗑️ Recycle Bin</div>
+          <button class="close-btn" data-close="recycleModal">✕</button>
+        </div>
+        <div class="safe-badge" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;">
+          ⏳ Delete ki gayi entries <strong>30 din</strong> tak yahan aur Google Sheet mein (<code>DELETED</code> mark ke saath) safe rehti hain. 30 din baad apne aap permanently hat jayengi.
+        </div>
+        <div id="recycleList"></div>
       </div>
     </div>
 
@@ -1387,12 +1451,16 @@
     // 1. INDEXEDDB STORAGE (Persistent across GitHub updates!)
     // =========================================================
     const DB_NAME = 'MyKhataDB';
-    const DB_VERSION = 1;
+    const DB_VERSION = 2;
+    const RECYCLE_DAYS = 30;
+    const RECYCLE_MS = RECYCLE_DAYS * 24 * 60 * 60 * 1000;
     let db = null;
 
     let state = {
       parties: [],
       transactions: [],
+      deletedParties: [],
+      deletedTransactions: [],
       activePartyId: null,
       reportActive: false,
       editingPartyId: null,
@@ -1419,6 +1487,12 @@
           if (!d.objectStoreNames.contains('transactions')) {
             const txStore = d.createObjectStore('transactions', { keyPath: 'id' });
             txStore.createIndex('partyId', 'partyId', { unique: false });
+          }
+          if (!d.objectStoreNames.contains('deletedParties')) {
+            d.createObjectStore('deletedParties', { keyPath: 'id' });
+          }
+          if (!d.objectStoreNames.contains('deletedTransactions')) {
+            d.createObjectStore('deletedTransactions', { keyPath: 'id' });
           }
         };
         req.onsuccess = () => { db = req.result; resolve(db); };
@@ -1453,39 +1527,89 @@
       });
     }
 
-    function dbBulkReplace(parties, transactions) {
+    function dbBulkReplace(parties, transactions, deletedParties = [], deletedTransactions = []) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(['parties', 'transactions'], 'readwrite');
+        const tx = db.transaction(['parties', 'transactions', 'deletedParties', 'deletedTransactions'], 'readwrite');
         const pStore = tx.objectStore('parties');
         const tStore = tx.objectStore('transactions');
+        const dpStore = tx.objectStore('deletedParties');
+        const dtStore = tx.objectStore('deletedTransactions');
         pStore.clear();
         tStore.clear();
+        dpStore.clear();
+        dtStore.clear();
         for (const p of parties) pStore.put(p);
         for (const t of transactions) tStore.put(t);
+        for (const dp of deletedParties) dpStore.put(dp);
+        for (const dt of deletedTransactions) dtStore.put(dt);
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
     }
 
-    function dbBulkPut(parties, transactions) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(['parties', 'transactions'], 'readwrite');
-        const pStore = tx.objectStore('parties');
-        const tStore = tx.objectStore('transactions');
-        for (const p of parties) pStore.put(p);
-        for (const t of transactions) tStore.put(t);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
+    function isExpiredDeleted(deletedAt) {
+      if (!deletedAt) return false;
+      const ts = Date.parse(deletedAt);
+      if (isNaN(ts)) return false;
+      return (Date.now() - ts) > RECYCLE_MS;
+    }
+
+    function daysLeftInBin(deletedAt) {
+      if (!deletedAt) return RECYCLE_DAYS;
+      const ts = Date.parse(deletedAt);
+      if (isNaN(ts)) return RECYCLE_DAYS;
+      const left = Math.ceil((ts + RECYCLE_MS - Date.now()) / 86400000);
+      return Math.max(0, left);
+    }
+
+    async function purgeExpiredRecycleBin() {
+      let purged = 0;
+      const keepParties = [];
+      for (const dp of state.deletedParties) {
+        if (isExpiredDeleted(dp.deletedAt)) {
+          await dbDelete('deletedParties', dp.id);
+          purged++;
+        } else {
+          keepParties.push(dp);
+        }
+      }
+      const keepTxs = [];
+      for (const dt of state.deletedTransactions) {
+        if (isExpiredDeleted(dt.deletedAt)) {
+          await dbDelete('deletedTransactions', dt.id);
+          purged++;
+        } else {
+          keepTxs.push(dt);
+        }
+      }
+      state.deletedParties = keepParties;
+      state.deletedTransactions = keepTxs;
+      updateRecycleBadge();
+      return purged;
+    }
+
+    function updateRecycleBadge() {
+      const el = document.getElementById('recycleCountBadge');
+      if (el) {
+        el.textContent = String(state.deletedTransactions.length + state.deletedParties.length);
+      }
     }
 
     async function loadAllData() {
-      const [parties, transactions] = await Promise.all([
+      const [parties, transactions, deletedParties, deletedTransactions] = await Promise.all([
         dbGetAll('parties'),
-        dbGetAll('transactions')
+        dbGetAll('transactions'),
+        dbGetAll('deletedParties'),
+        dbGetAll('deletedTransactions')
       ]);
       state.parties = parties;
       state.transactions = transactions;
+      state.deletedParties = deletedParties;
+      state.deletedTransactions = deletedTransactions;
+      const purged = await purgeExpiredRecycleBin();
+      if (purged > 0) {
+        maybeAutoSync();
+      }
     }
 
     // =========================================================
@@ -2008,16 +2132,26 @@
     async function deleteCurrentParty() {
       const party = state.parties.find((p) => p.id === state.activePartyId);
       if (!party) return;
-      const txCount = state.transactions.filter((t) => t.partyId === party.id).length;
-      if (!confirm(`"${party.name}" aur iski saari ${txCount} entries permanently delete karein?`)) return;
-
       const txsToDel = state.transactions.filter((t) => t.partyId === party.id);
-      for (const t of txsToDel) await dbDelete('transactions', t.id);
+      if (!confirm(`"${party.name}" aur iski ${txsToDel.length} entries Recycle Bin mein move karein? (30 din tak restore kar sakte hain)`)) return;
+
+      const deletedAt = new Date().toISOString();
+      const delParty = { ...party, deletedAt };
+      await dbPut('deletedParties', delParty);
       await dbDelete('parties', party.id);
+      state.deletedParties.push(delParty);
+
+      for (const t of txsToDel) {
+        const delTx = { ...t, partyName: party.name, deletedAt };
+        await dbPut('deletedTransactions', delTx);
+        await dbDelete('transactions', t.id);
+        state.deletedTransactions.push(delTx);
+      }
 
       state.transactions = state.transactions.filter((t) => t.partyId !== party.id);
       state.parties = state.parties.filter((p) => p.id !== party.id);
-      showToast('Party deleted');
+      updateRecycleBadge();
+      showToast('Party Recycle Bin mein move ho gayi (30 din safe)');
       backToHome();
       maybeAutoSync();
     }
@@ -2102,13 +2236,192 @@
 
     async function deleteCurrentTx() {
       if (!state.editingTxId) return;
-      if (!confirm('Is entry ko delete karna hai?')) return;
-      await dbDelete('transactions', state.editingTxId);
-      state.transactions = state.transactions.filter((t) => t.id !== state.editingTxId);
+      if (!confirm('Is entry ko Recycle Bin mein move karna hai? (30 din tak restore kar sakte hain)')) return;
+      const tx = state.transactions.find((t) => t.id === state.editingTxId);
+      if (!tx) return;
+      const party = state.parties.find((p) => p.id === tx.partyId);
+      const delTx = {
+        ...tx,
+        partyName: party ? party.name : '',
+        deletedAt: new Date().toISOString()
+      };
+      await dbPut('deletedTransactions', delTx);
+      await dbDelete('transactions', tx.id);
+      state.deletedTransactions.push(delTx);
+      state.transactions = state.transactions.filter((t) => t.id !== tx.id);
+      updateRecycleBadge();
       closeModal('txModal');
       renderPartyDetail();
       if (state.reportActive) renderPartyReport();
-      showToast('Entry deleted');
+      showToast('Entry Recycle Bin mein move ho gayi (30 din safe)');
+      maybeAutoSync();
+    }
+
+    async function openRecycleBin() {
+      await purgeExpiredRecycleBin();
+      renderRecycleBin();
+      openModal('recycleModal');
+    }
+
+    function renderRecycleBin() {
+      const container = document.getElementById('recycleList');
+      const partyNameMap = new Map();
+      for (const p of state.parties) partyNameMap.set(p.id, p.name);
+      for (const dp of state.deletedParties) partyNameMap.set(dp.id, dp.name);
+
+      const items = [];
+      for (const dp of state.deletedParties) {
+        const linkedCount = state.deletedTransactions.filter((t) => t.partyId === dp.id).length;
+        items.push({ kind: 'party', deletedAt: dp.deletedAt || '', obj: dp, linkedCount });
+      }
+      for (const dt of state.deletedTransactions) {
+        items.push({ kind: 'tx', deletedAt: dt.deletedAt || '', obj: dt });
+      }
+      items.sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || ''));
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-box" style="margin:6px 0;"><p style="margin:0;">Recycle Bin khaali hai. Koi bhi deleted entry nahi hai.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item) => {
+        const left = daysLeftInBin(item.deletedAt);
+        const delDate = formatShortDate(item.deletedAt);
+        if (item.kind === 'party') {
+          const p = item.obj;
+          return `
+            <div class="recycle-item">
+              <div class="recycle-top">
+                <span class="recycle-badge party">DELETED PARTY</span>
+                <span class="recycle-expiry">${left} din bache • Del: ${escapeHtml(delDate)}</span>
+              </div>
+              <div style="font-weight:800;font-size:17px;">${escapeHtml(p.name)}</div>
+              <div style="font-size:13px;color:var(--muted);">Saath mein ${item.linkedCount} deleted entries hain</div>
+              <div class="recycle-actions">
+                <button class="btn-green" style="flex:1;" onclick="restoreDeletedParty('${escapeHtml(p.id)}')">♻️ Restore Party</button>
+                <button class="btn-outline" style="color:var(--red);border-color:#FCA5A5;" onclick="permanentlyDeleteParty('${escapeHtml(p.id)}')">Delete Forever</button>
+              </div>
+            </div>`;
+        } else {
+          const t = item.obj;
+          const pName = t.partyName || partyNameMap.get(t.partyId) || 'Unknown Party';
+          const isCr = t.type === 'credit';
+          const amtClass = isCr ? 'val-green' : 'val-red';
+          const amtLabel = isCr ? 'You Got (+)' : 'You Gave (-)';
+          return `
+            <div class="recycle-item">
+              <div class="recycle-top">
+                <span class="recycle-badge">DELETED ENTRY</span>
+                <span class="recycle-expiry">${left} din bache • Del: ${escapeHtml(delDate)}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="font-weight:800;font-size:16px;">${escapeHtml(pName)}</div>
+                <div class="${amtClass}" style="font-weight:800;font-size:17px;">₹ ${formatINR(t.amount)}</div>
+              </div>
+              <div style="font-size:13px;color:var(--muted);">${escapeHtml(formatShortDate(t.date))} • ${amtLabel} • ${escapeHtml(t.mode || 'Cash')}</div>
+              ${t.note ? `<div style="font-size:14px;color:var(--text);">${escapeHtml(t.note)}</div>` : ''}
+              <div class="recycle-actions">
+                <button class="btn-green" style="flex:1;" onclick="restoreDeletedTx('${escapeHtml(t.id)}')">♻️ Restore Entry</button>
+                <button class="btn-outline" style="color:var(--red);border-color:#FCA5A5;" onclick="permanentlyDeleteTx('${escapeHtml(t.id)}')">Delete Forever</button>
+              </div>
+            </div>`;
+        }
+      }).join('');
+    }
+
+    async function restoreDeletedTx(txId) {
+      const idx = state.deletedTransactions.findIndex((t) => t.id === txId);
+      if (idx < 0) return;
+      const delTx = state.deletedTransactions[idx];
+
+      // Ensure parent party exists (restore from deletedParties if needed, or recreate)
+      let parentParty = state.parties.find((p) => p.id === delTx.partyId);
+      if (!parentParty) {
+        const dpIdx = state.deletedParties.findIndex((p) => p.id === delTx.partyId);
+        if (dpIdx >= 0) {
+          const dp = state.deletedParties[dpIdx];
+          const restoredP = { ...dp };
+          delete restoredP.deletedAt;
+          await dbPut('parties', restoredP);
+          await dbDelete('deletedParties', dp.id);
+          state.parties.push(restoredP);
+          state.deletedParties.splice(dpIdx, 1);
+          parentParty = restoredP;
+        } else {
+          const now = new Date().toISOString();
+          const newP = { id: delTx.partyId || makeId('p'), name: delTx.partyName || 'Restored Party', phone: '', createdAt: now, updatedAt: now };
+          await dbPut('parties', newP);
+          state.parties.push(newP);
+          parentParty = newP;
+        }
+      }
+
+      const restoredTx = { ...delTx, partyId: parentParty.id };
+      delete restoredTx.deletedAt;
+      delete restoredTx.partyName;
+
+      await dbPut('transactions', restoredTx);
+      await dbDelete('deletedTransactions', delTx.id);
+      state.transactions.push(restoredTx);
+      state.deletedTransactions.splice(idx, 1);
+
+      updateRecycleBadge();
+      renderRecycleBin();
+      renderHome();
+      if (state.activePartyId) renderPartyDetail();
+      if (state.reportActive) renderPartyReport();
+      showToast('Entry wapas restore ho gayi!');
+      maybeAutoSync();
+    }
+
+    async function restoreDeletedParty(partyId) {
+      const dpIdx = state.deletedParties.findIndex((p) => p.id === partyId);
+      if (dpIdx < 0) return;
+      const dp = state.deletedParties[dpIdx];
+      const restoredP = { ...dp };
+      delete restoredP.deletedAt;
+
+      await dbPut('parties', restoredP);
+      await dbDelete('deletedParties', dp.id);
+      state.parties.push(restoredP);
+      state.deletedParties.splice(dpIdx, 1);
+
+      // Restore all deleted transactions belonging to this party
+      const toRestore = state.deletedTransactions.filter((t) => t.partyId === partyId);
+      for (const dt of toRestore) {
+        const restoredTx = { ...dt };
+        delete restoredTx.deletedAt;
+        delete restoredTx.partyName;
+        await dbPut('transactions', restoredTx);
+        await dbDelete('deletedTransactions', dt.id);
+        state.transactions.push(restoredTx);
+      }
+      state.deletedTransactions = state.deletedTransactions.filter((t) => t.partyId !== partyId);
+
+      updateRecycleBadge();
+      renderRecycleBin();
+      renderHome();
+      showToast(`"${restoredP.name}" aur ${toRestore.length} entries restore ho gayin!`);
+      maybeAutoSync();
+    }
+
+    async function permanentlyDeleteTx(txId) {
+      if (!confirm('Is entry ko Recycle Bin se hamesha ke liye delete karein?')) return;
+      await dbDelete('deletedTransactions', txId);
+      state.deletedTransactions = state.deletedTransactions.filter((t) => t.id !== txId);
+      updateRecycleBadge();
+      renderRecycleBin();
+      showToast('Permanently deleted');
+      maybeAutoSync();
+    }
+
+    async function permanentlyDeleteParty(partyId) {
+      if (!confirm('Is party ko Recycle Bin se hamesha ke liye delete karein?')) return;
+      await dbDelete('deletedParties', partyId);
+      state.deletedParties = state.deletedParties.filter((p) => p.id !== partyId);
+      updateRecycleBadge();
+      renderRecycleBin();
+      showToast('Party permanently deleted');
       maybeAutoSync();
     }
 
@@ -2182,7 +2495,12 @@
         if (!Array.isArray(data.parties) || !Array.isArray(data.transactions)) {
           throw new Error('Invalid JSON backup format');
         }
-        return { parties: data.parties, transactions: data.transactions };
+        return {
+          parties: data.parties,
+          transactions: data.transactions,
+          deletedParties: Array.isArray(data.deletedParties) ? data.deletedParties : [],
+          deletedTransactions: Array.isArray(data.deletedTransactions) ? data.deletedTransactions : []
+        };
       }
 
       const rows = parseCSV(content);
@@ -2300,10 +2618,13 @@
         box.style.display = 'none';
         return;
       }
-      const { parties, transactions } = state.pendingImport;
-      await dbBulkReplace(parties, transactions);
+      const { parties, transactions, deletedParties = [], deletedTransactions = [] } = state.pendingImport;
+      await dbBulkReplace(parties, transactions, deletedParties, deletedTransactions);
       state.parties = parties;
       state.transactions = transactions;
+      state.deletedParties = deletedParties;
+      state.deletedTransactions = deletedTransactions;
+      await purgeExpiredRecycleBin();
       state.pendingImport = null;
       box.style.display = 'none';
       closeModal('settingsModal');
@@ -2692,7 +3013,9 @@
         app: 'My Khata PWA',
         exportedAt: new Date().toISOString(),
         parties: state.parties,
-        transactions: state.transactions
+        transactions: state.transactions,
+        deletedParties: state.deletedParties,
+        deletedTransactions: state.deletedTransactions
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       triggerBlobDownload(blob, `My_Khata_Backup_${todayISO()}.json`);
@@ -2702,20 +3025,39 @@
     // =========================================================
     // 10. GOOGLE SHEETS AUTO-SYNC (Optional Cloud Backup)
     // =========================================================
-    const GAS_TEMPLATE = `function doPost(e) {
+    const GAS_TEMPLATE = `var RECYCLE_DAYS = 30;
+
+function isExpiredDeleted_(deletedAt) {
+  if (!deletedAt) return false;
+  var ts = new Date(deletedAt).getTime();
+  if (isNaN(ts)) return false;
+  return (Date.now() - ts) > (RECYCLE_DAYS * 24 * 60 * 60 * 1000);
+}
+
+function doPost(e) {
   var data = JSON.parse(e.postData.contents);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('MyKhataBackup') || ss.insertSheet('MyKhataBackup');
   sheet.clearContents();
-  sheet.appendRow(['Type','Id','PartyId','NameOrDate','Amount','CrDr','Mode','Note']);
+  sheet.appendRow(['Type','Id','PartyId','NameOrDate','Amount','CrDr','Mode','Note','Status','DeletedAt','PartyName']);
   var rows = [];
   (data.parties || []).forEach(function(p){
-    rows.push(['PARTY', p.id, '', p.name, '', '', p.phone || '', '']);
+    rows.push(['PARTY', p.id, '', p.name, '', '', p.phone || '', '', 'ACTIVE', '', '']);
   });
   (data.transactions || []).forEach(function(t){
-    rows.push(['TX', t.id, t.partyId, t.date, t.amount, t.type, t.mode || 'Cash', t.note || '']);
+    rows.push(['TX', t.id, t.partyId, t.date, t.amount, t.type, t.mode || 'Cash', t.note || '', 'ACTIVE', '', '']);
   });
-  if (rows.length > 0) sheet.getRange(2, 1, rows.length, 8).setValues(rows);
+  (data.deletedParties || []).forEach(function(p){
+    if (!isExpiredDeleted_(p.deletedAt)) {
+      rows.push(['DELETED_PARTY', p.id, '', p.name, '', '', p.phone || '', '', 'DELETED', p.deletedAt || '', p.name || '']);
+    }
+  });
+  (data.deletedTransactions || []).forEach(function(t){
+    if (!isExpiredDeleted_(t.deletedAt)) {
+      rows.push(['DELETED_TX', t.id, t.partyId, t.date, t.amount, t.type, t.mode || 'Cash', t.note || '', 'DELETED', t.deletedAt || '', t.partyName || '']);
+    }
+  });
+  if (rows.length > 0) sheet.getRange(2, 1, rows.length, 11).setValues(rows);
   return ContentService.createTextOutput(JSON.stringify({ ok: true, count: rows.length }))
     .setMimeType(ContentService.MimeType.JSON);
 }
@@ -2723,17 +3065,72 @@
 function doGet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('MyKhataBackup');
-  if (!sheet) return ContentService.createTextOutput(JSON.stringify({ parties: [], transactions: [] }))
+  if (!sheet) return ContentService.createTextOutput(JSON.stringify({ parties: [], transactions: [], deletedParties: [], deletedTransactions: [] }))
     .setMimeType(ContentService.MimeType.JSON);
   var vals = sheet.getDataRange().getValues();
-  var parties = [], transactions = [];
+  var parties = [], transactions = [], deletedParties = [], deletedTransactions = [];
   for (var i = 1; i < vals.length; i++) {
     var r = vals[i];
-    if (r[0] === 'PARTY') parties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || '') });
-    else if (r[0] === 'TX') transactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || '') });
+    if (r[0] === 'PARTY') {
+      parties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || '') });
+    } else if (r[0] === 'TX') {
+      transactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || '') });
+    } else if (r[0] === 'DELETED_PARTY' && !isExpiredDeleted_(r[9])) {
+      deletedParties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || ''), deletedAt: String(r[9] || '') });
+    } else if (r[0] === 'DELETED_TX' && !isExpiredDeleted_(r[9])) {
+      deletedTransactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || ''), deletedAt: String(r[9] || ''), partyName: String(r[10] || '') });
+    }
   }
-  return ContentService.createTextOutput(JSON.stringify({ parties: parties, transactions: transactions }))
+  return ContentService.createTextOutput(JSON.stringify({ parties: parties, transactions: transactions, deletedParties: deletedParties, deletedTransactions: deletedTransactions }))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function purgeExpiredFromLiveSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('MyKhataBackup');
+  if (!sheet) return;
+  var lastRow = sheet.getLastRow();
+  var lastCol = sheet.getLastColumn();
+  if (lastRow < 2 || lastCol < 10) return;
+  var vals = sheet.getRange(1, 1, lastRow, lastCol).getValues();
+  var kept = [vals[0]];
+  var removed = 0;
+  for (var i = 1; i < vals.length; i++) {
+    var r = vals[i];
+    if ((r[0] === 'DELETED_TX' || r[0] === 'DELETED_PARTY') && isExpiredDeleted_(r[9])) {
+      removed++;
+      continue;
+    }
+    kept.push(r);
+  }
+  if (removed > 0) {
+    sheet.clearContents();
+    sheet.getRange(1, 1, kept.length, kept[0].length).setValues(kept);
+  }
+}
+
+function copyBackupToTab_(targetTabName) {
+  purgeExpiredFromLiveSheet_();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var source = ss.getSheetByName('MyKhataBackup');
+  if (!source) return;
+  var lastRow = source.getLastRow();
+  var lastCol = source.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return;
+  var values = source.getRange(1, 1, lastRow, lastCol).getValues();
+  var target = ss.getSheetByName(targetTabName) || ss.insertSheet(targetTabName);
+  target.clearContents();
+  target.getRange(1, 1, values.length, values[0].length).setValues(values);
+  var timeStr = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm a');
+  target.getRange(1, 12).setValue('Snapshot Taken: ' + timeStr);
+}
+
+function runWeeklyBackup() {
+  copyBackupToTab_('WeeklyBackup');
+}
+
+function runMonthlyBackup() {
+  copyBackupToTab_('MonthlyBackup');
 }`;
 
     async function pushToGoogleSheet(silent = false) {
@@ -2747,12 +3144,18 @@ function doGet() {
         return;
       }
       try {
+        await purgeExpiredRecycleBin();
         if (!silent) showToast('Google Sheet par backup bhej rahe hain...');
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({ parties: state.parties, transactions: state.transactions })
+          body: JSON.stringify({
+            parties: state.parties,
+            transactions: state.transactions,
+            deletedParties: state.deletedParties,
+            deletedTransactions: state.deletedTransactions
+          })
         });
         state.lastSync = new Date().toLocaleString('en-IN');
         localStorage.setItem('mk_last_sync', state.lastSync);
@@ -2774,9 +3177,14 @@ function doGet() {
         if (!Array.isArray(data.parties) || !Array.isArray(data.transactions)) {
           throw new Error('Sheet mein valid backup nahi mila');
         }
-        await dbBulkReplace(data.parties, data.transactions);
+        const delP = Array.isArray(data.deletedParties) ? data.deletedParties : [];
+        const delT = Array.isArray(data.deletedTransactions) ? data.deletedTransactions : [];
+        await dbBulkReplace(data.parties, data.transactions, delP, delT);
         state.parties = data.parties;
         state.transactions = data.transactions;
+        state.deletedParties = delP;
+        state.deletedTransactions = delT;
+        await purgeExpiredRecycleBin();
         closeModal('settingsModal');
         renderHome();
         showToast(`Restored ${data.parties.length} parties & ${data.transactions.length} entries!`);
@@ -2821,6 +3229,7 @@ function doGet() {
       document.getElementById('chkAutoSync').checked = state.autoSync;
       applyFont(state.font);
       updateSyncStatusUI();
+      updateRecycleBadge();
       openModal('settingsModal');
     }
 
@@ -3000,15 +3409,7 @@ function doGet() {
         }
       });
 
-      document.getElementById('btnClearAllData').addEventListener('click', async () => {
-        if (!confirm('Kya aap sach mein phone ka saara local data delete karna chahte hain?')) return;
-        await dbBulkReplace([], []);
-        state.parties = [];
-        state.transactions = [];
-        closeModal('settingsModal');
-        renderHome();
-        showToast('All local data cleared');
-      });
+      document.getElementById('btnOpenRecycleBin').addEventListener('click', openRecycleBin);
     });
   </script>
 </body>
