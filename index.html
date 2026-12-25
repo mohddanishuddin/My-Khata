@@ -1613,7 +1613,7 @@
         <div class="settings-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <h4 style="margin:0;">5. App Version &amp; Update</h4>
-            <span class="ver-pill">v2.5</span>
+            <span class="ver-pill">v2.6</span>
           </div>
           <p>GitHub par naya <code>index.html</code> upload karne ke baad agar purana design dikhe, toh yahan se safe refresh karein (data 100% safe rahega).</p>
           <button class="btn-secondary" id="btnForceRefreshApp" style="width:100%;">🔄 Check / Reload Latest Update</button>
@@ -1650,18 +1650,6 @@
         </p>
         <pre id="gasCodePre" class="code-pre"></pre>
         <button class="btn-primary" id="btnCopyGas" style="width:100%;margin-top:10px;">📋 Copy Code</button>
-      </div>
-    </div>
-
-    <!-- ================= IN-APP EXIT APP CONFIRMATION ================= -->
-    <div id="exitConfirmModal" class="confirm-backdrop">
-      <div class="confirm-box">
-        <div class="confirm-title">Close App?</div>
-        <div class="confirm-msg">Do you want to close the app?</div>
-        <div class="confirm-actions">
-          <button type="button" class="btn-outline" id="btnExitCancel">No</button>
-          <button type="button" class="btn-red" id="btnExitYes">Yes, Close</button>
-        </div>
       </div>
     </div>
 
@@ -2078,10 +2066,17 @@
     let modalStack = [];
     let ignorePopCount = 0;
     let confirmResolver = null;
-    let exitDialogOpen = false;
-    let allowAppExit = false;
+    let exitArmedTimer = null;
+
+    function isOnHomeScreen() {
+      return !state.activePartyId && !state.reportActive && !state.allReportActive && modalStack.length === 0;
+    }
 
     function armHomeGuard() {
+      if (exitArmedTimer) {
+        clearTimeout(exitArmedTimer);
+        exitArmedTimer = null;
+      }
       try {
         if (!history.state || history.state.view === 'exit_sentinel') {
           history.pushState({ view: 'home_guard' }, '');
@@ -2089,27 +2084,24 @@
       } catch (e) {}
     }
 
-    function openExitDialog() {
-      exitDialogOpen = true;
-      document.getElementById('exitConfirmModal').classList.add('open');
-    }
-
-    function closeExitDialog(rearmGuard = true) {
-      exitDialogOpen = false;
-      document.getElementById('exitConfirmModal').classList.remove('open');
-      if (rearmGuard) {
-        try { history.pushState({ view: 'home_guard' }, ''); } catch (e) {}
+    function triggerDoubleBackExitWarning() {
+      if (exitArmedTimer) {
+        clearTimeout(exitArmedTimer);
       }
-    }
-
-    function confirmCloseApp() {
-      exitDialogOpen = false;
-      allowAppExit = true;
-      document.getElementById('exitConfirmModal').classList.remove('open');
-      try { window.close(); } catch (e) {}
-      setTimeout(() => {
-        try { history.back(); } catch (e) {}
-      }, 40);
+      showToast('Press back again to close the app', null, null, 2500);
+      // Browser is already at exit_sentinel (bottom of stack).
+      // Pressing back again within 2.5s closes the app natively!
+      // If user does not press back, re-arm home_guard after 2.5s.
+      exitArmedTimer = setTimeout(() => {
+        exitArmedTimer = null;
+        if (isOnHomeScreen()) {
+          try {
+            if (!history.state || history.state.view === 'exit_sentinel') {
+              history.pushState({ view: 'home_guard' }, '');
+            }
+          } catch (e) {}
+        }
+      }, 2500);
     }
 
     function openParty(partyId, replaceModalState = false) {
@@ -2126,6 +2118,7 @@
         if (replaceModalState && history.state && history.state.modal) {
           history.replaceState({ view: 'party', partyId }, '');
         } else {
+          armHomeGuard();
           history.pushState({ view: 'party', partyId }, '');
         }
       } catch (e) {}
@@ -2146,13 +2139,36 @@
       }
     }
 
+    function getPartyDateRange(partyId) {
+      let minD = '', maxD = '';
+      for (const t of state.transactions) {
+        if (t.partyId !== partyId || !t.date) continue;
+        const d10 = t.date.slice(0, 10);
+        if (!minD || d10 < minD) minD = d10;
+        if (!maxD || d10 > maxD) maxD = d10;
+      }
+      return { start: minD, end: maxD };
+    }
+
+    function getAllTransactionsDateRange() {
+      let minD = '', maxD = '';
+      for (const t of state.transactions) {
+        if (!t.date) continue;
+        const d10 = t.date.slice(0, 10);
+        if (!minD || d10 < minD) minD = d10;
+        if (!maxD || d10 > maxD) maxD = d10;
+      }
+      return { start: minD, end: maxD };
+    }
+
     function openPartyReport() {
       const party = state.parties.find((p) => p.id === state.activePartyId);
       if (!party) return;
       state.reportActive = true;
       document.getElementById('reportScreenTitle').textContent = 'Report of ' + party.name;
-      document.getElementById('repStartDate').value = '';
-      document.getElementById('repEndDate').value = '';
+      const range = getPartyDateRange(party.id);
+      document.getElementById('repStartDate').value = range.start;
+      document.getElementById('repEndDate').value = range.end;
       document.getElementById('repSearchInput').value = '';
       document.getElementById('repQuickFilter').value = 'all';
       document.getElementById('partyScreen').classList.remove('active');
@@ -2251,8 +2267,9 @@
         startEl.value = `${y}-01-01`;
         endEl.value = todayISO();
       } else if (val === 'all') {
-        startEl.value = '';
-        endEl.value = '';
+        const range = getPartyDateRange(state.activePartyId);
+        startEl.value = range.start;
+        endEl.value = range.end;
       }
       renderPartyReport();
     }
@@ -2309,8 +2326,9 @@
       state.activePartyId = null;
       state.reportActive = false;
       state.allRepLimit = 150;
-      document.getElementById('allRepStartDate').value = '';
-      document.getElementById('allRepEndDate').value = '';
+      const range = getAllTransactionsDateRange();
+      document.getElementById('allRepStartDate').value = range.start;
+      document.getElementById('allRepEndDate').value = range.end;
       document.getElementById('allRepSearchInput').value = '';
       document.getElementById('allRepQuickFilter').value = 'all';
       document.getElementById('homeScreen').classList.remove('active');
@@ -2318,6 +2336,7 @@
       document.getElementById('reportScreen').classList.remove('active');
       document.getElementById('allReportScreen').classList.add('active');
       window.scrollTo(0, 0);
+      armHomeGuard();
       try { history.pushState({ view: 'all_report' }, ''); } catch (e) {}
       renderAllReport();
     }
@@ -2362,8 +2381,9 @@
         startEl.value = `${y}-01-01`;
         endEl.value = todayISO();
       } else if (val === 'all') {
-        startEl.value = '';
-        endEl.value = '';
+        const range = getAllTransactionsDateRange();
+        startEl.value = range.start;
+        endEl.value = range.end;
       }
       state.allRepLimit = 150;
       renderAllReport();
@@ -2611,13 +2631,8 @@
     }
 
     window.addEventListener('popstate', () => {
-      if (allowAppExit) return;
       if (ignorePopCount > 0) {
         ignorePopCount--;
-        return;
-      }
-      if (exitDialogOpen) {
-        // User pressed back again while exit dialog is shown
         return;
       }
       if (modalStack.length > 0) {
@@ -2649,8 +2664,8 @@
         backToHome(true);
         return;
       }
-      // On Home Screen: show in-app close confirmation instead of closing immediately
-      openExitDialog();
+      // On Home Screen: warn once, then let 2nd back press natively close the app
+      triggerDoubleBackExitWarning();
     });
 
     function getPartyTransactionsChrono(partyId) {
@@ -2744,6 +2759,7 @@
       const alreadyOpen = el.classList.contains('open');
       el.classList.add('open');
       if (!alreadyOpen) {
+        armHomeGuard();
         modalStack.push(id);
         try { history.pushState({ modal: id }, ''); } catch (e) {}
       }
@@ -4056,8 +4072,9 @@ function runMonthlyBackup() {
       document.getElementById('btnOpenPartyReport').addEventListener('click', openPartyReport);
       document.getElementById('btnBackFromReport').addEventListener('click', () => backFromReport(false));
       document.getElementById('btnResetReportFilters').addEventListener('click', () => {
-        document.getElementById('repStartDate').value = '';
-        document.getElementById('repEndDate').value = '';
+        const range = getPartyDateRange(state.activePartyId);
+        document.getElementById('repStartDate').value = range.start;
+        document.getElementById('repEndDate').value = range.end;
         document.getElementById('repSearchInput').value = '';
         document.getElementById('repQuickFilter').value = 'all';
         renderPartyReport();
@@ -4160,8 +4177,9 @@ function runMonthlyBackup() {
       document.getElementById('btnBackFromAllReport').addEventListener('click', () => backFromAllReport(false));
       document.getElementById('btnOpenExportsFromReport').addEventListener('click', openReportsModal);
       document.getElementById('btnResetAllReportFilters').addEventListener('click', () => {
-        document.getElementById('allRepStartDate').value = '';
-        document.getElementById('allRepEndDate').value = '';
+        const range = getAllTransactionsDateRange();
+        document.getElementById('allRepStartDate').value = range.start;
+        document.getElementById('allRepEndDate').value = range.end;
         document.getElementById('allRepSearchInput').value = '';
         document.getElementById('allRepQuickFilter').value = 'all';
         state.allRepLimit = 150;
@@ -4178,13 +4196,6 @@ function runMonthlyBackup() {
       });
       document.getElementById('btnAllReportPdfDownload').addEventListener('click', () => shareOrDownloadAllReportPdf(false));
       document.getElementById('btnAllReportPdfShare').addEventListener('click', () => shareOrDownloadAllReportPdf(true));
-
-      // In-app Exit Confirmation events
-      document.getElementById('btnExitCancel').addEventListener('click', () => closeExitDialog(true));
-      document.getElementById('btnExitYes').addEventListener('click', confirmCloseApp);
-      document.getElementById('exitConfirmModal').addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) closeExitDialog(true);
-      });
 
       // Safe Force Refresh Update button (only clears HTML cache, NEVER touches IndexedDB!)
       document.getElementById('btnForceRefreshApp').addEventListener('click', async () => {
