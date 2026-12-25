@@ -883,6 +883,41 @@
     .btn-outline-blue:active { background: var(--primary-light); }
 
 
+
+    .allrep-party-name {
+      font-size: var(--fs-party);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .allrep-date-line {
+      margin-top: 3px;
+      font-size: calc(var(--fs-sub) - 0.5px);
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .load-more-wrap {
+      padding: 14px 12px 24px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      background: #fff;
+    }
+    .ver-pill {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
     /* Recycle Bin */
     .recycle-item {
       background: #fff;
@@ -1180,7 +1215,7 @@
             </div>
           </div>
           <div class="summary-footer">
-            <button class="summary-footer-btn" id="btnOpenReports">📊 Reports &amp; Excel</button>
+            <button class="summary-footer-btn" id="btnOpenReports">📊 View Report</button>
             <button class="summary-footer-btn" id="btnQuickSync">☁️ Backup / Sync</button>
           </div>
         </div>
@@ -1344,6 +1379,79 @@
       </div>
     </div>
 
+
+    <!-- ================= ALL ACCOUNTS VIEW REPORT SCREEN (KHATABOOK STYLE) ================= -->
+    <div id="allReportScreen" class="screen">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="btnBackFromAllReport" style="padding:0 8px;">←</button>
+          <div class="app-title">View Report</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnOpenExportsFromReport" title="Excel &amp; Summary Exports" style="font-size:13px;">📗 Excel</button>
+          <button class="icon-btn" id="btnResetAllReportFilters" title="Reset Filters" style="font-size:13px;">Reset</button>
+        </div>
+      </div>
+
+      <div class="report-controls-blue">
+        <div class="report-date-pair">
+          <div class="report-date-cell">
+            <span class="report-date-lbl">📅 START DATE</span>
+            <input type="date" id="allRepStartDate" />
+          </div>
+          <div class="report-date-cell">
+            <span class="report-date-lbl">📅 END DATE</span>
+            <input type="date" id="allRepEndDate" />
+          </div>
+        </div>
+
+        <div class="report-search-pair">
+          <div class="report-search-input-wrap">
+            <span>🔍</span>
+            <input type="text" id="allRepSearchInput" placeholder="Search Entries / Party" autocomplete="off" />
+          </div>
+          <select id="allRepQuickFilter" class="report-filter-select">
+            <option value="all">ALL</option>
+            <option value="this_month">This Month</option>
+            <option value="last_month">Last Month</option>
+            <option value="today">Today</option>
+            <option value="this_week">This Week</option>
+            <option value="this_year">This Year</option>
+            <option value="debit">You Gave</option>
+            <option value="credit">You Got</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="report-summary-box">
+        <div class="report-net-row">
+          <span class="report-net-title">Net Balance</span>
+          <span id="allRepNetVal" class="report-net-val val-green">₹ 0</span>
+        </div>
+        <div class="report-totals-grid">
+          <div class="report-tot-col">
+            <div class="report-tot-lbl">TOTAL</div>
+            <div id="allRepCount" class="report-tot-val" style="color:var(--text);">0 Entries</div>
+          </div>
+          <div class="report-tot-col">
+            <div class="report-tot-lbl">YOU GAVE</div>
+            <div id="allRepGave" class="report-tot-val val-red">₹ 0</div>
+          </div>
+          <div class="report-tot-col">
+            <div class="report-tot-lbl">YOU GOT</div>
+            <div id="allRepGot" class="report-tot-val val-green">₹ 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="allReportTxList" class="report-tx-list"></div>
+
+      <div class="bottom-dual-bar">
+        <button class="btn-outline-blue" id="btnAllReportPdfDownload">📄 Download PDF</button>
+        <button class="btn-primary" id="btnAllReportPdfShare">🔗 Share PDF</button>
+      </div>
+    </div>
+
     <!-- ================= ADD / EDIT PARTY MODAL ================= -->
     <div id="partyModal" class="modal-backdrop">
       <div class="modal-sheet">
@@ -1501,6 +1609,15 @@
           <p>Galti se delete hui entries aur parties yahan <strong>30 din</strong> tak safe rehti hain aur Google Sheet mein <strong>DELETED</strong> status ke saath backup hoti hain. 30 din baad apne aap permanently delete ho jayengi.</p>
           <button class="btn-outline" id="btnOpenRecycleBin" style="width:100%;color:#9A3412;border-color:#FDBA74;">🗑️ Open Recycle Bin (<span id="recycleCountBadge">0</span>)</button>
         </div>
+
+        <div class="settings-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h4 style="margin:0;">5. App Version &amp; Update</h4>
+            <span class="ver-pill">v2.5</span>
+          </div>
+          <p>GitHub par naya <code>index.html</code> upload karne ke baad agar purana design dikhe, toh yahan se safe refresh karein (data 100% safe rahega).</p>
+          <button class="btn-secondary" id="btnForceRefreshApp" style="width:100%;">🔄 Check / Reload Latest Update</button>
+        </div>
       </div>
     </div>
 
@@ -1536,6 +1653,18 @@
       </div>
     </div>
 
+    <!-- ================= IN-APP EXIT APP CONFIRMATION ================= -->
+    <div id="exitConfirmModal" class="confirm-backdrop">
+      <div class="confirm-box">
+        <div class="confirm-title">Close App?</div>
+        <div class="confirm-msg">Do you want to close the app?</div>
+        <div class="confirm-actions">
+          <button type="button" class="btn-outline" id="btnExitCancel">No</button>
+          <button type="button" class="btn-red" id="btnExitYes">Yes, Close</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= IN-APP CONFIRM DIALOG (NO BROWSER URL POPUP) ================= -->
     <div id="confirmModal" class="confirm-backdrop">
       <div class="confirm-box">
@@ -1568,6 +1697,8 @@
       deletedTransactions: [],
       activePartyId: null,
       reportActive: false,
+      allReportActive: false,
+      allRepLimit: 150,
       editingPartyId: null,
       editingTxId: null,
       txType: 'debit',
@@ -1947,6 +2078,39 @@
     let modalStack = [];
     let ignorePopCount = 0;
     let confirmResolver = null;
+    let exitDialogOpen = false;
+    let allowAppExit = false;
+
+    function armHomeGuard() {
+      try {
+        if (!history.state || history.state.view === 'exit_sentinel') {
+          history.pushState({ view: 'home_guard' }, '');
+        }
+      } catch (e) {}
+    }
+
+    function openExitDialog() {
+      exitDialogOpen = true;
+      document.getElementById('exitConfirmModal').classList.add('open');
+    }
+
+    function closeExitDialog(rearmGuard = true) {
+      exitDialogOpen = false;
+      document.getElementById('exitConfirmModal').classList.remove('open');
+      if (rearmGuard) {
+        try { history.pushState({ view: 'home_guard' }, ''); } catch (e) {}
+      }
+    }
+
+    function confirmCloseApp() {
+      exitDialogOpen = false;
+      allowAppExit = true;
+      document.getElementById('exitConfirmModal').classList.remove('open');
+      try { window.close(); } catch (e) {}
+      setTimeout(() => {
+        try { history.back(); } catch (e) {}
+      }, 40);
+    }
 
     function openParty(partyId, replaceModalState = false) {
       state.activePartyId = partyId;
@@ -1955,6 +2119,7 @@
       document.getElementById('txSearchWrap').style.display = 'none';
       document.getElementById('homeScreen').classList.remove('active');
       document.getElementById('reportScreen').classList.remove('active');
+      document.getElementById('allReportScreen').classList.remove('active');
       document.getElementById('partyScreen').classList.add('active');
       window.scrollTo(0, 0);
       try {
@@ -1972,6 +2137,7 @@
       state.reportActive = false;
       document.getElementById('partyScreen').classList.remove('active');
       document.getElementById('reportScreen').classList.remove('active');
+      document.getElementById('allReportScreen').classList.remove('active');
       document.getElementById('homeScreen').classList.add('active');
       renderHome();
       if (!fromPop && history.state && history.state.view === 'party') {
@@ -2014,6 +2180,16 @@
       const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       if (!y || !m || !d) return dPart;
       return `${String(d).padStart(2,'0')} ${months[m - 1]} ${String(y).slice(-2)}`;
+    }
+
+    function formatTime12h(iso) {
+      if (!iso || iso.length < 16) return '';
+      const hh = parseInt(iso.slice(11, 13), 10);
+      const mm = iso.slice(14, 16);
+      if (isNaN(hh)) return '';
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      const h12 = hh % 12 === 0 ? 12 : hh % 12;
+      return `${String(h12).padStart(2, '0')}:${mm} ${ampm}`;
     }
 
     function getFilteredPartyReportData(partyId) {
@@ -2125,9 +2301,323 @@
       }).join('');
     }
 
+    // =========================================================
+    // 5B. ALL-ACCOUNTS VIEW REPORT SCREEN (DATE-WISE)
+    // =========================================================
+    function openAllReport() {
+      state.allReportActive = true;
+      state.activePartyId = null;
+      state.reportActive = false;
+      state.allRepLimit = 150;
+      document.getElementById('allRepStartDate').value = '';
+      document.getElementById('allRepEndDate').value = '';
+      document.getElementById('allRepSearchInput').value = '';
+      document.getElementById('allRepQuickFilter').value = 'all';
+      document.getElementById('homeScreen').classList.remove('active');
+      document.getElementById('partyScreen').classList.remove('active');
+      document.getElementById('reportScreen').classList.remove('active');
+      document.getElementById('allReportScreen').classList.add('active');
+      window.scrollTo(0, 0);
+      try { history.pushState({ view: 'all_report' }, ''); } catch (e) {}
+      renderAllReport();
+    }
+
+    function backFromAllReport(fromPop = false) {
+      state.allReportActive = false;
+      document.getElementById('allReportScreen').classList.remove('active');
+      document.getElementById('homeScreen').classList.add('active');
+      renderHome();
+      if (!fromPop && history.state && history.state.view === 'all_report') {
+        ignorePopCount++;
+        try { history.back(); } catch (e) { ignorePopCount = Math.max(0, ignorePopCount - 1); }
+      }
+    }
+
+    function applyAllReportPreset(val) {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const pad = (n) => String(n).padStart(2, '0');
+      const startEl = document.getElementById('allRepStartDate');
+      const endEl = document.getElementById('allRepEndDate');
+
+      if (val === 'today') {
+        startEl.value = todayISO();
+        endEl.value = todayISO();
+      } else if (val === 'this_week') {
+        const dayOfWeek = now.getDay();
+        const mondayOffset = (dayOfWeek + 6) % 7;
+        const wkStart = new Date(y, m, now.getDate() - mondayOffset);
+        startEl.value = `${wkStart.getFullYear()}-${pad(wkStart.getMonth() + 1)}-${pad(wkStart.getDate())}`;
+        endEl.value = todayISO();
+      } else if (val === 'this_month') {
+        startEl.value = `${y}-${pad(m + 1)}-01`;
+        endEl.value = todayISO();
+      } else if (val === 'last_month') {
+        const prevFirst = new Date(y, m - 1, 1);
+        const prevLast = new Date(y, m, 0);
+        startEl.value = `${prevFirst.getFullYear()}-${pad(prevFirst.getMonth() + 1)}-01`;
+        endEl.value = `${prevLast.getFullYear()}-${pad(prevLast.getMonth() + 1)}-${pad(prevLast.getDate())}`;
+      } else if (val === 'this_year') {
+        startEl.value = `${y}-01-01`;
+        endEl.value = todayISO();
+      } else if (val === 'all') {
+        startEl.value = '';
+        endEl.value = '';
+      }
+      state.allRepLimit = 150;
+      renderAllReport();
+    }
+
+    function getFilteredAllReportData() {
+      const partyNameById = new Map(state.parties.map((p) => [p.id, p.name]));
+      const startDate = (document.getElementById('allRepStartDate').value || '').trim();
+      const endDate = (document.getElementById('allRepEndDate').value || '').trim();
+      const q = (document.getElementById('allRepSearchInput').value || '').trim().toLowerCase();
+      const filterVal = document.getElementById('allRepQuickFilter').value || 'all';
+
+      // Sort all transactions newest first (date desc, id desc)
+      const sorted = state.transactions.slice().sort((a, b) =>
+        (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id))
+      );
+
+      const filtered = [];
+      let totDr = 0, totCr = 0;
+
+      for (const t of sorted) {
+        const d10 = (t.date || '').slice(0, 10);
+        if (startDate && d10 < startDate) continue;
+        if (endDate && d10 > endDate) continue;
+        if (filterVal === 'debit' && t.type !== 'debit') continue;
+        if (filterVal === 'credit' && t.type !== 'credit') continue;
+
+        const pName = partyNameById.get(t.partyId) || 'Unknown';
+        if (q) {
+          const match = pName.toLowerCase().includes(q) ||
+                        (t.note || '').toLowerCase().includes(q) ||
+                        String(t.amount).includes(q) ||
+                        formatShortDate(t.date).toLowerCase().includes(q) ||
+                        formatCompactDate(t.date).toLowerCase().includes(q);
+          if (!match) continue;
+        }
+
+        if (t.type === 'credit') totCr = round2(totCr + t.amount);
+        else totDr = round2(totDr + t.amount);
+
+        filtered.push({ ...t, partyName: pName });
+      }
+
+      const net = round2(totCr - totDr);
+      return { filtered, totDr, totCr, net, startDate, endDate, q, filterVal };
+    }
+
+    function renderAllReport() {
+      const data = getFilteredAllReportData();
+      const netEl = document.getElementById('allRepNetVal');
+      if (data.net > 0.004) {
+        netEl.className = 'report-net-val val-green';
+        netEl.textContent = '₹ ' + formatINR(data.net);
+      } else if (data.net < -0.004) {
+        netEl.className = 'report-net-val val-red';
+        netEl.textContent = '₹ ' + formatINR(data.net);
+      } else {
+        netEl.className = 'report-net-val val-muted';
+        netEl.textContent = '₹ 0';
+      }
+
+      document.getElementById('allRepCount').textContent = `${data.filtered.length} ${data.filtered.length === 1 ? 'Entry' : 'Entries'}`;
+      document.getElementById('allRepGave').textContent = '₹ ' + formatINR(data.totDr);
+      document.getElementById('allRepGot').textContent = '₹ ' + formatINR(data.totCr);
+
+      const listEl = document.getElementById('allReportTxList');
+      if (data.filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-box"><p>Is date range ya filter mein koi entry nahi mili.</p></div>`;
+        return;
+      }
+
+      const visible = data.filtered.slice(0, state.allRepLimit);
+      let rowsHtml = visible.map((t) => {
+        const timeTxt = formatTime12h(t.date);
+        const dtLine = formatCompactDate(t.date) + (timeTxt ? ' • ' + timeTxt : '');
+        const amtFmt = formatINR(t.amount);
+        return `
+          <div class="report-row" data-tx-id="${escapeHtml(t.id)}">
+            <div class="report-row-main">
+              <div class="allrep-party-name">${escapeHtml(t.partyName)}</div>
+              <div class="allrep-date-line">
+                <span>${escapeHtml(dtLine)}</span>
+                <span class="mode-pill">${escapeHtml(t.mode || 'Cash')}</span>
+              </div>
+              ${t.note ? `<div class="report-row-note">${escapeHtml(t.note)}</div>` : ''}
+            </div>
+            <div class="report-row-dr${t.type === 'debit' ? amtSizeClass(amtFmt) : ''}">${t.type === 'debit' ? '₹' + amtFmt : ''}</div>
+            <div class="report-row-cr${t.type === 'credit' ? amtSizeClass(amtFmt) : ''}">${t.type === 'credit' ? '₹' + amtFmt : ''}</div>
+          </div>`;
+      }).join('');
+
+      const remaining = data.filtered.length - visible.length;
+      if (remaining > 0) {
+        rowsHtml += `
+          <div class="load-more-wrap">
+            <button type="button" class="btn-secondary" onclick="loadMoreAllReport(200)">Load More (${remaining} left)</button>
+            <button type="button" class="btn-outline" onclick="loadMoreAllReport(999999)">Show All</button>
+          </div>`;
+      }
+      listEl.innerHTML = rowsHtml;
+    }
+
+    function loadMoreAllReport(delta) {
+      state.allRepLimit += delta;
+      renderAllReport();
+    }
+
+    function buildAllReportPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF library load ho rahi hai — 1 baar internet on karke app kholein.');
+        return null;
+      }
+      const data = getFilteredAllReportData();
+      const chrono = data.filtered.slice().reverse(); // oldest to newest for PDF statement
+      const firstD = data.startDate ? formatShortDate(data.startDate) : (chrono.length ? formatShortDate(chrono[0].date) : formatShortDate(todayISO()));
+      const lastD = data.endDate ? formatShortDate(data.endDate) : (chrono.length ? formatShortDate(chrono[chrono.length - 1].date) : formatShortDate(todayISO()));
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'p', unit: 'pt', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+
+      doc.setFillColor(18, 72, 160);
+      doc.rect(0, 0, pageW, 44, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(state.ownerLabel || 'My Khata', 28, 27);
+      doc.text('All Accounts Report', pageW - 28, 27, { align: 'right' });
+
+      doc.setTextColor(17, 24, 39);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(15);
+      doc.text('All Transactions Report', pageW / 2, 70, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(107, 114, 128);
+      doc.text(`(${firstD} - ${lastD})`, pageW / 2, 85, { align: 'center' });
+
+      // 3-column summary box
+      const boxX = 28, boxY = 98, boxW = pageW - 56, boxH = 48;
+      doc.setDrawColor(215, 222, 232);
+      doc.setFillColor(250, 251, 254);
+      doc.roundedRect(boxX, boxY, boxW, boxH, 5, 5, 'FD');
+
+      const colW = boxW / 3;
+      const labels = ['Total Debit (-)', 'Total Credit (+)', 'Net Balance'];
+      const vals = [
+        'Rs. ' + formatINR(data.totDr, true),
+        'Rs. ' + formatINR(data.totCr, true),
+        'Rs. ' + formatINR(data.net, true) + (data.net > 0.004 ? ' Cr' : (data.net < -0.004 ? ' Dr' : ''))
+      ];
+      for (let i = 0; i < 3; i++) {
+        const cx = boxX + i * colW + 12;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(107, 114, 128);
+        doc.text(labels[i], cx, boxY + 17);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        if (i === 0) doc.setTextColor(200, 30, 30);
+        else if (i === 1) doc.setTextColor(21, 128, 61);
+        else if (data.net > 0.004) doc.setTextColor(21, 128, 61);
+        else if (data.net < -0.004) doc.setTextColor(200, 30, 30);
+        else doc.setTextColor(17, 24, 39);
+        doc.text(vals[i], cx, boxY + 35);
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(55, 65, 81);
+      doc.text(`No. of Entries: ${chrono.length}`, 28, 164);
+
+      const bodyRows = chrono.map((t) => {
+        const detailTxt = (t.note || '-') + (t.mode && t.mode !== 'Cash' ? ` [${t.mode}]` : '');
+        return [
+          formatCompactDate(t.date),
+          t.partyName,
+          detailTxt,
+          { content: t.type === 'debit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fillColor: [253, 236, 236], textColor: [153, 27, 27] } },
+          { content: t.type === 'credit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fillColor: [234, 247, 238], textColor: [22, 101, 52] } }
+        ];
+      });
+      bodyRows.push([
+        { content: 'Grand Total', colSpan: 3, styles: { fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(data.totDr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(data.totCr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } }
+      ]);
+
+      doc.autoTable({
+        startY: 174,
+        margin: { left: 28, right: 28, bottom: 38 },
+        head: [['Date', 'Party Name', 'Details', 'Debit(-)', 'Credit(+)']],
+        body: bodyRows,
+        theme: 'grid',
+        styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 4.5, lineColor: [229, 231, 235], lineWidth: 0.5, valign: 'middle' },
+        headStyles: { fillColor: [243, 244, 246], textColor: [17, 24, 39], fontStyle: 'bold' },
+        columnStyles: {
+          0: { cellWidth: 58 },
+          1: { cellWidth: 115, fontStyle: 'bold' },
+          2: { cellWidth: 'auto' },
+          3: { cellWidth: 74, halign: 'right' },
+          4: { cellWidth: 74, halign: 'right' }
+        }
+      });
+
+      const totalPages = doc.internal.getNumberOfPages();
+      const pageH = doc.internal.pageSize.getHeight();
+      for (let p = 1; p <= totalPages; p++) {
+        doc.setPage(p);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(120);
+        doc.text(`Generated: ${formatShortDate(todayISO())}`, 28, pageH - 18);
+        doc.text(`Page ${p} of ${totalPages}`, pageW - 28, pageH - 18, { align: 'right' });
+      }
+
+      const fileName = `My_Khata_Transactions_${todayISO()}.pdf`;
+      return { doc, fileName, data };
+    }
+
+    async function shareOrDownloadAllReportPdf(shareMode) {
+      const res = buildAllReportPdf();
+      if (!res) return;
+      const { doc, fileName, data } = res;
+      const blob = doc.output('blob');
+
+      if (shareMode && navigator.share && navigator.canShare) {
+        const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare({ files: [pdfFile] })) {
+          try {
+            const netTxt = data.net > 0.004 ? `Rs. ${formatINR(data.net)} Cr` : (data.net < -0.004 ? `Rs. ${formatINR(data.net)} Dr` : 'Rs. 0');
+            await navigator.share({
+              files: [pdfFile],
+              title: 'My Khata Transactions Report',
+              text: `All Accounts Report (${data.filtered.length} entries) — Net: ${netTxt}`
+            });
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+      }
+      doc.save(fileName);
+      showToast('Transactions Report PDF downloaded!');
+    }
+
     window.addEventListener('popstate', () => {
+      if (allowAppExit) return;
       if (ignorePopCount > 0) {
         ignorePopCount--;
+        return;
+      }
+      if (exitDialogOpen) {
+        // User pressed back again while exit dialog is shown
         return;
       }
       if (modalStack.length > 0) {
@@ -2142,7 +2632,7 @@
         closeModal(topId, true);
         return;
       }
-      const fallbackModals = document.querySelectorAll('.modal-backdrop.open, .confirm-backdrop.open');
+      const fallbackModals = document.querySelectorAll('.modal-backdrop.open, #confirmModal.open');
       if (fallbackModals.length > 0) {
         fallbackModals.forEach((m) => m.classList.remove('open'));
         return;
@@ -2151,9 +2641,16 @@
         backFromReport(true);
         return;
       }
+      if (state.allReportActive) {
+        backFromAllReport(true);
+        return;
+      }
       if (state.activePartyId) {
         backToHome(true);
+        return;
       }
+      // On Home Screen: show in-app close confirmation instead of closing immediately
+      openExitDialog();
     });
 
     function getPartyTransactionsChrono(partyId) {
@@ -2380,7 +2877,10 @@
       const finalType = tx ? tx.type : type;
       setTxTypeUI(finalType);
 
-      document.getElementById('txModalTitle').textContent = tx ? 'Edit Entry' : (finalType === 'debit' ? 'You Gave (Debit)' : 'You Got (Credit)');
+      const txParty = tx ? state.parties.find((p) => p.id === tx.partyId) : null;
+      document.getElementById('txModalTitle').textContent = tx
+        ? (state.allReportActive && txParty ? `Edit Entry — ${txParty.name}` : 'Edit Entry')
+        : (finalType === 'debit' ? 'You Gave (Debit)' : 'You Got (Credit)');
       document.getElementById('inputTxAmount').value = tx ? tx.amount : '';
       document.getElementById('inputTxDate').value = tx ? tx.date.slice(0, 10) : todayISO();
       document.getElementById('inputTxMode').value = tx ? (tx.mode || 'Cash') : 'Cash';
@@ -2418,8 +2918,10 @@
           state.transactions[idx] = updated;
           await dbPut('transactions', updated);
           closeModal('txModal');
-          renderPartyDetail();
+          if (state.activePartyId) renderPartyDetail();
           if (state.reportActive) renderPartyReport();
+          if (state.allReportActive) renderAllReport();
+          renderHome();
           showToast('Entry updated!');
           maybeAutoSync();
         }
@@ -2460,8 +2962,10 @@
       state.transactions = state.transactions.filter((t) => t.id !== tx.id);
       updateRecycleBadge();
       closeModal('txModal');
-      renderPartyDetail();
+      if (state.activePartyId) renderPartyDetail();
       if (state.reportActive) renderPartyReport();
+      if (state.allReportActive) renderAllReport();
+      renderHome();
       const deletedId = delTx.id;
       showToast('Entry Recycle Bin mein gayi', 'UNDO', () => restoreDeletedTx(deletedId), 4500);
       maybeAutoSync();
@@ -2582,6 +3086,7 @@
       renderHome();
       if (state.activePartyId) renderPartyDetail();
       if (state.reportActive) renderPartyReport();
+      if (state.allReportActive) renderAllReport();
       showToast('Entry wapas restore ho gayi!');
       maybeAutoSync();
     }
@@ -3494,6 +3999,13 @@ function runMonthlyBackup() {
       await loadAllData();
       renderHome();
 
+      // Arm Home Screen Back-Button Exit Confirmation Guard
+      try {
+        history.replaceState({ view: 'exit_sentinel' }, '');
+        history.pushState({ view: 'home_guard' }, '');
+      } catch (e) {}
+      window.addEventListener('pointerdown', armHomeGuard, { once: true, passive: true });
+
       // Top bar & Home events
       document.getElementById('btnFontCycle').addEventListener('click', () => {
         const order = ['normal', 'large', 'xl'];
@@ -3504,7 +4016,7 @@ function runMonthlyBackup() {
 
       document.getElementById('btnOpenSettings').addEventListener('click', openSettings);
       document.getElementById('btnQuickSync').addEventListener('click', openSettings);
-      document.getElementById('btnOpenReports').addEventListener('click', openReportsModal);
+      document.getElementById('btnOpenReports').addEventListener('click', openAllReport);
       document.getElementById('btnAddParty').addEventListener('click', () => openPartyModal(null));
 
       document.getElementById('btnInstallApp').addEventListener('click', async () => {
@@ -3643,6 +4155,57 @@ function runMonthlyBackup() {
       });
 
       document.getElementById('btnOpenRecycleBin').addEventListener('click', openRecycleBin);
+
+      // All-Accounts View Report events
+      document.getElementById('btnBackFromAllReport').addEventListener('click', () => backFromAllReport(false));
+      document.getElementById('btnOpenExportsFromReport').addEventListener('click', openReportsModal);
+      document.getElementById('btnResetAllReportFilters').addEventListener('click', () => {
+        document.getElementById('allRepStartDate').value = '';
+        document.getElementById('allRepEndDate').value = '';
+        document.getElementById('allRepSearchInput').value = '';
+        document.getElementById('allRepQuickFilter').value = 'all';
+        state.allRepLimit = 150;
+        renderAllReport();
+        showToast('Filters reset');
+      });
+      document.getElementById('allRepStartDate').addEventListener('change', () => { state.allRepLimit = 150; renderAllReport(); });
+      document.getElementById('allRepEndDate').addEventListener('change', () => { state.allRepLimit = 150; renderAllReport(); });
+      document.getElementById('allRepSearchInput').addEventListener('input', () => { state.allRepLimit = 150; renderAllReport(); });
+      document.getElementById('allRepQuickFilter').addEventListener('change', (e) => applyAllReportPreset(e.target.value));
+      document.getElementById('allReportTxList').addEventListener('click', (e) => {
+        const row = e.target.closest('.report-row');
+        if (row) openTxModal('debit', row.dataset.txId);
+      });
+      document.getElementById('btnAllReportPdfDownload').addEventListener('click', () => shareOrDownloadAllReportPdf(false));
+      document.getElementById('btnAllReportPdfShare').addEventListener('click', () => shareOrDownloadAllReportPdf(true));
+
+      // In-app Exit Confirmation events
+      document.getElementById('btnExitCancel').addEventListener('click', () => closeExitDialog(true));
+      document.getElementById('btnExitYes').addEventListener('click', confirmCloseApp);
+      document.getElementById('exitConfirmModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeExitDialog(true);
+      });
+
+      // Safe Force Refresh Update button (only clears HTML cache, NEVER touches IndexedDB!)
+      document.getElementById('btnForceRefreshApp').addEventListener('click', async () => {
+        if (!navigator.onLine) {
+          showToast('Update check karne ke liye internet ON karein');
+          return;
+        }
+        showToast('Latest update check ho raha hai...');
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.update().catch(() => {})));
+          }
+        } catch (e) {}
+        const base = location.href.split('?')[0];
+        location.replace(base + '?v=' + Date.now());
+      });
     });
   </script>
 </body>
