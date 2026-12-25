@@ -1613,7 +1613,7 @@
         <div class="settings-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <h4 style="margin:0;">5. App Version &amp; Update</h4>
-            <span class="ver-pill">v2.6</span>
+            <span class="ver-pill">v2.7</span>
           </div>
           <p>GitHub par naya <code>index.html</code> upload karne ke baad agar purana design dikhe, toh yahan se safe refresh karein (data 100% safe rahega).</p>
           <button class="btn-secondary" id="btnForceRefreshApp" style="width:100%;">🔄 Check / Reload Latest Update</button>
@@ -2504,29 +2504,31 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'p', unit: 'pt', format: 'a4' });
       const pageW = doc.internal.pageSize.getWidth();
+      const sideM = 16;
 
       doc.setFillColor(18, 72, 160);
-      doc.rect(0, 0, pageW, 44, 'F');
+      doc.rect(0, 0, pageW, 50, 'F');
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.text(state.ownerLabel || 'My Khata', 28, 27);
-      doc.text('All Accounts Report', pageW - 28, 27, { align: 'right' });
+      doc.setFontSize(14);
+      doc.text(state.ownerLabel || 'My Khata', sideM, 31);
+      doc.text('All Accounts Report', pageW - sideM, 31, { align: 'right' });
 
       doc.setTextColor(17, 24, 39);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(15);
-      doc.text('All Transactions Report', pageW / 2, 70, { align: 'center' });
+      doc.setFontSize(20);
+      doc.text('All Transactions Report', pageW / 2, 80, { align: 'center' });
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      doc.setTextColor(107, 114, 128);
-      doc.text(`(${firstD} - ${lastD})`, pageW / 2, 85, { align: 'center' });
+      doc.setFontSize(12.5);
+      doc.setTextColor(75, 85, 99);
+      doc.text(`(${firstD} - ${lastD})`, pageW / 2, 99, { align: 'center' });
 
       // 3-column summary box
-      const boxX = 28, boxY = 98, boxW = pageW - 56, boxH = 48;
-      doc.setDrawColor(215, 222, 232);
-      doc.setFillColor(250, 251, 254);
-      doc.roundedRect(boxX, boxY, boxW, boxH, 5, 5, 'FD');
+      const boxX = sideM, boxY = 112, boxW = pageW - sideM * 2, boxH = 62;
+      doc.setDrawColor(185, 195, 210);
+      doc.setLineWidth(0.9);
+      doc.setFillColor(248, 250, 254);
+      doc.roundedRect(boxX, boxY, boxW, boxH, 6, 6, 'FD');
 
       const colW = boxW / 3;
       const labels = ['Total Debit (-)', 'Total Credit (+)', 'Net Balance'];
@@ -2537,24 +2539,24 @@
       ];
       for (let i = 0; i < 3; i++) {
         const cx = boxX + i * colW + 12;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.5);
-        doc.setTextColor(107, 114, 128);
-        doc.text(labels[i], cx, boxY + 17);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11);
+        doc.setFontSize(10.5);
+        doc.setTextColor(75, 85, 99);
+        doc.text(labels[i], cx, boxY + 21);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(vals[i].length > 18 ? 12.5 : 14);
         if (i === 0) doc.setTextColor(200, 30, 30);
         else if (i === 1) doc.setTextColor(21, 128, 61);
         else if (data.net > 0.004) doc.setTextColor(21, 128, 61);
         else if (data.net < -0.004) doc.setTextColor(200, 30, 30);
         else doc.setTextColor(17, 24, 39);
-        doc.text(vals[i], cx, boxY + 35);
+        doc.text(vals[i], cx, boxY + 45);
       }
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9.5);
-      doc.setTextColor(55, 65, 81);
-      doc.text(`No. of Entries: ${chrono.length}`, 28, 164);
+      doc.setFontSize(12);
+      doc.setTextColor(31, 41, 55);
+      doc.text(`No. of Entries: ${chrono.length}`, sideM, 194);
 
       const bodyRows = chrono.map((t) => {
         const detailTxt = (t.note || '-') + (t.mode && t.mode !== 'Cash' ? ` [${t.mode}]` : '');
@@ -2562,30 +2564,30 @@
           formatCompactDate(t.date),
           t.partyName,
           detailTxt,
-          { content: t.type === 'debit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fillColor: [253, 236, 236], textColor: [153, 27, 27] } },
-          { content: t.type === 'credit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fillColor: [234, 247, 238], textColor: [22, 101, 52] } }
+          { content: t.type === 'debit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fontStyle: 'bold', fillColor: [253, 236, 236], textColor: [185, 28, 28] } },
+          { content: t.type === 'credit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fontStyle: 'bold', fillColor: [234, 247, 238], textColor: [21, 128, 61] } }
         ];
       });
       bodyRows.push([
-        { content: 'Grand Total', colSpan: 3, styles: { fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
-        { content: formatINR(data.totDr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
-        { content: formatINR(data.totCr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } }
+        { content: 'Grand Total', colSpan: 3, styles: { fontStyle: 'bold', fontSize: 12, fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(data.totDr, true), styles: { halign: 'right', fontStyle: 'bold', fontSize: 11.5, fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(data.totCr, true), styles: { halign: 'right', fontStyle: 'bold', fontSize: 11.5, fillColor: [18, 72, 160], textColor: [255, 255, 255] } }
       ]);
 
       doc.autoTable({
-        startY: 174,
-        margin: { left: 28, right: 28, bottom: 38 },
+        startY: 204,
+        margin: { left: sideM, right: sideM, bottom: 42 },
         head: [['Date', 'Party Name', 'Details', 'Debit(-)', 'Credit(+)']],
         body: bodyRows,
         theme: 'grid',
-        styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 4.5, lineColor: [229, 231, 235], lineWidth: 0.5, valign: 'middle' },
-        headStyles: { fillColor: [243, 244, 246], textColor: [17, 24, 39], fontStyle: 'bold' },
+        styles: { font: 'helvetica', fontSize: 11.5, textColor: [17, 24, 39], cellPadding: { top: 6.5, right: 5.5, bottom: 6.5, left: 5.5 }, lineColor: [195, 203, 214], lineWidth: 0.75, valign: 'middle' },
+        headStyles: { fillColor: [232, 238, 248], textColor: [17, 24, 39], fontSize: 12, fontStyle: 'bold', lineColor: [165, 178, 196] },
         columnStyles: {
-          0: { cellWidth: 58 },
-          1: { cellWidth: 115, fontStyle: 'bold' },
+          0: { cellWidth: 72, fontStyle: 'bold' },
+          1: { cellWidth: 118, fontStyle: 'bold' },
           2: { cellWidth: 'auto' },
-          3: { cellWidth: 74, halign: 'right' },
-          4: { cellWidth: 74, halign: 'right' }
+          3: { cellWidth: 98, halign: 'right' },
+          4: { cellWidth: 98, halign: 'right' }
         }
       });
 
@@ -2593,11 +2595,11 @@
       const pageH = doc.internal.pageSize.getHeight();
       for (let p = 1; p <= totalPages; p++) {
         doc.setPage(p);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8);
-        doc.setTextColor(120);
-        doc.text(`Generated: ${formatShortDate(todayISO())}`, 28, pageH - 18);
-        doc.text(`Page ${p} of ${totalPages}`, pageW - 28, pageH - 18, { align: 'right' });
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(90, 98, 112);
+        doc.text(`Generated: ${formatShortDate(todayISO())}`, sideM, pageH - 18);
+        doc.text(`Page ${p} of ${totalPages}`, pageW - sideM, pageH - 18, { align: 'right' });
       }
 
       const fileName = `My_Khata_Transactions_${todayISO()}.pdf`;
@@ -3411,31 +3413,33 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'p', unit: 'pt', format: 'a4' });
       const pageW = doc.internal.pageSize.getWidth();
+      const sideM = 16;
 
       // Top Royal Blue Header Strip
       doc.setFillColor(18, 72, 160);
-      doc.rect(0, 0, pageW, 44, 'F');
+      doc.rect(0, 0, pageW, 50, 'F');
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.text(state.ownerLabel || 'My Khata', 28, 27);
-      doc.text('My Khata Statement', pageW - 28, 27, { align: 'right' });
+      doc.setFontSize(14);
+      doc.text(state.ownerLabel || 'My Khata', sideM, 31);
+      doc.text('My Khata Statement', pageW - sideM, 31, { align: 'right' });
 
       // Party Title & Range
       doc.setTextColor(17, 24, 39);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(16);
-      doc.text(`${party.name} Statement`, pageW / 2, 72, { align: 'center' });
+      doc.setFontSize(20);
+      doc.text(`${party.name} Statement`, pageW / 2, 80, { align: 'center' });
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      doc.setTextColor(107, 114, 128);
-      doc.text(`(${firstD} - ${lastD})`, pageW / 2, 88, { align: 'center' });
+      doc.setFontSize(12.5);
+      doc.setTextColor(75, 85, 99);
+      doc.text(`(${firstD} - ${lastD})`, pageW / 2, 99, { align: 'center' });
 
       // Summary Box (4 columns like Khatabook)
-      const boxX = 28, boxY = 102, boxW = pageW - 56, boxH = 54;
-      doc.setDrawColor(215, 222, 232);
-      doc.setFillColor(250, 251, 254);
-      doc.roundedRect(boxX, boxY, boxW, boxH, 5, 5, 'FD');
+      const boxX = sideM, boxY = 112, boxW = pageW - sideM * 2, boxH = 68;
+      doc.setDrawColor(185, 195, 210);
+      doc.setLineWidth(0.9);
+      doc.setFillColor(248, 250, 254);
+      doc.roundedRect(boxX, boxY, boxW, boxH, 6, 6, 'FD');
 
       const colW = boxW / 4;
       const labels = ['Opening Balance', 'Total Debit(-)', 'Total Credit(+)', 'Net Balance'];
@@ -3449,14 +3453,14 @@
       ];
 
       for (let i = 0; i < 4; i++) {
-        const cx = boxX + i * colW + 10;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8.5);
-        doc.setTextColor(107, 114, 128);
-        doc.text(labels[i], cx, boxY + 18);
+        const cx = boxX + i * colW + 9;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(75, 85, 99);
+        doc.text(labels[i], cx, boxY + 20);
 
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10.5);
+        doc.setFontSize(vals[i].length > 16 ? 11.2 : 13);
         if (i === 3) {
           if (net > 0.004) doc.setTextColor(21, 128, 61);
           else if (net < -0.004) doc.setTextColor(200, 30, 30);
@@ -3464,19 +3468,19 @@
         } else {
           doc.setTextColor(17, 24, 39);
         }
-        doc.text(vals[i], cx, boxY + 35);
+        doc.text(vals[i], cx, boxY + 41);
         if (i === 3) {
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(7.5);
-          doc.setTextColor(107, 114, 128);
-          doc.text(netSub, cx, boxY + 46);
+          doc.setFontSize(9.5);
+          doc.setTextColor(75, 85, 99);
+          doc.text(netSub, cx, boxY + 56);
         }
       }
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9.5);
-      doc.setTextColor(55, 65, 81);
-      doc.text(`No. of Entries: ${chrono.length}`, 28, 174);
+      doc.setFontSize(12);
+      doc.setTextColor(31, 41, 55);
+      doc.text(`No. of Entries: ${chrono.length}`, sideM, 200);
 
       // Group entries month-wise with monthly totals
       const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -3489,10 +3493,10 @@
         if (!ym) return;
         const mIdx = parseInt(ym.slice(5, 7), 10) - 1;
         bodyRows.push([
-          { content: `${monthNames[mIdx]} Total`, colSpan: 2, styles: { fontStyle: 'bold', fillColor: [243, 245, 249], textColor: [17, 24, 39] } },
-          { content: formatINR(mDr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [243, 245, 249] } },
-          { content: formatINR(mCr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [243, 245, 249] } },
-          { content: '', styles: { fillColor: [243, 245, 249] } }
+          { content: `${monthNames[mIdx]} Total`, colSpan: 2, styles: { fontStyle: 'bold', fontSize: 12, fillColor: [238, 242, 248], textColor: [17, 24, 39] } },
+          { content: formatINR(mDr, true), styles: { halign: 'right', fontStyle: 'bold', fontSize: 12, fillColor: [238, 242, 248], textColor: [17, 24, 39] } },
+          { content: formatINR(mCr, true), styles: { halign: 'right', fontStyle: 'bold', fontSize: 12, fillColor: [238, 242, 248], textColor: [17, 24, 39] } },
+          { content: '', styles: { fillColor: [238, 242, 248] } }
         ]);
       };
 
@@ -3505,7 +3509,7 @@
           const y = ym.slice(0, 4);
           const mIdx = parseInt(ym.slice(5, 7), 10) - 1;
           bodyRows.push([
-            { content: `${monthNames[mIdx]} ${y}`, colSpan: 5, styles: { fontStyle: 'bold', fillColor: [232, 240, 254], textColor: [18, 72, 160], fontSize: 9.5 } }
+            { content: `${monthNames[mIdx]} ${y}`, colSpan: 5, styles: { fontStyle: 'bold', fillColor: [224, 236, 255], textColor: [18, 72, 160], fontSize: 13 } }
           ]);
         }
 
@@ -3515,14 +3519,14 @@
         const day = t.date.slice(8, 10);
         const mIdx = parseInt(t.date.slice(5, 7), 10) - 1;
         const balSuffix = t.runBal > 0.004 ? ' Cr' : (t.runBal < -0.004 ? ' Dr' : '');
-        const balColor = t.runBal > 0.004 ? [21, 128, 61] : (t.runBal < -0.004 ? [200, 30, 30] : [55, 65, 81]);
+        const balColor = t.runBal > 0.004 ? [21, 128, 61] : (t.runBal < -0.004 ? [200, 30, 30] : [31, 41, 55]);
         const detailText = (t.note || '-') + (t.mode && t.mode !== 'Cash' ? ` [${t.mode}]` : '');
 
         bodyRows.push([
           `${day} ${shortMonths[mIdx]}`,
           detailText,
-          { content: t.type === 'debit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fillColor: [253, 236, 236], textColor: [153, 27, 27] } },
-          { content: t.type === 'credit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fillColor: [234, 247, 238], textColor: [22, 101, 52] } },
+          { content: t.type === 'debit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fontStyle: 'bold', fillColor: [253, 236, 236], textColor: [185, 28, 28] } },
+          { content: t.type === 'credit' ? formatINR(t.amount, true) : '', styles: { halign: 'right', fontStyle: 'bold', fillColor: [234, 247, 238], textColor: [21, 128, 61] } },
           { content: formatINR(t.runBal, true) + balSuffix, styles: { halign: 'right', fontStyle: 'bold', textColor: balColor } }
         ]);
       }
@@ -3530,26 +3534,26 @@
 
       // Grand Total Row
       bodyRows.push([
-        { content: 'Grand Total', colSpan: 2, styles: { fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
-        { content: formatINR(totDr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
-        { content: formatINR(totCr, true), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
-        { content: formatINR(net, true) + (net > 0.004 ? ' Cr' : (net < -0.004 ? ' Dr' : '')), styles: { halign: 'right', fontStyle: 'bold', fillColor: [18, 72, 160], textColor: [255, 255, 255] } }
+        { content: 'Grand Total', colSpan: 2, styles: { fontStyle: 'bold', fontSize: 12.5, fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(totDr, true), styles: { halign: 'right', fontStyle: 'bold', fontSize: 12, fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(totCr, true), styles: { halign: 'right', fontStyle: 'bold', fontSize: 12, fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(net, true) + (net > 0.004 ? ' Cr' : (net < -0.004 ? ' Dr' : '')), styles: { halign: 'right', fontStyle: 'bold', fontSize: 12, fillColor: [18, 72, 160], textColor: [255, 255, 255] } }
       ]);
 
       doc.autoTable({
-        startY: 184,
-        margin: { left: 28, right: 28, bottom: 38 },
+        startY: 210,
+        margin: { left: sideM, right: sideM, bottom: 42 },
         head: [['Date', 'Details', 'Debit(-)', 'Credit(+)', 'Balance']],
         body: bodyRows,
         theme: 'grid',
-        styles: { font: 'helvetica', fontSize: 8.8, cellPadding: 5, lineColor: [229, 231, 235], lineWidth: 0.5, valign: 'middle' },
-        headStyles: { fillColor: [243, 244, 246], textColor: [17, 24, 39], fontStyle: 'bold', lineColor: [209, 213, 219] },
+        styles: { font: 'helvetica', fontSize: 12, textColor: [17, 24, 39], cellPadding: { top: 6.5, right: 5.5, bottom: 6.5, left: 5.5 }, lineColor: [195, 203, 214], lineWidth: 0.75, valign: 'middle' },
+        headStyles: { fillColor: [232, 238, 248], textColor: [17, 24, 39], fontSize: 12, fontStyle: 'bold', lineColor: [165, 178, 196] },
         columnStyles: {
-          0: { cellWidth: 52 },
+          0: { cellWidth: 64, fontStyle: 'bold' },
           1: { cellWidth: 'auto' },
-          2: { cellWidth: 78, halign: 'right' },
-          3: { cellWidth: 78, halign: 'right' },
-          4: { cellWidth: 92, halign: 'right' }
+          2: { cellWidth: 98, halign: 'right' },
+          3: { cellWidth: 98, halign: 'right' },
+          4: { cellWidth: 114, halign: 'right' }
         },
         didDrawPage: () => {}
       });
@@ -3558,11 +3562,11 @@
       const pageH = doc.internal.pageSize.getHeight();
       for (let p = 1; p <= totalPages; p++) {
         doc.setPage(p);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8);
-        doc.setTextColor(120);
-        doc.text(`Generated: ${formatShortDate(todayISO())}`, 28, pageH - 18);
-        doc.text(`Page ${p} of ${totalPages}`, pageW - 28, pageH - 18, { align: 'right' });
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(90, 98, 112);
+        doc.text(`Generated: ${formatShortDate(todayISO())}`, sideM, pageH - 18);
+        doc.text(`Page ${p} of ${totalPages}`, pageW - sideM, pageH - 18, { align: 'right' });
       }
 
       const safeName = party.name.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Party';
@@ -3678,37 +3682,71 @@
       stats.forEach((p) => { totDr = round2(totDr + p.debit); totCr = round2(totCr + p.credit); });
       const net = round2(totCr - totDr);
 
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(15);
-      doc.text('My Khata — Complete Account Summary', 28, 36);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10);
-      doc.text(`Date: ${formatShortDate(todayISO())} | Parties: ${stats.length} | Entries: ${state.transactions.length}`, 28, 52);
+      const pageW = doc.internal.pageSize.getWidth();
+      const sideM = 16;
 
-      const rows = stats.map((p) => [
-        p.name,
-        String(p.count),
-        formatINR(p.debit, true),
-        formatINR(p.credit, true),
-        formatINR(p.net, true) + (p.net > 0.004 ? ' Cr' : (p.net < -0.004 ? ' Dr' : ''))
-      ]);
+      doc.setFillColor(18, 72, 160);
+      doc.rect(0, 0, pageW, 50, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text(state.ownerLabel || 'My Khata', sideM, 31);
+      doc.text('Account Summary', pageW - sideM, 31, { align: 'right' });
+
+      doc.setTextColor(17, 24, 39);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(19);
+      doc.text('Complete Account Summary', pageW / 2, 78, { align: 'center' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(12);
+      doc.setTextColor(75, 85, 99);
+      doc.text(`Date: ${formatShortDate(todayISO())}  |  Parties: ${stats.length}  |  Entries: ${state.transactions.length}`, pageW / 2, 97, { align: 'center' });
+
+      const rows = stats.map((p) => {
+        const netColor = p.net > 0.004 ? [21, 128, 61] : (p.net < -0.004 ? [200, 30, 30] : [55, 65, 81]);
+        return [
+          { content: p.name, styles: { fontStyle: 'bold' } },
+          { content: String(p.count), styles: { halign: 'center' } },
+          { content: formatINR(p.debit, true), styles: { halign: 'right', textColor: [185, 28, 28] } },
+          { content: formatINR(p.credit, true), styles: { halign: 'right', textColor: [21, 128, 61] } },
+          { content: formatINR(p.net, true) + (p.net > 0.004 ? ' Cr' : (p.net < -0.004 ? ' Dr' : '')), styles: { halign: 'right', fontStyle: 'bold', textColor: netColor } }
+        ];
+      });
       rows.push([
-        { content: 'GRAND TOTAL', styles: { fontStyle: 'bold' } },
-        { content: String(state.transactions.length), styles: { fontStyle: 'bold' } },
-        { content: formatINR(totDr, true), styles: { fontStyle: 'bold', halign: 'right' } },
-        { content: formatINR(totCr, true), styles: { fontStyle: 'bold', halign: 'right' } },
-        { content: formatINR(net, true) + (net >= 0 ? ' Cr' : ' Dr'), styles: { fontStyle: 'bold', halign: 'right' } }
+        { content: 'GRAND TOTAL', styles: { fontStyle: 'bold', fontSize: 12, fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: String(state.transactions.length), styles: { fontStyle: 'bold', fontSize: 11.5, halign: 'center', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(totDr, true), styles: { fontStyle: 'bold', fontSize: 11.5, halign: 'right', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(totCr, true), styles: { fontStyle: 'bold', fontSize: 11.5, halign: 'right', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: formatINR(net, true) + (net >= 0 ? ' Cr' : ' Dr'), styles: { fontStyle: 'bold', fontSize: 11.5, halign: 'right', fillColor: [18, 72, 160], textColor: [255, 255, 255] } }
       ]);
 
       doc.autoTable({
-        startY: 66,
-        margin: { left: 28, right: 28 },
+        startY: 112,
+        margin: { left: sideM, right: sideM, bottom: 42 },
         head: [['Account Name', 'Entries', 'Debit(-)', 'Credit(+)', 'Net Balance']],
         body: rows,
-        styles: { fontSize: 9, cellPadding: 5 },
-        headStyles: { fillColor: [18, 72, 160] },
-        columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } }
+        theme: 'grid',
+        styles: { font: 'helvetica', fontSize: 11.5, textColor: [17, 24, 39], cellPadding: { top: 6, right: 5.5, bottom: 6, left: 5.5 }, lineColor: [195, 203, 214], lineWidth: 0.75, valign: 'middle' },
+        headStyles: { fillColor: [232, 238, 248], textColor: [17, 24, 39], fontSize: 12, fontStyle: 'bold' },
+        columnStyles: {
+          0: { cellWidth: 'auto' },
+          1: { cellWidth: 54, halign: 'center' },
+          2: { cellWidth: 100, halign: 'right' },
+          3: { cellWidth: 100, halign: 'right' },
+          4: { cellWidth: 120, halign: 'right' }
+        }
       });
+
+      const totalPages = doc.internal.getNumberOfPages();
+      const pageH = doc.internal.pageSize.getHeight();
+      for (let p = 1; p <= totalPages; p++) {
+        doc.setPage(p);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(90, 98, 112);
+        doc.text(`Generated: ${formatShortDate(todayISO())}`, sideM, pageH - 18);
+        doc.text(`Page ${p} of ${totalPages}`, pageW - sideM, pageH - 18, { align: 'right' });
+      }
       doc.save(`My_Khata_Summary_${todayISO()}.pdf`);
       showToast('Summary PDF downloaded!');
     }
