@@ -1696,7 +1696,9 @@
     function updateRecycleBadge() {
       const el = document.getElementById('recycleCountBadge');
       if (el) {
-        el.textContent = String(state.deletedTransactions.length + state.deletedParties.length);
+        const delPartyIds = new Set(state.deletedParties.map((p) => p.id));
+        const standaloneDelTxs = state.deletedTransactions.filter((t) => !delPartyIds.has(t.partyId)).length;
+        el.textContent = String(state.deletedParties.length + standaloneDelTxs);
       }
     }
 
@@ -2197,7 +2199,7 @@
       document.getElementById('detailEntryCount').textContent = `${chrono.length} ${chrono.length === 1 ? 'entry' : 'entries'}`;
       const delPartyBtn = document.getElementById('btnDeleteParty');
       if (delPartyBtn) {
-        delPartyBtn.style.display = chrono.length === 0 ? 'inline-flex' : 'none';
+        delPartyBtn.style.display = Math.abs(net) <= 0.004 ? 'inline-flex' : 'none';
       }
       document.getElementById('detailTotalDr').textContent = '₹ ' + formatINR(totDr);
       document.getElementById('detailTotalCr').textContent = '₹ ' + formatINR(totCr);
@@ -2323,16 +2325,23 @@
       const party = state.parties.find((p) => p.id === state.activePartyId);
       if (!party) return;
       const txsToDel = state.transactions.filter((t) => t.partyId === party.id);
-      if (txsToDel.length > 0) {
-        showToast('Is party mein entries hain — sirf khaali (0 entries) party hi delete ho sakti hai.');
+      let totDr = 0, totCr = 0;
+      for (const t of txsToDel) {
+        if (t.type === 'credit') totCr = round2(totCr + t.amount);
+        else totDr = round2(totDr + t.amount);
+      }
+      const net = round2(totCr - totDr);
+      if (Math.abs(net) > 0.004) {
+        showToast('Sirf ₹0 (Settled) balance wali party hi delete ho sakti hai.');
         return;
       }
-      const ok = await customConfirm(
-        'Delete Blank Party?',
-        `"${party.name}" mein koi entry nahi hai. Ise Recycle Bin mein move karein?`,
-        'Move to Bin',
-        true
-      );
+
+      const confirmTitle = txsToDel.length === 0 ? 'Delete Blank Party?' : 'Delete Settled Party?';
+      const confirmMsg = txsToDel.length === 0
+        ? `"${party.name}" mein koi entry nahi hai. Ise Recycle Bin mein move karein? (30 din tak restore kar sakte hain)`
+        : `"${party.name}" ka balance ₹0 (Settled) hai. Is party aur iski saari ${txsToDel.length} entries ko Recycle Bin mein move karein? (30 din tak poora restore kar sakte hain)`;
+
+      const ok = await customConfirm(confirmTitle, confirmMsg, 'Move to Bin', true);
       if (!ok) return;
 
       const deletedAt = new Date().toISOString();
@@ -2351,8 +2360,9 @@
       state.transactions = state.transactions.filter((t) => t.partyId !== party.id);
       state.parties = state.parties.filter((p) => p.id !== party.id);
       updateRecycleBadge();
-      showToast('Party Recycle Bin mein move ho gayi (30 din safe)');
       backToHome();
+      const deletedPartyId = delParty.id;
+      showToast('Party Recycle Bin mein gayi', 'UNDO', () => restoreDeletedParty(deletedPartyId), 5000);
       maybeAutoSync();
     }
 
@@ -2469,12 +2479,14 @@
       for (const p of state.parties) partyNameMap.set(p.id, p.name);
       for (const dp of state.deletedParties) partyNameMap.set(dp.id, dp.name);
 
+      const delPartyIds = new Set(state.deletedParties.map((p) => p.id));
       const items = [];
       for (const dp of state.deletedParties) {
         const linkedCount = state.deletedTransactions.filter((t) => t.partyId === dp.id).length;
         items.push({ kind: 'party', deletedAt: dp.deletedAt || '', obj: dp, linkedCount });
       }
       for (const dt of state.deletedTransactions) {
+        if (delPartyIds.has(dt.partyId)) continue;
         items.push({ kind: 'tx', deletedAt: dt.deletedAt || '', obj: dt });
       }
       items.sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || ''));
@@ -2617,9 +2629,15 @@
     }
 
     async function permanentlyDeleteParty(partyId) {
-      const ok = await customConfirm('Delete Party Forever?', 'Yeh party Recycle Bin se hamesha ke liye delete ho jayegi.', 'Delete', true);
+      const linked = state.deletedTransactions.filter((t) => t.partyId === partyId);
+      const msg = linked.length > 0
+        ? `Yeh party aur iski ${linked.length} entries Recycle Bin se hamesha ke liye delete ho jayengi.`
+        : 'Yeh party Recycle Bin se hamesha ke liye delete ho jayegi.';
+      const ok = await customConfirm('Delete Party Forever?', msg, 'Delete', true);
       if (!ok) return;
+      for (const dt of linked) await dbDelete('deletedTransactions', dt.id);
       await dbDelete('deletedParties', partyId);
+      state.deletedTransactions = state.deletedTransactions.filter((t) => t.partyId !== partyId);
       state.deletedParties = state.deletedParties.filter((p) => p.id !== partyId);
       updateRecycleBadge();
       renderRecycleBin();
