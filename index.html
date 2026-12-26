@@ -1594,7 +1594,7 @@
         </div>
 
         <div class="safe-badge">
-          🔒 <strong>Data Safe Guarantee:</strong> Aapka poora data phone ke private <strong>IndexedDB</strong> storage mein save hota hai. GitHub par <code>index.html</code> update karne se aapka data kabhi delete nahi hota.
+          🔒 <strong>Local Storage Info:</strong> Aapka data phone ke private <strong>IndexedDB</strong> (Persistent Storage) mein save hota hai. App update karne se data delete nahi hota — lekin browser ka <em>Clear Site Data</em> karne ya phone badalne par local data ja sakta hai, isliye Google Sheets Sync ya JSON backup zaroor rakhein.
         </div>
 
         <div class="settings-card">
@@ -1649,7 +1649,7 @@
         <div class="settings-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <h4 style="margin:0;">6. App Version &amp; Update</h4>
-            <span class="ver-pill">v3.1</span>
+            <span class="ver-pill">v3.2</span>
           </div>
           <p>GitHub par naya <code>index.html</code> upload karne ke baad agar purana design dikhe, toh yahan se safe refresh karein (data 100% safe rahega).</p>
           <button class="btn-secondary" id="btnForceRefreshApp" style="width:100%;">🔄 Check / Reload Latest Update</button>
@@ -1685,6 +1685,10 @@
         <div class="form-group">
           <label>Saved Google Apps Script Web App URL</label>
           <input type="url" id="inputSheetUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" disabled style="background:#F3F4F6;color:#374151;" />
+        </div>
+        <div class="form-group">
+          <label>Sync Secret Key / Password (Optional — Recommended)</label>
+          <input type="password" id="inputSheetSecret" class="form-control" placeholder="Apps Script mein set kiya gaya secret key" disabled style="background:#F3F4F6;color:#374151;" autocomplete="off" />
         </div>
         <div id="sheetUrlLockedBtns" class="btn-stack" style="margin-bottom:10px;">
           <button type="button" class="btn-secondary" id="btnCopySheetUrl" style="width:100%;">📋 Copy Saved URL</button>
@@ -1795,8 +1799,10 @@
       font: localStorage.getItem('mk_font') || 'large',
       ownerLabel: localStorage.getItem('mk_owner') || '',
       sheetUrl: localStorage.getItem('mk_sheet_url') || '',
+      sheetSecret: localStorage.getItem('mk_sheet_secret') || '',
       autoSync: true,
       lastSync: localStorage.getItem('mk_last_sync') || '',
+      pendingSync: localStorage.getItem('mk_pending_sync') === '1',
       pendingImport: null
     };
 
@@ -1915,8 +1921,12 @@
     function updateRecycleBadge() {
       const el = document.getElementById('recycleCountBadge');
       if (el) {
-        const delPartyIds = new Set(state.deletedParties.map((p) => p.id));
-        const standaloneDelTxs = state.deletedTransactions.filter((t) => !delPartyIds.has(t.partyId)).length;
+        const delPartyMap = new Map(state.deletedParties.map((p) => [p.id, p.deletedAt || '']));
+        const standaloneDelTxs = state.deletedTransactions.filter((t) => {
+          if (!delPartyMap.has(t.partyId)) return true;
+          const pDelAt = delPartyMap.get(t.partyId);
+          return !(t.deletedWithParty === t.partyId || (pDelAt && t.deletedAt === pDelAt));
+        }).length;
         el.textContent = String(state.deletedParties.length + standaloneDelTxs);
       }
     }
@@ -2362,9 +2372,12 @@
         if (t.type === 'credit') totCr = round2(totCr + t.amount);
         else totDr = round2(totDr + t.amount);
       }
-      // Period net (or overall net when no startDate)
-      const net = startDate ? round2(openingBal + totCr - totDr) : round2(totCr - totDr);
-      return { filtered, totDr, totCr, net, openingBal, startDate, endDate, q, filterVal };
+      const isSubsetFilter = Boolean(q || filterVal === 'debit' || filterVal === 'credit');
+      const partyNet = chrono.length ? chrono[chrono.length - 1].runBal : 0;
+      // When debit/credit or search filter is active, never misreport a subset total as the party's Net Balance
+      const periodNet = startDate ? round2(openingBal + totCr - totDr) : round2(totCr - totDr);
+      const net = isSubsetFilter ? partyNet : periodNet;
+      return { filtered, allChrono: chrono, totDr, totCr, net, partyNet, periodNet, isSubsetFilter, openingBal, startDate, endDate, q, filterVal };
     }
 
     function applyQuickFilterPreset(val) {
@@ -2399,6 +2412,10 @@
       if (!party) { backToHome(); return; }
 
       const data = getFilteredPartyReportData(party.id);
+      const netTitleEl = document.querySelector('#reportScreen .report-net-title');
+      if (netTitleEl) {
+        netTitleEl.textContent = data.isSubsetFilter ? 'Actual Party Balance' : 'Net Balance';
+      }
       const netEl = document.getElementById('repScreenNetVal');
       if (data.net > 0.004) {
         netEl.className = 'report-net-val val-green';
@@ -2967,39 +2984,53 @@
       setTimeout(() => document.getElementById('inputPartyName').focus(), 120);
     }
 
+    let isSavingParty = false;
     async function saveParty() {
+      if (isSavingParty) return;
       const name = document.getElementById('inputPartyName').value.trim();
       const phone = document.getElementById('inputPartyPhone').value.trim();
       if (!name) { showToast('Party ka naam likhein'); return; }
 
-      const now = new Date().toISOString();
-      if (state.editingPartyId) {
-        const idx = state.parties.findIndex((p) => p.id === state.editingPartyId);
-        if (idx >= 0) {
-          state.parties[idx] = { ...state.parties[idx], name, phone, updatedAt: now };
-          await dbPut('parties', state.parties[idx]);
-          closeModal('partyModal');
-          if (state.activePartyId === state.editingPartyId) renderPartyDetail();
+      isSavingParty = true;
+      const saveBtn = document.getElementById('btnSaveParty');
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        const now = new Date().toISOString();
+        if (state.editingPartyId) {
+          const idx = state.parties.findIndex((p) => p.id === state.editingPartyId);
+          if (idx >= 0) {
+            const updated = { ...state.parties[idx], name, phone, updatedAt: now };
+            await dbPut('parties', updated);
+            state.parties[idx] = updated;
+            closeModal('partyModal');
+            if (state.activePartyId === state.editingPartyId) renderPartyDetail();
+            renderHome();
+            showToast('Party updated!');
+            maybeAutoSync();
+          }
+        } else {
+          const existing = state.parties.find((p) => p.name.toLowerCase() === name.toLowerCase());
+          if (existing) {
+            showToast('Yeh party pehle se maujood hai!');
+            closeModal('partyModal', true);
+            openParty(existing.id, true);
+            return;
+          }
+          const newParty = { id: makeId('p'), name, phone, createdAt: now, updatedAt: now };
+          await dbPut('parties', newParty);
+          state.parties.push(newParty);
+          closeModal('partyModal', true);
           renderHome();
-          showToast('Party updated!');
+          openParty(newParty.id, true);
+          showToast('Party added!');
           maybeAutoSync();
         }
-      } else {
-        const existing = state.parties.find((p) => p.name.toLowerCase() === name.toLowerCase());
-        if (existing) {
-          showToast('Yeh party pehle se maujood hai!');
-          closeModal('partyModal', true);
-          openParty(existing.id, true);
-          return;
-        }
-        const newParty = { id: makeId('p'), name, phone, createdAt: now, updatedAt: now };
-        state.parties.push(newParty);
-        await dbPut('parties', newParty);
-        closeModal('partyModal', true);
-        renderHome();
-        openParty(newParty.id, true);
-        showToast('Party added!');
-        maybeAutoSync();
+      } catch (err) {
+        console.error(err);
+        showToast('Party save failed: ' + (err.message || 'Storage error'));
+      } finally {
+        isSavingParty = false;
+        if (saveBtn) saveBtn.disabled = false;
       }
     }
 
@@ -3033,7 +3064,7 @@
       state.deletedParties.push(delParty);
 
       for (const t of txsToDel) {
-        const delTx = { ...t, partyName: party.name, deletedAt };
+        const delTx = { ...t, partyName: party.name, deletedAt, deletedWithParty: party.id };
         await dbPut('deletedTransactions', delTx);
         await dbDelete('transactions', t.id);
         state.deletedTransactions.push(delTx);
@@ -3108,7 +3139,9 @@
       if (!tx) setTimeout(() => document.getElementById('inputTxAmount').focus(), 120);
     }
 
+    let isSavingTx = false;
     async function saveTx() {
+      if (isSavingTx) return;
       const amt = round2(parseFloat(document.getElementById('inputTxAmount').value));
       const dStr = document.getElementById('inputTxDate').value || todayISO();
       const mode = document.getElementById('inputTxMode').value || 'Cash';
@@ -3116,51 +3149,62 @@
 
       if (!amt || amt <= 0) { showToast('Sahi amount daalein'); return; }
 
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      isSavingTx = true;
+      const saveBtn = document.getElementById('btnSaveTx');
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
 
-      if (state.editingTxId) {
-        const idx = state.transactions.findIndex((t) => t.id === state.editingTxId);
-        if (idx >= 0) {
-          const old = state.transactions[idx];
-          const keepTime = old.date.slice(0, 10) === dStr ? old.date.slice(11) : `${timeStr}.000`;
-          const updated = {
-            ...old,
+        if (state.editingTxId) {
+          const idx = state.transactions.findIndex((t) => t.id === state.editingTxId);
+          if (idx >= 0) {
+            const old = state.transactions[idx];
+            const keepTime = old.date.slice(0, 10) === dStr ? old.date.slice(11) : `${timeStr}.000`;
+            const updated = {
+              ...old,
+              type: state.txType,
+              amount: amt,
+              date: `${dStr}T${keepTime}`,
+              mode,
+              note,
+              updatedAt: now.toISOString()
+            };
+            await dbPut('transactions', updated);
+            state.transactions[idx] = updated;
+            closeModal('txModal');
+            if (state.activePartyId) renderPartyDetail();
+            if (state.reportActive) renderPartyReport();
+            if (state.allReportActive) renderAllReport();
+            renderHome();
+            showToast('Entry updated!');
+            maybeAutoSync();
+          }
+        } else {
+          const newTx = {
+            id: makeId('t'),
+            partyId: state.activePartyId,
             type: state.txType,
             amount: amt,
-            date: `${dStr}T${keepTime}`,
+            date: `${dStr}T${timeStr}.000`,
             mode,
             note,
+            createdAt: now.toISOString(),
             updatedAt: now.toISOString()
           };
-          state.transactions[idx] = updated;
-          await dbPut('transactions', updated);
+          await dbPut('transactions', newTx);
+          state.transactions.push(newTx);
           closeModal('txModal');
-          if (state.activePartyId) renderPartyDetail();
-          if (state.reportActive) renderPartyReport();
-          if (state.allReportActive) renderAllReport();
-          renderHome();
-          showToast('Entry updated!');
+          renderPartyDetail();
+          showToast('Entry saved!');
           maybeAutoSync();
         }
-      } else {
-        const newTx = {
-          id: makeId('t'),
-          partyId: state.activePartyId,
-          type: state.txType,
-          amount: amt,
-          date: `${dStr}T${timeStr}.000`,
-          mode,
-          note,
-          createdAt: now.toISOString(),
-          updatedAt: now.toISOString()
-        };
-        state.transactions.push(newTx);
-        await dbPut('transactions', newTx);
-        closeModal('txModal');
-        renderPartyDetail();
-        showToast('Entry saved!');
-        maybeAutoSync();
+      } catch (err) {
+        console.error(err);
+        showToast('Entry save failed: ' + (err.message || 'Storage error'));
+      } finally {
+        isSavingTx = false;
+        if (saveBtn) saveBtn.disabled = false;
       }
     }
 
@@ -3201,14 +3245,15 @@
       for (const p of state.parties) partyNameMap.set(p.id, p.name);
       for (const dp of state.deletedParties) partyNameMap.set(dp.id, dp.name);
 
-      const delPartyIds = new Set(state.deletedParties.map((p) => p.id));
+      const delPartyMap = new Map(state.deletedParties.map((p) => [p.id, p.deletedAt || '']));
+      const isWithParty = (t, pid, pDelAt) => t.partyId === pid && (t.deletedWithParty === pid || (pDelAt && t.deletedAt === pDelAt));
       const items = [];
       for (const dp of state.deletedParties) {
-        const linkedCount = state.deletedTransactions.filter((t) => t.partyId === dp.id).length;
+        const linkedCount = state.deletedTransactions.filter((t) => isWithParty(t, dp.id, dp.deletedAt || '')).length;
         items.push({ kind: 'party', deletedAt: dp.deletedAt || '', obj: dp, linkedCount });
       }
       for (const dt of state.deletedTransactions) {
-        if (delPartyIds.has(dt.partyId)) continue;
+        if (delPartyMap.has(dt.partyId) && isWithParty(dt, dt.partyId, delPartyMap.get(dt.partyId))) continue;
         items.push({ kind: 'tx', deletedAt: dt.deletedAt || '', obj: dt });
       }
       items.sort((a, b) => (b.deletedAt || '').localeCompare(a.deletedAt || ''));
@@ -3321,17 +3366,22 @@
       state.parties.push(restoredP);
       state.deletedParties.splice(dpIdx, 1);
 
-      // Restore all deleted transactions belonging to this party
-      const toRestore = state.deletedTransactions.filter((t) => t.partyId === partyId);
+      // Restore ONLY transactions that were deleted together with this party (not earlier individually deleted ones)
+      const isLinkedToPartyDelete = (t) =>
+        t.partyId === partyId && (t.deletedWithParty === partyId || (dp.deletedAt && t.deletedAt === dp.deletedAt));
+      const toRestore = state.deletedTransactions.filter(isLinkedToPartyDelete);
+      const restoredIds = new Set();
       for (const dt of toRestore) {
         const restoredTx = { ...dt };
         delete restoredTx.deletedAt;
         delete restoredTx.partyName;
+        delete restoredTx.deletedWithParty;
         await dbPut('transactions', restoredTx);
         await dbDelete('deletedTransactions', dt.id);
         state.transactions.push(restoredTx);
+        restoredIds.add(dt.id);
       }
-      state.deletedTransactions = state.deletedTransactions.filter((t) => t.partyId !== partyId);
+      state.deletedTransactions = state.deletedTransactions.filter((t) => !restoredIds.has(t.id));
 
       updateRecycleBadge();
       renderRecycleBin();
@@ -3352,7 +3402,10 @@
     }
 
     async function permanentlyDeleteParty(partyId) {
-      const linked = state.deletedTransactions.filter((t) => t.partyId === partyId);
+      const dp = state.deletedParties.find((p) => p.id === partyId);
+      const dpDelAt = dp ? (dp.deletedAt || '') : '';
+      const linked = state.deletedTransactions.filter((t) => t.partyId === partyId && (t.deletedWithParty === partyId || (dpDelAt && t.deletedAt === dpDelAt)));
+      const linkedIds = new Set(linked.map((t) => t.id));
       const msg = linked.length > 0
         ? `Yeh party aur iski ${linked.length} entries Recycle Bin se hamesha ke liye delete ho jayengi.`
         : 'Yeh party Recycle Bin se hamesha ke liye delete ho jayegi.';
@@ -3360,7 +3413,7 @@
       if (!ok) return;
       for (const dt of linked) await dbDelete('deletedTransactions', dt.id);
       await dbDelete('deletedParties', partyId);
-      state.deletedTransactions = state.deletedTransactions.filter((t) => t.partyId !== partyId);
+      state.deletedTransactions = state.deletedTransactions.filter((t) => !linkedIds.has(t.id));
       state.deletedParties = state.deletedParties.filter((p) => p.id !== partyId);
       updateRecycleBadge();
       renderRecycleBin();
@@ -3417,18 +3470,70 @@
       return rows.filter((r) => r.some((c) => c.trim() !== ''));
     }
 
-    function normalizeDateStr(raw) {
+    function normalizeDateStr(raw, statsOut = null) {
       const s = (raw || '').trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
-        return s.length >= 19 ? s : `${s.slice(0,10)}T09:00:00.000`;
+      if (!s) {
+        if (statsOut) statsOut.badDates++;
+        return `${todayISO()}T09:00:00.000`;
       }
-      // Handle DD-Mon-YYYY (e.g. 02-Feb-2017)
-      const m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[-\s](\d{4})$/);
+      const expandYear = (yr) => {
+        if (yr.length === 4) return yr;
+        const n = parseInt(yr, 10);
+        return (n >= 70 ? '19' : '20') + yr.padStart(2, '0');
+      };
+      const parseTimePart = (tPart) => {
+        if (!tPart) return '09:00:00.000';
+        const tm = tPart.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(AM|PM))?/i);
+        if (!tm) return '09:00:00.000';
+        let hh = parseInt(tm[1], 10);
+        const mm = tm[2].padStart(2, '0');
+        const ss = (tm[3] || '00').padStart(2, '0');
+        if (tm[4]) {
+          const ap = tm[4].toUpperCase();
+          if (ap === 'PM' && hh < 12) hh += 12;
+          if (ap === 'AM' && hh === 12) hh = 0;
+        }
+        return `${String(hh).padStart(2, '0')}:${mm}:${ss}.000`;
+      };
+
+      // 1. YYYY-MM-DD (ISO or space-separated)
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s](.+))?$/);
       if (m) {
-        const months = {jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
-        const mon = months[m[2].toLowerCase()] || '01';
-        return `${m[3]}-${mon}-${m[1].padStart(2,'0')}T09:00:00.000`;
+        const isoDate = `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+        return m[4] && /^\d{2}:\d{2}:\d{2}/.test(m[4]) ? `${isoDate}T${m[4]}` : `${isoDate}T${parseTimePart(m[4])}`;
       }
+
+      // 2. DD/MM/YYYY or DD-MM-YYYY or DD.MM.YYYY (2-digit or 4-digit year, optional time)
+      m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})(?:[T\s]+(.+))?$/);
+      if (m) {
+        const dd = parseInt(m[1], 10);
+        const mm = parseInt(m[2], 10);
+        const yyyy = expandYear(m[3]);
+        if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+          return `${yyyy}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}T${parseTimePart(m[4])}`;
+        }
+      }
+
+      // 3. DD-Mon-YYYY / DD Mon YY (e.g. 02-Feb-2017, 24 Dec 26)
+      const months = {jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+      m = s.match(/^(\d{1,2})[-\s/]([A-Za-z]{3,9})[-\s/,]+(\d{2}|\d{4})(?:[T\s]+(.+))?$/);
+      if (m) {
+        const mon = months[m[2].slice(0, 3).toLowerCase()];
+        if (mon) {
+          return `${expandYear(m[3])}-${mon}-${m[1].padStart(2,'0')}T${parseTimePart(m[4])}`;
+        }
+      }
+
+      // 4. Mon DD, YYYY (e.g. Feb 02, 2017)
+      m = s.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{2}|\d{4})(?:\s+(.+))?$/);
+      if (m) {
+        const mon = months[m[1].slice(0, 3).toLowerCase()];
+        if (mon) {
+          return `${expandYear(m[3])}-${mon}-${m[2].padStart(2,'0')}T${parseTimePart(m[4])}`;
+        }
+      }
+
+      if (statsOut) statsOut.badDates++;
       return `${todayISO()}T09:00:00.000`;
     }
 
@@ -3439,6 +3544,8 @@
           throw new Error('Invalid JSON backup format');
         }
         return {
+          isJson: true,
+          badDates: 0,
           parties: data.parties,
           transactions: data.transactions,
           deletedParties: Array.isArray(data.deletedParties) ? data.deletedParties : [],
@@ -3474,6 +3581,7 @@
       const partyMap = new Map();
       const parties = [];
       const transactions = [];
+      const dateStats = { badDates: 0 };
       const now = new Date().toISOString();
 
       for (let r = 1; r < rows.length; r++) {
@@ -3506,7 +3614,7 @@
         transactions.push({
           id: 't_' + r,
           partyId: pObj.id,
-          date: normalizeDateStr(cols[iDate]),
+          date: normalizeDateStr(cols[iDate], dateStats),
           amount,
           type,
           note: iNote >= 0 ? (cols[iNote] || '').trim() : '',
@@ -3515,7 +3623,7 @@
           updatedAt: now
         });
       }
-      return { parties, transactions };
+      return { isJson: false, badDates: dateStats.badDates, parties, transactions };
     }
 
     function handleImportFileSelected(e) {
@@ -3542,7 +3650,8 @@
             <div>Parties: <strong>${parsed.parties.length}</strong> | Entries: <strong>${parsed.transactions.length}</strong></div>
             <div>Total Debit: <strong>₹ ${formatINR(dr, true)}</strong></div>
             <div>Total Credit: <strong>₹ ${formatINR(cr, true)}</strong></div>
-            <div style="margin-bottom:10px;">Net Balance: <strong>₹ ${formatINR(net, true)} ${net >= 0 ? 'Cr' : 'Dr'}</strong></div>
+            <div style="margin-bottom:8px;">Net Balance: <strong>₹ ${formatINR(net, true)} ${net >= 0 ? 'Cr' : 'Dr'}</strong></div>
+            ${parsed.badDates > 0 ? `<div style="color:#B91C1C;font-weight:700;margin-bottom:8px;">⚠️ ${parsed.badDates} entries ki date samajh nahi aayi (aaj ki date lagayi gayi hai).</div>` : ''}
             <div class="btn-row">
               <button class="btn-primary" onclick="confirmImport('replace')">Replace All Data</button>
               <button class="btn-outline" onclick="confirmImport('cancel')">Cancel</button>
@@ -3561,18 +3670,35 @@
         box.style.display = 'none';
         return;
       }
-      const { parties, transactions, deletedParties = [], deletedTransactions = [] } = state.pendingImport;
-      await dbBulkReplace(parties, transactions, deletedParties, deletedTransactions);
-      state.parties = parties;
-      state.transactions = transactions;
-      state.deletedParties = deletedParties;
-      state.deletedTransactions = deletedTransactions;
-      await purgeExpiredRecycleBin();
-      state.pendingImport = null;
-      box.style.display = 'none';
-      closeModal('settingsModal');
-      renderHome();
-      showToast(`Imported ${parties.length} parties & ${transactions.length} entries!`);
+      const { isJson, parties, transactions, deletedParties = [], deletedTransactions = [] } = state.pendingImport;
+      if (state.parties.length > 0 || state.transactions.length > 0) {
+        const ok = await customConfirm(
+          'Replace Existing Data?',
+          `Abhi phone par ${state.parties.length} parties aur ${state.transactions.length} entries hain. Nayi file (${parties.length} parties, ${transactions.length} entries) inhe replace kar degi.${isJson ? '' : ' Aapka Recycle Bin safe rahega.'}`,
+          'Replace',
+          true
+        );
+        if (!ok) return;
+      }
+      const finalDelP = isJson ? deletedParties : state.deletedParties;
+      const finalDelT = isJson ? deletedTransactions : state.deletedTransactions;
+      try {
+        await dbBulkReplace(parties, transactions, finalDelP, finalDelT);
+        state.parties = parties;
+        state.transactions = transactions;
+        state.deletedParties = finalDelP;
+        state.deletedTransactions = finalDelT;
+        await purgeExpiredRecycleBin();
+        state.pendingImport = null;
+        box.style.display = 'none';
+        closeModal('settingsModal');
+        renderHome();
+        showToast(`Imported ${parties.length} parties & ${transactions.length} entries!`);
+        maybeAutoSync();
+      } catch (err) {
+        console.error(err);
+        showToast('Import save failed: ' + (err.message || 'Storage error'));
+      }
     }
 
     // =========================================================
@@ -3586,25 +3712,30 @@
       const party = state.parties.find((p) => p.id === partyId);
       if (!party) return null;
 
-      let chrono, totDr = 0, totCr = 0, net = 0, openingBal = 0;
+      let chrono, allChrono, totDr = 0, totCr = 0, net = 0, partyNet = 0, openingBal = 0, isSubsetFilter = false;
       let startDate = '', endDate = '';
 
       if (useReportFilter) {
         const rep = getFilteredPartyReportData(party.id);
         chrono = rep.filtered;
+        allChrono = rep.allChrono;
         totDr = rep.totDr;
         totCr = rep.totCr;
         net = rep.net;
+        partyNet = rep.partyNet;
+        isSubsetFilter = rep.isSubsetFilter;
         openingBal = rep.openingBal;
         startDate = rep.startDate;
         endDate = rep.endDate;
       } else {
         chrono = getPartyTransactionsChrono(party.id);
+        allChrono = chrono;
         for (const t of chrono) {
           if (t.type === 'credit') totCr = round2(totCr + t.amount);
           else totDr = round2(totDr + t.amount);
         }
         net = round2(totCr - totDr);
+        partyNet = net;
       }
 
       const firstD = startDate ? formatShortDate(startDate) : (chrono.length ? formatShortDate(chrono[0].date) : formatShortDate(todayISO()));
@@ -3643,7 +3774,7 @@
       doc.roundedRect(boxX, boxY, boxW, boxH, 6, 6, 'FD');
 
       const colW = boxW / 4;
-      const labels = ['Opening Bal.', 'Total Debit(-)', 'Total Credit(+)', 'Net Balance'];
+      const labels = ['Opening Bal.', 'Total Debit(-)', 'Total Credit(+)', isSubsetFilter ? 'Actual Party Bal.' : 'Net Balance'];
       const netSub = net > 0.004 ? 'Cr (You will give)' : (net < -0.004 ? 'Dr (You will get)' : 'Settled');
       const openStr = 'Rs. ' + formatINR(openingBal, false) + (openingBal > 0.004 ? ' Cr' : (openingBal < -0.004 ? ' Dr' : ''));
       const vals = [
@@ -3774,7 +3905,7 @@
 
       const safeName = party.name.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Party';
       const fileName = `${safeName}_Statement_${todayISO()}.pdf`;
-      return { doc, fileName, party, net, chrono };
+      return { doc, fileName, party, net: partyNet, chrono: allChrono };
     }
 
     function buildPartyWhatsAppSummary(party, chrono, net) {
@@ -4049,6 +4180,8 @@
     // 10. GOOGLE SHEETS AUTO-SYNC (Optional Cloud Backup)
     // =========================================================
     const GAS_TEMPLATE = `var RECYCLE_DAYS = 30;
+// Optional Security: Yahan apna secret password dalein (e.g. 'MyKhata@786') aur wahi key App Settings -> Manage Sheet URL mein save karein.
+var SYNC_SECRET = '';
 
 function isExpiredDeleted_(deletedAt) {
   if (!deletedAt) return false;
@@ -4057,55 +4190,105 @@ function isExpiredDeleted_(deletedAt) {
   return (Date.now() - ts) > (RECYCLE_DAYS * 24 * 60 * 60 * 1000);
 }
 
-function doPost(e) {
-  var data = JSON.parse(e.postData.contents);
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('MyKhataBackup') || ss.insertSheet('MyKhataBackup');
-  sheet.clearContents();
-  sheet.appendRow(['Type','Id','PartyId','NameOrDate','Amount','CrDr','Mode','Note','Status','DeletedAt','PartyName']);
-  var rows = [];
-  (data.parties || []).forEach(function(p){
-    rows.push(['PARTY', p.id, '', p.name, '', '', p.phone || '', '', 'ACTIVE', '', '']);
-  });
-  (data.transactions || []).forEach(function(t){
-    rows.push(['TX', t.id, t.partyId, t.date, t.amount, t.type, t.mode || 'Cash', t.note || '', 'ACTIVE', '', '']);
-  });
-  (data.deletedParties || []).forEach(function(p){
-    if (!isExpiredDeleted_(p.deletedAt)) {
-      rows.push(['DELETED_PARTY', p.id, '', p.name, '', '', p.phone || '', '', 'DELETED', p.deletedAt || '', p.name || '']);
-    }
-  });
-  (data.deletedTransactions || []).forEach(function(t){
-    if (!isExpiredDeleted_(t.deletedAt)) {
-      rows.push(['DELETED_TX', t.id, t.partyId, t.date, t.amount, t.type, t.mode || 'Cash', t.note || '', 'DELETED', t.deletedAt || '', t.partyName || '']);
-    }
-  });
-  if (rows.length > 0) sheet.getRange(2, 1, rows.length, 11).setValues(rows);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: rows.length }))
+function safeCell_(val) {
+  var s = String(val == null ? '' : val);
+  if (s && /^[=+\-@]/.test(s)) return "'" + s;
+  return s;
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function doGet() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('MyKhataBackup');
-  if (!sheet) return ContentService.createTextOutput(JSON.stringify({ parties: [], transactions: [], deletedParties: [], deletedTransactions: [] }))
-    .setMimeType(ContentService.MimeType.JSON);
-  var vals = sheet.getDataRange().getValues();
-  var parties = [], transactions = [], deletedParties = [], deletedTransactions = [];
-  for (var i = 1; i < vals.length; i++) {
-    var r = vals[i];
-    if (r[0] === 'PARTY') {
-      parties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || '') });
-    } else if (r[0] === 'TX') {
-      transactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || '') });
-    } else if (r[0] === 'DELETED_PARTY' && !isExpiredDeleted_(r[9])) {
-      deletedParties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || ''), deletedAt: String(r[9] || '') });
-    } else if (r[0] === 'DELETED_TX' && !isExpiredDeleted_(r[9])) {
-      deletedTransactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || ''), deletedAt: String(r[9] || ''), partyName: String(r[10] || '') });
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    if (SYNC_SECRET && String(data.secret || '') !== SYNC_SECRET) {
+      return jsonOut_({ ok: false, error: 'UNAUTHORIZED', message: 'Invalid Sync Secret Key' });
     }
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('MyKhataBackup') || ss.insertSheet('MyKhataBackup');
+
+    // Overwrite protection: prevent blank/new phone from wiping existing cloud backup
+    var incomingTxs = Array.isArray(data.transactions) ? data.transactions : [];
+    var incomingParties = Array.isArray(data.parties) ? data.parties : [];
+    var lastRow = sheet.getLastRow();
+    var existingTxCount = 0;
+    if (lastRow >= 2) {
+      var typesCol = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (var k = 0; k < typesCol.length; k++) {
+        if (typesCol[k][0] === 'TX') existingTxCount++;
+      }
+    }
+    if (!data.forceOverwrite) {
+      if ((existingTxCount > 0 && incomingTxs.length === 0) ||
+          (existingTxCount >= 5 && incomingTxs.length < Math.floor(existingTxCount * 0.5))) {
+        return jsonOut_({
+          ok: false,
+          error: 'OVERWRITE_BLOCKED',
+          existingCount: existingTxCount,
+          incomingCount: incomingTxs.length,
+          message: 'Cloud Sheet mein ' + existingTxCount + ' entries hain jabki is phone par sirf ' + incomingTxs.length + ' entries hain.'
+        });
+      }
+    }
+
+    sheet.clearContents();
+    sheet.appendRow(['Type','Id','PartyId','NameOrDate','Amount','CrDr','Mode','Note','Status','DeletedAt','PartyName']);
+    var rows = [];
+    incomingParties.forEach(function(p){
+      rows.push(['PARTY', p.id, '', safeCell_(p.name), '', '', safeCell_(p.phone || ''), '', 'ACTIVE', '', '']);
+    });
+    incomingTxs.forEach(function(t){
+      rows.push(['TX', t.id, t.partyId, safeCell_(t.date), Number(t.amount) || 0, t.type, safeCell_(t.mode || 'Cash'), safeCell_(t.note || ''), 'ACTIVE', '', '']);
+    });
+    (data.deletedParties || []).forEach(function(p){
+      if (!isExpiredDeleted_(p.deletedAt)) {
+        rows.push(['DELETED_PARTY', p.id, '', safeCell_(p.name), '', '', safeCell_(p.phone || ''), '', 'DELETED', p.deletedAt || '', safeCell_(p.name || '')]);
+      }
+    });
+    (data.deletedTransactions || []).forEach(function(t){
+      if (!isExpiredDeleted_(t.deletedAt)) {
+        rows.push(['DELETED_TX', t.id, t.partyId, safeCell_(t.date), Number(t.amount) || 0, t.type, safeCell_(t.mode || 'Cash'), safeCell_(t.note || ''), 'DELETED', t.deletedAt || '', safeCell_(t.partyName || '')]);
+      }
+    });
+    if (rows.length > 0) sheet.getRange(2, 1, rows.length, 11).setValues(rows);
+    return jsonOut_({ ok: true, count: rows.length, txCount: incomingTxs.length });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: 'SCRIPT_ERROR', message: String(err && err.message ? err.message : err) });
   }
-  return ContentService.createTextOutput(JSON.stringify({ parties: parties, transactions: transactions, deletedParties: deletedParties, deletedTransactions: deletedTransactions }))
-    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    var provided = (e && e.parameter && e.parameter.secret) ? String(e.parameter.secret) : '';
+    if (SYNC_SECRET && provided !== SYNC_SECRET) {
+      return jsonOut_({ ok: false, error: 'UNAUTHORIZED', message: 'Invalid Sync Secret Key' });
+    }
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('MyKhataBackup');
+    if (!sheet) {
+      return jsonOut_({ ok: false, error: 'SHEET_NOT_FOUND', message: 'MyKhataBackup tab nahi mila' });
+    }
+    var vals = sheet.getDataRange().getValues();
+    var parties = [], transactions = [], deletedParties = [], deletedTransactions = [];
+    for (var i = 1; i < vals.length; i++) {
+      var r = vals[i];
+      if (r[0] === 'PARTY') {
+        parties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || '') });
+      } else if (r[0] === 'TX') {
+        transactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || '') });
+      } else if (r[0] === 'DELETED_PARTY' && !isExpiredDeleted_(r[9])) {
+        deletedParties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || ''), deletedAt: String(r[9] || '') });
+      } else if (r[0] === 'DELETED_TX' && !isExpiredDeleted_(r[9])) {
+        deletedTransactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || ''), deletedAt: String(r[9] || ''), partyName: String(r[10] || '') });
+      }
+    }
+    return jsonOut_({ ok: true, parties: parties, transactions: transactions, deletedParties: deletedParties, deletedTransactions: deletedTransactions });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: 'SCRIPT_ERROR', message: String(err && err.message ? err.message : err) });
+  }
 }
 
 function purgeExpiredFromLiveSheet_() {
@@ -4156,36 +4339,82 @@ function runMonthlyBackup() {
   copyBackupToTab_('MonthlyBackup');
 }`;
 
-    async function pushToGoogleSheet(silent = false) {
+    function markPendingSync(flag) {
+      state.pendingSync = Boolean(flag);
+      if (state.pendingSync) localStorage.setItem('mk_pending_sync', '1');
+      else localStorage.removeItem('mk_pending_sync');
+      updateSyncStatusUI();
+    }
+
+    async function pushToGoogleSheet(silent = false, forceOverwrite = false) {
       const url = (state.sheetUrl || '').trim();
       if (!url) {
         if (!silent) showToast('Pehle Google Apps Script URL paste karein');
         return;
       }
+      if (silent && !forceOverwrite && state.parties.length === 0 && state.transactions.length === 0) {
+        return;
+      }
       if (!navigator.onLine) {
-        if (!silent) showToast('Offline hain — net aate hi sync karein');
+        markPendingSync(true);
+        if (!silent) showToast('Offline hain — net aate hi apne aap sync ho jayega');
         return;
       }
       try {
         await purgeExpiredRecycleBin();
         if (!silent) showToast('Google Sheet par backup bhej rahe hain...');
-        await fetch(url, {
+        const resp = await fetch(url, {
           method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain' },
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
+            secret: state.sheetSecret || '',
+            forceOverwrite: Boolean(forceOverwrite),
             parties: state.parties,
             transactions: state.transactions,
             deletedParties: state.deletedParties,
             deletedTransactions: state.deletedTransactions
           })
         });
+        if (!resp.ok) {
+          throw new Error('HTTP ' + resp.status);
+        }
+        const text = await resp.text();
+        let result = null;
+        try { result = JSON.parse(text); } catch {
+          throw new Error('Galat Sheet URL ya Apps Script deployment (JSON response nahi mila)');
+        }
+        if (!result || result.ok !== true) {
+          if (result && result.error === 'OVERWRITE_BLOCKED') {
+            markPendingSync(true);
+            if (!silent) {
+              const ok = await customConfirm(
+                'Overwrite Cloud Backup?',
+                `Google Sheet mein ${result.existingCount} entries hain jabki is phone par sirf ${result.incomingCount} entries hain. Naye phone par pehle "Restore Sheet" karein. Kya aap phir bhi Sheet overwrite karna chahte hain?`,
+                'Overwrite Anyway',
+                true
+              );
+              if (ok) return pushToGoogleSheet(false, true);
+            } else {
+              showToast('⚠️ Auto-sync roka gaya: Sheet par zyada data hai. Settings se Restore ya Sync check karein.', null, null, 4500);
+            }
+            return;
+          }
+          if (result && result.error === 'UNAUTHORIZED') {
+            markPendingSync(true);
+            showToast('Sync Secret Key galat hai — Settings -> Manage Sheet URL check karein', null, null, 4000);
+            return;
+          }
+          throw new Error((result && result.message) || 'Sheet sync rejected');
+        }
+
         state.lastSync = new Date().toLocaleString('en-IN');
         localStorage.setItem('mk_last_sync', state.lastSync);
-        updateSyncStatusUI();
+        markPendingSync(false);
         if (!silent) showToast('Google Sheet sync complete!');
       } catch (err) {
-        if (!silent) showToast('Sync failed: ' + err.message);
+        markPendingSync(true);
+        if (!silent) showToast('Sync failed: ' + err.message, null, null, 4000);
       }
     }
 
@@ -4196,10 +4425,26 @@ function runMonthlyBackup() {
       if (!ok) return;
       try {
         showToast('Google Sheet se data la rahe hain...');
-        const resp = await fetch(url);
-        const data = await resp.json();
+        const reqUrl = state.sheetSecret
+          ? url + (url.includes('?') ? '&' : '?') + 'secret=' + encodeURIComponent(state.sheetSecret)
+          : url;
+        const resp = await fetch(reqUrl, { redirect: 'follow' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const text = await resp.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch {
+          throw new Error('Galat Sheet URL ya Apps Script deployment');
+        }
+        if (data && data.ok === false) {
+          throw new Error(data.message || data.error || 'Sheet se data nahi mil saka');
+        }
         if (!Array.isArray(data.parties) || !Array.isArray(data.transactions)) {
           throw new Error('Sheet mein valid backup nahi mila');
+        }
+        if (data.parties.length === 0 && data.transactions.length === 0 &&
+            (state.parties.length > 0 || state.transactions.length > 0)) {
+          showToast('Google Sheet backup khaali hai! Aapka local data safe rakha gaya hai.', null, null, 4000);
+          return;
         }
         const delP = Array.isArray(data.deletedParties) ? data.deletedParties : [];
         const delT = Array.isArray(data.deletedTransactions) ? data.deletedTransactions : [];
@@ -4209,27 +4454,35 @@ function runMonthlyBackup() {
         state.deletedParties = delP;
         state.deletedTransactions = delT;
         await purgeExpiredRecycleBin();
+        markPendingSync(false);
         closeModal('settingsModal');
         renderHome();
         showToast(`Restored ${data.parties.length} parties & ${data.transactions.length} entries!`);
       } catch (err) {
-        showToast('Restore failed: ' + err.message);
+        showToast('Restore failed: ' + err.message, null, null, 4000);
       }
     }
 
     function maybeAutoSync() {
       // Auto-sync is ALWAYS ON whenever a Google Sheet URL is configured
-      if (state.sheetUrl && navigator.onLine) {
+      if (!state.sheetUrl) return;
+      if (navigator.onLine) {
         pushToGoogleSheet(true);
+      } else {
+        markPendingSync(true);
       }
     }
 
     function updateSyncStatusUI() {
       const el = document.getElementById('syncStatusText');
       if (el) {
-        el.textContent = state.lastSync
+        let txt = state.lastSync
           ? `Last synced: ${state.lastSync}`
           : (state.sheetUrl ? 'Ready — Sync Now dabayein ya entry add karein.' : 'Abhi cloud Sheet URL set nahi hai.');
+        if (state.sheetUrl && state.pendingSync) {
+          txt += ' • ⏳ Pending sync (net aate hi sync hoga)';
+        }
+        el.textContent = txt;
       }
       const badge = document.getElementById('sheetConnBadge');
       if (badge) {
@@ -4237,7 +4490,8 @@ function runMonthlyBackup() {
           badge.style.background = '#ECFDF5';
           badge.style.borderColor = '#A7F3D0';
           badge.style.color = '#065F46';
-          badge.innerHTML = '🔒 <strong>Sheet Connected • Auto-Sync Always ON</strong><br>Har entry save hote hi automatic Google Sheet par backup hoti hai.';
+          const secTag = state.sheetSecret ? ' • 🔐 Key Protected' : '';
+          badge.innerHTML = `🔒 <strong>Sheet Connected • Auto-Sync Always ON${secTag}</strong><br>Har entry save hote hi automatic Google Sheet par backup hoti hai.`;
         } else {
           badge.style.background = '#FFFBEB';
           badge.style.borderColor = '#FDE68A';
@@ -4249,12 +4503,18 @@ function runMonthlyBackup() {
 
     function setSheetUrlEditMode(editing) {
       const inp = document.getElementById('inputSheetUrl');
+      const secInp = document.getElementById('inputSheetSecret');
       const lockedBtns = document.getElementById('sheetUrlLockedBtns');
       const editBtns = document.getElementById('sheetUrlEditBtns');
       if (!inp || !lockedBtns || !editBtns) return;
       inp.disabled = !editing;
       inp.style.background = editing ? '#FFFFFF' : '#F3F4F6';
       inp.style.color = editing ? 'var(--text)' : '#374151';
+      if (secInp) {
+        secInp.disabled = !editing;
+        secInp.style.background = editing ? '#FFFFFF' : '#F3F4F6';
+        secInp.style.color = editing ? 'var(--text)' : '#374151';
+      }
       lockedBtns.style.display = editing ? 'none' : 'flex';
       editBtns.style.display = editing ? 'flex' : 'none';
       if (editing) {
@@ -4264,10 +4524,12 @@ function runMonthlyBackup() {
 
     function openSheetUrlModal() {
       const inp = document.getElementById('inputSheetUrl');
+      const secInp = document.getElementById('inputSheetSecret');
       inp.value = state.sheetUrl || '';
+      if (secInp) secInp.value = state.sheetSecret || '';
       const hasUrl = Boolean((state.sheetUrl || '').trim());
       document.getElementById('btnCopySheetUrl').style.display = hasUrl ? 'inline-flex' : 'none';
-      document.getElementById('btnUnlockSheetUrl').textContent = hasUrl ? '🔓 Unlock to Change URL' : '➕ Add Google Sheet URL';
+      document.getElementById('btnUnlockSheetUrl').textContent = hasUrl ? '🔓 Unlock to Change URL / Key' : '➕ Add Google Sheet URL';
       setSheetUrlEditMode(!hasUrl);
       openModal('sheetUrlModal');
     }
@@ -4326,16 +4588,28 @@ function runMonthlyBackup() {
       document.getElementById('sortSelect').value = state.sort;
       document.getElementById('gasCodePre').textContent = GAS_TEMPLATE;
       updateOnlineStatus();
-      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('online', () => {
+        updateOnlineStatus();
+        if (state.pendingSync && state.sheetUrl) {
+          pushToGoogleSheet(true);
+        }
+      });
       window.addEventListener('offline', updateOnlineStatus);
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+
       await openDB();
       await loadAllData();
       renderHome();
+      if (state.pendingSync && state.sheetUrl && navigator.onLine) {
+        pushToGoogleSheet(true);
+      }
 
       // Arm Home Screen Back-Button Exit Confirmation Guard
       try {
@@ -4488,21 +4762,26 @@ function runMonthlyBackup() {
       document.getElementById('btnUnlockSheetUrl').addEventListener('click', () => setSheetUrlEditMode(true));
       document.getElementById('btnCancelSheetUrl').addEventListener('click', () => {
         document.getElementById('inputSheetUrl').value = state.sheetUrl || '';
+        const secInp = document.getElementById('inputSheetSecret');
+        if (secInp) secInp.value = state.sheetSecret || '';
         setSheetUrlEditMode(false);
       });
       document.getElementById('btnSaveSheetUrl').addEventListener('click', async () => {
         const val = document.getElementById('inputSheetUrl').value.trim();
+        const secVal = (document.getElementById('inputSheetSecret')?.value || '').trim();
         if (!val && state.sheetUrl) {
           const ok = await customConfirm('Remove Sheet URL?', 'Kya aap saved Google Sheet URL hatana chahte hain? Isse auto-sync band ho jayega.', 'Remove', true);
           if (!ok) return;
         }
         state.sheetUrl = val;
+        state.sheetSecret = secVal;
         localStorage.setItem('mk_sheet_url', state.sheetUrl);
+        localStorage.setItem('mk_sheet_secret', state.sheetSecret);
         updateSyncStatusUI();
         document.getElementById('btnCopySheetUrl').style.display = val ? 'inline-flex' : 'none';
-        document.getElementById('btnUnlockSheetUrl').textContent = val ? '🔓 Unlock to Change URL' : '➕ Add Google Sheet URL';
+        document.getElementById('btnUnlockSheetUrl').textContent = val ? '🔓 Unlock to Change URL / Key' : '➕ Add Google Sheet URL';
         setSheetUrlEditMode(false);
-        showToast(val ? 'Sheet URL saved & locked!' : 'Sheet URL removed');
+        showToast(val ? 'Sheet URL & Key saved & locked!' : 'Sheet URL removed');
       });
       document.getElementById('btnShowGasCode').addEventListener('click', () => openModal('gasModal'));
       document.getElementById('btnCopyGas').addEventListener('click', async () => {
