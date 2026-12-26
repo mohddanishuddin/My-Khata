@@ -2170,7 +2170,7 @@
           <div class="set-card-hdr">
             <h4>6. App Version &amp; Update</h4>
             <div class="set-card-hdr-right">
-              <span class="ver-pill">v4.8</span>
+              <span class="ver-pill">v4.9</span>
               <button type="button" class="help-q-btn" data-help="update" title="Is setting ke baare mein jaanein">?</button>
             </div>
           </div>
@@ -2437,6 +2437,14 @@
       lastSync: localStorage.getItem('mk_last_sync') || '',
       pendingSync: localStorage.getItem('mk_pending_sync') === '1',
       cloudVersion: parseInt(localStorage.getItem('mk_cloud_version') || '0', 10) || 0,
+      deviceId: (() => {
+        let id = (localStorage.getItem('mk_device_id') || '').trim();
+        if (!id) {
+          id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+          localStorage.setItem('mk_device_id', id);
+        }
+        return id;
+      })(),
       searchTab: 'parties',
       searchEntryLimit: 100,
       shareIncludeDesc: localStorage.getItem('mk_share_notes') !== '0',
@@ -5236,7 +5244,7 @@
       update: {
         title: '🔄 App Version & Safe Update',
         body: [
-          '• Yahan aapka current app version dikhta hai (jaise v4.8).',
+          '• Yahan aapka current app version dikhta hai (jaise v4.9).',
           '• Jab bhi GitHub par naya update upload ho aur phone par purana version dikhe, toh "Check / Reload Latest Update" button dabayein.',
           '• Yeh button sirf purana HTML/app cache saaf karta hai — aapka IndexedDB khata data 100% safe rehta hai.'
         ].join('\n')
@@ -5645,20 +5653,25 @@ function styleHeader_(sheet, numCols) {
   } catch (e) {}
 }
 
-function getCloudVersion_(ss) {
+function getCloudMeta_(ss) {
   var meta = ss.getSheetByName('_SyncMeta');
-  if (!meta || meta.getLastRow() < 2) return 0;
-  var v = Number(meta.getRange(2, 1).getValue());
-  return (isFinite(v) && v > 0) ? Math.floor(v) : 0;
+  if (!meta || meta.getLastRow() < 2) return { version: 0, lastDeviceId: '' };
+  var lastCol = Math.max(4, meta.getLastColumn());
+  var row = meta.getRange(2, 1, 1, Math.min(lastCol, 5)).getValues()[0];
+  var v = Number(row[0]);
+  return {
+    version: (isFinite(v) && v > 0) ? Math.floor(v) : 0,
+    lastDeviceId: row.length >= 5 ? cleanCell_(row[4]) : ''
+  };
 }
 
-function setCloudVersion_(ss, ver, txCount, partyCount) {
+function setCloudVersion_(ss, ver, txCount, partyCount, deviceId) {
   var meta = ss.getSheetByName('_SyncMeta') || ss.insertSheet('_SyncMeta');
   meta.clearContents();
-  meta.appendRow(['CloudVersion', 'LastSyncedIST', 'ActiveTxCount', 'ActivePartyCount']);
+  meta.appendRow(['CloudVersion', 'LastSyncedIST', 'ActiveTxCount', 'ActivePartyCount', 'LastDeviceId']);
   var timeStr = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm:ss a');
-  meta.appendRow([ver, timeStr, txCount, partyCount]);
-  styleHeader_(meta, 4);
+  meta.appendRow([ver, timeStr, txCount, partyCount, cleanCell_(deviceId || '')]);
+  styleHeader_(meta, 5);
 }
 
 function countActiveTx_(txSheet) {
@@ -5730,7 +5743,7 @@ function saveDailyAndUndoSnapshots_(ss, txSheet, partySheet) {
   } catch (e) {}
 }
 
-function mirrorToSecondSheet_(partyHeader, partyRows, txHeader, txRows, incomingTxCount, newVersion, forceOverwrite) {
+function mirrorToSecondSheet_(partyHeader, partyRows, txHeader, txRows, incomingTxCount, newVersion, forceOverwrite, deviceId) {
   if (!MIRROR_SHEET_ID || !String(MIRROR_SHEET_ID).trim()) {
     return { enabled: false, ok: true };
   }
@@ -5760,7 +5773,7 @@ function mirrorToSecondSheet_(partyHeader, partyRows, txHeader, txRows, incoming
     }
     styleHeader_(mTx, txHeader.length);
 
-    setCloudVersion_(mss, newVersion, incomingTxCount, partyRows.length);
+    setCloudVersion_(mss, newVersion, incomingTxCount, partyRows.length, deviceId);
     return { enabled: true, ok: true };
   } catch (err) {
     return { enabled: true, ok: false, error: String(err && err.message ? err.message : err) };
@@ -5785,11 +5798,16 @@ function doPost(e) {
     var incomingDelTxs = Array.isArray(data.deletedTransactions) ? data.deletedTransactions : [];
 
     var existingTxCount = countActiveTx_(txSheet);
-    var cloudVersion = getCloudVersion_(ss);
+    var cloudMeta = getCloudMeta_(ss);
+    var cloudVersion = cloudMeta.version;
+    var lastDeviceId = cloudMeta.lastDeviceId;
+    var incomingDeviceId = cleanCell_(data.deviceId || '');
+    var isSameDevice = Boolean(lastDeviceId && incomingDeviceId && lastDeviceId === incomingDeviceId);
     var baseVersion = Number(data.baseVersion) || 0;
 
     if (!data.forceOverwrite) {
-      if (cloudVersion > 0 && baseVersion < cloudVersion) {
+      // Guard 1: Block stale DIFFERENT phone; allow SAME phone if network dropped previous response
+      if (cloudVersion > 0 && baseVersion < cloudVersion && !isSameDevice) {
         return jsonOut_({
           ok: false,
           error: 'CLOUD_NEWER',
@@ -5800,7 +5818,7 @@ function doPost(e) {
           message: 'Cloud Sheet par naya data hai (v' + cloudVersion + ', ' + existingTxCount + ' entries) jabki is phone par purana version (v' + baseVersion + ', ' + incomingTxs.length + ' entries) hai.'
         });
       }
-      if (baseVersion === 0 && existingTxCount > 0 && incomingTxs.length < existingTxCount) {
+      if (baseVersion === 0 && !isSameDevice && existingTxCount > 0 && incomingTxs.length < existingTxCount) {
         return jsonOut_({
           ok: false,
           error: 'OVERWRITE_BLOCKED',
@@ -5935,9 +5953,9 @@ function doPost(e) {
     styleHeader_(txSheet, 11);
 
     var newVersion = cloudVersion + 1;
-    setCloudVersion_(ss, newVersion, incomingTxs.length, incomingParties.length);
+    setCloudVersion_(ss, newVersion, incomingTxs.length, incomingParties.length, incomingDeviceId);
 
-    var mirrorRes = mirrorToSecondSheet_(partyHeader, partyRows, txHeader, txRows, incomingTxs.length, newVersion, Boolean(data.forceOverwrite));
+    var mirrorRes = mirrorToSecondSheet_(partyHeader, partyRows, txHeader, txRows, incomingTxs.length, newVersion, Boolean(data.forceOverwrite), incomingDeviceId);
 
     return jsonOut_({
       ok: true,
@@ -5967,7 +5985,9 @@ function doGet(e) {
     }
 
     var parties = [], transactions = [], deletedParties = [], deletedTransactions = [];
-    var cloudVersion = getCloudVersion_(ss);
+    var cloudMeta = getCloudMeta_(ss);
+    var cloudVersion = cloudMeta.version;
+    var lastDeviceId = cloudMeta.lastDeviceId;
 
     var txVals = txSheet ? txSheet.getDataRange().getValues() : [];
     var isLegacyMixed = txVals.length > 0 && String(txVals[0][0] || '') === 'Type';
@@ -6034,6 +6054,7 @@ function doGet(e) {
     return jsonOut_({
       ok: true,
       cloudVersion: cloudVersion,
+      lastDeviceId: lastDeviceId,
       mirrorEnabled: Boolean(MIRROR_SHEET_ID && String(MIRROR_SHEET_ID).trim()),
       parties: parties,
       transactions: transactions,
@@ -6112,6 +6133,10 @@ function runMonthlyBackup() {
       }
     }
 
+    let syncInFlight = false;
+    let syncQueued = false;
+    let syncQueuedSilent = true;
+
     async function pushToGoogleSheet(silent = false, forceOverwrite = false) {
       const url = (state.sheetUrl || '').trim();
       if (!url) {
@@ -6126,6 +6151,15 @@ function runMonthlyBackup() {
         if (!silent) showToast('Offline hain — net aate hi apne aap sync ho jayega');
         return;
       }
+      // Single-flight Sync Queue: never send two overlapping POSTs at once
+      if (syncInFlight) {
+        syncQueued = true;
+        syncQueuedSilent = syncQueuedSilent && silent;
+        if (!silent) showToast('Sync chal raha hai — khatam hote hi latest data apne aap sync hoga');
+        return;
+      }
+      syncInFlight = true;
+      let shouldDrainQueue = false;
       try {
         await purgeExpiredRecycleBin();
         if (!silent) showToast('Google Sheet par backup bhej rahe hain...');
@@ -6135,6 +6169,7 @@ function runMonthlyBackup() {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             secret: state.sheetSecret || '',
+            deviceId: state.deviceId || '',
             baseVersion: state.cloudVersion || 0,
             forceOverwrite: Boolean(forceOverwrite),
             parties: state.parties,
@@ -6183,6 +6218,7 @@ function runMonthlyBackup() {
         localStorage.setItem('mk_last_sync', state.lastSync);
         recordBackupTimestamp();
         markPendingSync(false);
+        shouldDrainQueue = true;
         if (!silent) {
           const mirrorNote = result.mirror && result.mirror.enabled
             ? (result.mirror.ok ? ' (+ 2nd Mirror Sheet ✅)' : ' (⚠️ 2nd Mirror Sheet error)')
@@ -6192,6 +6228,18 @@ function runMonthlyBackup() {
       } catch (err) {
         markPendingSync(true);
         if (!silent) showToast('Sync failed: ' + err.message, null, null, 4000);
+      } finally {
+        syncInFlight = false;
+        if (syncQueued) {
+          const nextSilent = syncQueuedSilent;
+          syncQueued = false;
+          syncQueuedSilent = true;
+          if (shouldDrainQueue && navigator.onLine) {
+            pushToGoogleSheet(nextSilent, false);
+          } else {
+            markPendingSync(true);
+          }
+        }
       }
     }
 
@@ -6552,8 +6600,12 @@ function runMonthlyBackup() {
         const cTxs = Array.isArray(data.transactions) ? data.transactions : [];
         const cloudVer = Number(data.cloudVersion) || 0;
         const localVer = state.cloudVersion || 0;
+        const cloudLastDev = String(data.lastDeviceId || '').trim();
+        const isSameDeviceCloud = Boolean(cloudLastDev && state.deviceId && cloudLastDev === state.deviceId);
         const cloudIsNewer = cloudVer > 0 && cloudVer > localVer;
+        const cloudIsNewerOtherDevice = cloudIsNewer && !isSameDeviceCloud;
         const cloudHasMore = cTxs.length > state.transactions.length;
+        const phoneHasMore = state.transactions.length > cTxs.length;
 
         const calcTotals = (txs) => {
           let dr = 0, cr = 0;
@@ -6628,8 +6680,13 @@ function runMonthlyBackup() {
         const partiesMatch = state.parties.length === cParties.length && onlyLocParties === 0 && onlyCldParties === 0 && modParties === 0;
         const txsMatch = state.transactions.length === cTxs.length && onlyLocTxs === 0 && onlyCldTxs === 0 && modTxs === 0;
         const netMatch = Math.abs(loc.net - cld.net) <= 0.01 && Math.abs(loc.dr - cld.dr) <= 0.01 && Math.abs(loc.cr - cld.cr) <= 0.01;
-        const allMatch = totalDiffs === 0 && netMatch && !state.pendingSync && !cloudIsNewer;
-        const preferRestore = cloudIsNewer || cloudHasMore;
+        // If same phone & data is 100% identical, silently align local cloudVersion
+        if (totalDiffs === 0 && netMatch && cloudIsNewer && isSameDeviceCloud) {
+          setCloudVersion(cloudVer);
+        }
+        const allMatch = totalDiffs === 0 && netMatch && !state.pendingSync && !cloudIsNewerOtherDevice;
+        const conflictPhoneHasMore = cloudIsNewer && phoneHasMore;
+        const preferRestore = (cloudIsNewerOtherDevice || cloudHasMore) && !phoneHasMore;
 
         const fmtNet = (n) => `₹${formatINR(n)}${n > 0.004 ? ' Cr' : (n < -0.004 ? ' Dr' : '')}`;
         const mirrorBadge = data.mirrorEnabled
@@ -6638,9 +6695,11 @@ function runMonthlyBackup() {
 
         const statusMsg = allMatch
           ? '✅ Entry-by-entry 100% Match! Har party, date, amount aur note Phone aur Sheet par bilkul same hai.'
-          : (preferRestore
-            ? '🚨 Cloud Sheet par NAYA ya ZYADA data hai! Galti se Sync mat dabayein — pehle Restore Sheet karein.'
-            : `⚠️ ${totalDiffs} farak mila hai (Note/Date/Name/Count mismatch). Neeche details dekhein.`);
+          : (conflictPhoneHasMore
+            ? `⚠️ Dhyan dein: Sheet ka version naya hai (v${cloudVer}), par is phone par zyada entries hain (${state.transactions.length} vs ${cTxs.length}). Agar isi phone mein latest hisaab hai toh Sync Now dabayein (Restore karne par nayi entries hat jayengi).`
+            : (preferRestore
+              ? '🚨 Cloud Sheet par NAYA ya ZYADA data hai! Galti se Sync mat dabayein — pehle Restore Sheet karein.'
+              : `⚠️ ${totalDiffs} farak mila hai (Note/Date/Name/Count mismatch). Neeche details dekhein.`));
 
         const diffHtml = sampleDiffs.length > 0
           ? `<div style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:10px;line-height:1.45;">
@@ -6677,7 +6736,10 @@ function runMonthlyBackup() {
           ${state.pendingSync ? '<div style="font-size:12.5px;color:var(--red);font-weight:700;margin-bottom:8px;">⏳ Pending offline sync detect hua hai.</div>' : ''}`;
 
         if (!allMatch) {
-          if (preferRestore) {
+          if (conflictPhoneHasMore) {
+            syncBtn.style.display = 'inline-flex';
+            if (restoreBtn) restoreBtn.style.display = 'inline-flex';
+          } else if (preferRestore) {
             if (restoreBtn) restoreBtn.style.display = 'inline-flex';
             syncBtn.style.display = 'none';
           } else {
@@ -7294,11 +7356,14 @@ function runMonthlyBackup() {
         try {
           if ('caches' in window) {
             const keys = await caches.keys();
-            await Promise.all(keys.map((k) => caches.delete(k)));
+            const khataKeys = keys.filter((k) => /khata/i.test(k));
+            await Promise.all(khataKeys.map((k) => caches.delete(k)));
           }
           if ('serviceWorker' in navigator) {
+            const appScopePrefix = location.origin + location.pathname.replace(/[^/]*$/, '');
             const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map((r) => r.update().catch(() => {})));
+            const ownRegs = regs.filter((r) => r.scope && r.scope.startsWith(appScopePrefix));
+            await Promise.all(ownRegs.map((r) => r.update().catch(() => {})));
           }
         } catch (e) {}
         const base = location.href.split('?')[0];
