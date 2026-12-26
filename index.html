@@ -13,9 +13,9 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <!-- Offline-cached libraries for PDF & Excel export -->
-  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
   <style>
     :root {
@@ -402,6 +402,24 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
+
+
+    .settle-pill-btn {
+      margin-top: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1.5px solid #BFDBFE;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .settle-pill-btn:active { filter: brightness(0.94); }
 
     /* Share Options Modal */
     .share-opt-row {
@@ -1676,6 +1694,7 @@
           </div>
           <div style="text-align:right;font-size:var(--fs-sub);color:var(--muted);font-weight:600;">
             <div id="detailEntryCount">0 entries</div>
+            <button type="button" id="btnQuickSettle" class="settle-pill-btn" style="display:none;" title="Hisaab barabar (₹0) karein">✅ Settle</button>
           </div>
         </div>
       </div>
@@ -2033,7 +2052,7 @@
           <div class="set-card-hdr">
             <h4>5. App Version &amp; Update</h4>
             <div class="set-card-hdr-right">
-              <span class="ver-pill">v4.3</span>
+              <span class="ver-pill">v4.4</span>
               <button type="button" class="help-q-btn" data-help="update" title="Is setting ke baare mein jaanein">?</button>
             </div>
           </div>
@@ -2189,6 +2208,11 @@
           <input type="checkbox" id="chkShareDesc" checked />
           <span>📝 Include Details / Description (Notes)<br><span style="font-size:12px;font-weight:500;color:var(--muted);">Uncheck karne par PDF aur WhatsApp message dono mein private notes hide ho jayenge</span></span>
         </label>
+        <label class="share-opt-row" id="shareSinceSettledRow">
+          <input type="checkbox" id="chkShareSinceSettled" checked />
+          <span>✂️ Only since last Settled (₹0)<br><span style="font-size:12px;font-weight:500;color:var(--muted);">Aakhri baar ₹0 settle hone ke baad ki hi entries PDF mein jayengi (⬇️ button se hamesha poori PDF download hoti hai)</span></span>
+        </label>
+        <div id="sharePdfScopeNote" style="font-size:12.5px;font-weight:700;color:var(--primary);margin:-4px 0 10px 2px;"></div>
         <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">WhatsApp Message Preview:</div>
         <div id="waSharePreview" class="wa-preview-box"></div>
         <div class="btn-row">
@@ -2247,6 +2271,7 @@
       searchTab: 'parties',
       searchEntryLimit: 100,
       shareIncludeDesc: localStorage.getItem('mk_share_notes') !== '0',
+      shareSinceSettled: localStorage.getItem('mk_share_since_settled') !== '0',
       shareUseReportFilter: false,
       pendingImport: null
     };
@@ -3435,6 +3460,10 @@
       if (delPartyBtn) {
         delPartyBtn.style.display = Math.abs(net) <= 0.004 ? 'inline-flex' : 'none';
       }
+      const settleBtn = document.getElementById('btnQuickSettle');
+      if (settleBtn) {
+        settleBtn.style.display = Math.abs(net) > 0.004 ? 'inline-flex' : 'none';
+      }
       document.getElementById('detailTotalDr').textContent = '₹ ' + formatINR(totDr);
       document.getElementById('detailTotalCr').textContent = '₹ ' + formatINR(totCr);
 
@@ -3504,6 +3533,7 @@
       const el = document.getElementById(id);
       if (el) el.classList.remove('open');
       if (id === 'sheetUrlModal' && typeof hideSecretInput === 'function') hideSecretInput();
+      if (id === 'pinModal' && typeof stopPinLockTimer === 'function') stopPinLockTimer();
       const idx = modalStack.lastIndexOf(id);
       if (idx >= 0) modalStack.splice(idx, 1);
       if (!fromPop && history.state && history.state.modal === id) {
@@ -3549,9 +3579,20 @@
         if (state.editingPartyId) {
           const idx = state.parties.findIndex((p) => p.id === state.editingPartyId);
           if (idx >= 0) {
+            const oldName = state.parties[idx].name;
             const updated = { ...state.parties[idx], name, phone, updatedAt: now };
             await dbPut('parties', updated);
             state.parties[idx] = updated;
+            // Sync renamed partyName into Recycle Bin deletedTransactions so restore never creates a duplicate party
+            if (oldName !== name) {
+              for (let i = 0; i < state.deletedTransactions.length; i++) {
+                if (state.deletedTransactions[i].partyId === updated.id) {
+                  const updatedDel = { ...state.deletedTransactions[i], partyName: name };
+                  await dbPut('deletedTransactions', updatedDel);
+                  state.deletedTransactions[i] = updatedDel;
+                }
+              }
+            }
             closeModal('partyModal');
             if (state.activePartyId === state.editingPartyId) renderPartyDetail();
             renderHome();
@@ -3638,10 +3679,70 @@
     }
 
     let pendingPinAction = null;
+    let pinLockTimer = null;
+    const PIN_MAX_FAILS = 5;
+    const PIN_LOCK_MS = 60 * 1000;
 
     function getEditPin() {
       const saved = (localStorage.getItem('mk_edit_pin') || '').trim();
       return /^\d{4}$/.test(saved) ? saved : '7860';
+    }
+
+    function getPinLockRemainingMs() {
+      const until = parseInt(localStorage.getItem('mk_pin_lock_until') || '0', 10);
+      return until > Date.now() ? (until - Date.now()) : 0;
+    }
+
+    function recordPinFailure() {
+      const fails = parseInt(localStorage.getItem('mk_pin_fails') || '0', 10) + 1;
+      if (fails >= PIN_MAX_FAILS) {
+        localStorage.setItem('mk_pin_fails', '0');
+        localStorage.setItem('mk_pin_lock_until', String(Date.now() + PIN_LOCK_MS));
+        return { locked: true, leftAttempts: 0 };
+      }
+      localStorage.setItem('mk_pin_fails', String(fails));
+      return { locked: false, leftAttempts: PIN_MAX_FAILS - fails };
+    }
+
+    function resetPinFailures() {
+      localStorage.removeItem('mk_pin_fails');
+      localStorage.removeItem('mk_pin_lock_until');
+    }
+
+    function stopPinLockTimer() {
+      if (pinLockTimer) {
+        clearInterval(pinLockTimer);
+        pinLockTimer = null;
+      }
+    }
+
+    function updatePinLockUI() {
+      const inp = document.getElementById('inputUnlockPin');
+      const btn = document.getElementById('btnPinUnlock');
+      const err = document.getElementById('pinUnlockErr');
+      if (!inp || !btn || !err) return false;
+      const rem = getPinLockRemainingMs();
+      if (rem > 0) {
+        const secs = Math.ceil(rem / 1000);
+        inp.disabled = true;
+        btn.disabled = true;
+        inp.value = '';
+        err.textContent = `🔒 5 galat attempts! ${secs} sec baad dobara try karein.`;
+        if (!pinLockTimer) {
+          pinLockTimer = setInterval(() => {
+            if (!updatePinLockUI()) {
+              stopPinLockTimer();
+              err.textContent = '';
+              inp.focus();
+            }
+          }, 500);
+        }
+        return true;
+      }
+      stopPinLockTimer();
+      inp.disabled = false;
+      btn.disabled = false;
+      return false;
     }
 
     function requestPin(message, onSuccess) {
@@ -3653,7 +3754,9 @@
       inp.value = '';
       err.textContent = '';
       openModal('pinModal');
-      setTimeout(() => inp.focus(), 100);
+      if (!updatePinLockUI()) {
+        setTimeout(() => inp.focus(), 100);
+      }
     }
 
     function requestPinForTx(type, txId) {
@@ -4423,7 +4526,31 @@
     // =========================================================
     // 8. KHATABOOK-STYLE PARTY PDF + WHATSAPP SHARE
     // =========================================================
-    function buildPartyPdf(partyId, useReportFilter = false, includeDesc = true) {
+    function sliceSinceLastSettled(chrono) {
+      if (!chrono || chrono.length === 0) return [];
+      let lastZeroIdx = -1;
+      for (let i = chrono.length - 1; i >= 0; i--) {
+        if (Math.abs(chrono[i].runBal) <= 0.004) {
+          lastZeroIdx = i;
+          break;
+        }
+      }
+      if (lastZeroIdx === -1) return chrono;
+      if (lastZeroIdx < chrono.length - 1) {
+        return chrono.slice(lastZeroIdx + 1);
+      }
+      // Currently settled at ₹0: include the last complete settlement cycle
+      let prevZeroIdx = -1;
+      for (let j = lastZeroIdx - 1; j >= 0; j--) {
+        if (Math.abs(chrono[j].runBal) <= 0.004) {
+          prevZeroIdx = j;
+          break;
+        }
+      }
+      return prevZeroIdx >= 0 ? chrono.slice(prevZeroIdx + 1) : chrono;
+    }
+
+    function buildPartyPdf(partyId, useReportFilter = false, includeDesc = true, onlySinceSettled = false) {
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast('PDF library load ho rahi hai — 1 baar internet on karke app kholein.');
         return null;
@@ -4447,14 +4574,14 @@
         startDate = rep.startDate;
         endDate = rep.endDate;
       } else {
-        chrono = getPartyTransactionsChrono(party.id);
-        allChrono = chrono;
+        allChrono = getPartyTransactionsChrono(party.id);
+        chrono = onlySinceSettled ? sliceSinceLastSettled(allChrono) : allChrono;
         for (const t of chrono) {
           if (t.type === 'credit') totCr = round2(totCr + t.amount);
           else totDr = round2(totDr + t.amount);
         }
         net = round2(totCr - totDr);
-        partyNet = net;
+        partyNet = allChrono.length ? allChrono[allChrono.length - 1].runBal : 0;
       }
 
       const firstD = startDate ? formatShortDate(startDate) : (chrono.length ? formatShortDate(chrono[0].date) : formatShortDate(todayISO()));
@@ -4803,7 +4930,8 @@
         title: '🔐 Edit Passcode (4-Digit Lock)',
         body: [
           '• Galti se koi entry badalne, delete hone, ya unauthorized changes se bachane ke liye har sensitive action par 4-digit passcode lagta hai.',
-          '• Passcode lagta hai: Entry Edit/Delete, Sheet URL Unlock, Secret Password Unhide (👁️), Sheet Restore, Data Import, aur Recycle Bin Delete Forever par.',
+          '• Passcode lagta hai: Entry Edit/Delete, Sheet URL Unlock/Copy, Secret Password Unhide (👁️), Sheet Restore, Data Import, aur Recycle Bin Delete Forever par.',
+          '• 5 baar lagataar galat passcode daalne par security ke liye 1 minute ka lock lag jata hai.',
           '• Nayi entry add karne par passcode nahi maangta.',
           '• Passcode badalne ke liye pehle purana 4-digit passcode verify karna zaroori hai.'
         ].join('\n')
@@ -4811,7 +4939,7 @@
       update: {
         title: '🔄 App Version & Safe Update',
         body: [
-          '• Yahan aapka current app version dikhta hai (jaise v4.3).',
+          '• Yahan aapka current app version dikhta hai (jaise v4.4).',
           '• Jab bhi GitHub par naya update upload ho aur phone par purana version dikhe, toh "Check / Reload Latest Update" button dabayein.',
           '• Yeh button sirf purana HTML/app cache saaf karta hai — aapka IndexedDB khata data 100% safe rehta hai.'
         ].join('\n')
@@ -4836,24 +4964,42 @@
 
     function updateShareModalPreview() {
       const prevEl = document.getElementById('waSharePreview');
+      const scopeEl = document.getElementById('sharePdfScopeNote');
       if (!prevEl) return;
       const party = state.parties.find((p) => p.id === state.activePartyId);
       if (!party) return;
-      const chrono = getPartyTransactionsChrono(party.id);
-      const net = chrono.length ? chrono[chrono.length - 1].runBal : 0;
-      prevEl.textContent = buildPartyWhatsAppSummary(party, chrono, net, state.shareIncludeDesc);
+      const allChrono = getPartyTransactionsChrono(party.id);
+      const net = allChrono.length ? allChrono[allChrono.length - 1].runBal : 0;
+      prevEl.textContent = buildPartyWhatsAppSummary(party, allChrono, net, state.shareIncludeDesc);
+      if (scopeEl) {
+        if (state.shareUseReportFilter) {
+          const rep = getFilteredPartyReportData(party.id);
+          scopeEl.textContent = `📄 Filtered Report PDF: ${rep.filtered.length} of ${allChrono.length} entries`;
+        } else if (state.shareSinceSettled) {
+          const sliced = sliceSinceLastSettled(allChrono);
+          scopeEl.textContent = sliced.length < allChrono.length
+            ? `📄 PDF Scope: ${sliced.length} of ${allChrono.length} entries (Last Settled ₹0 ke baad)`
+            : `📄 PDF Scope: All ${allChrono.length} entries (Pehle kabhi ₹0 settle nahi hua)`;
+        } else {
+          scopeEl.textContent = `📄 PDF Scope: Full history (${allChrono.length} entries)`;
+        }
+      }
     }
 
     function openShareOptionsModal(useReportFilter = false) {
       state.shareUseReportFilter = Boolean(useReportFilter);
       const chk = document.getElementById('chkShareDesc');
       if (chk) chk.checked = state.shareIncludeDesc;
+      const settledRow = document.getElementById('shareSinceSettledRow');
+      const chkSettled = document.getElementById('chkShareSinceSettled');
+      if (settledRow) settledRow.style.display = state.shareUseReportFilter ? 'none' : 'flex';
+      if (chkSettled) chkSettled.checked = state.shareSinceSettled;
       updateShareModalPreview();
       openModal('shareOptionsModal');
     }
 
-    async function shareOrDownloadPartyPdf(shareMode, useReportFilter = false, includeDesc = true) {
-      const res = buildPartyPdf(state.activePartyId, useReportFilter, includeDesc);
+    async function shareOrDownloadPartyPdf(shareMode, useReportFilter = false, includeDesc = true, onlySinceSettled = false) {
+      const res = buildPartyPdf(state.activePartyId, useReportFilter, includeDesc, onlySinceSettled);
       if (!res) return;
       const { doc, fileName, party, net, chrono } = res;
       const blob = doc.output('blob');
@@ -6005,14 +6151,16 @@ function runMonthlyBackup() {
       document.getElementById('btnPushSheet').addEventListener('click', () => pushToGoogleSheet(false));
       document.getElementById('btnPullSheet').addEventListener('click', pullFromGoogleSheet);
       document.getElementById('btnOpenSheetUrlModal').addEventListener('click', openSheetUrlModal);
-      document.getElementById('btnCopySheetUrl').addEventListener('click', async () => {
+      document.getElementById('btnCopySheetUrl').addEventListener('click', () => {
         if (!state.sheetUrl) { showToast('Koi URL saved nahi hai'); return; }
-        try {
-          await navigator.clipboard.writeText(state.sheetUrl);
-          showToast('Saved Sheet URL copied!');
-        } catch {
-          showToast('Copy failed');
-        }
+        requestPin('Saved Sheet URL copy karne ke liye 4-digit passcode daalein:', async () => {
+          try {
+            await navigator.clipboard.writeText(state.sheetUrl);
+            showToast('Saved Sheet URL copied!');
+          } catch {
+            showToast('Copy failed');
+          }
+        });
       });
       document.getElementById('btnUnlockSheetUrl').addEventListener('click', () => {
         if (state.sheetUrl) {
@@ -6055,23 +6203,49 @@ function runMonthlyBackup() {
       });
 
       document.getElementById('btnOpenRecycleBin').addEventListener('click', openRecycleBin);
-      // Share Options Modal (With / Without Description)
+      // Share Options Modal (With / Without Description & Since Last Settled)
       document.getElementById('chkShareDesc').addEventListener('change', (e) => {
         state.shareIncludeDesc = e.target.checked;
         localStorage.setItem('mk_share_notes', state.shareIncludeDesc ? '1' : '0');
         updateShareModalPreview();
       });
+      document.getElementById('chkShareSinceSettled').addEventListener('change', (e) => {
+        state.shareSinceSettled = e.target.checked;
+        localStorage.setItem('mk_share_since_settled', state.shareSinceSettled ? '1' : '0');
+        updateShareModalPreview();
+      });
       document.getElementById('btnShareOptSend').addEventListener('click', () => {
         const useRep = state.shareUseReportFilter;
         const incDesc = state.shareIncludeDesc;
+        const sinceSettled = useRep ? false : state.shareSinceSettled;
         closeModal('shareOptionsModal');
-        shareOrDownloadPartyPdf(true, useRep, incDesc);
+        shareOrDownloadPartyPdf(true, useRep, incDesc, sinceSettled);
       });
       document.getElementById('btnShareOptDownload').addEventListener('click', () => {
         const useRep = state.shareUseReportFilter;
         const incDesc = state.shareIncludeDesc;
+        const sinceSettled = useRep ? false : state.shareSinceSettled;
         closeModal('shareOptionsModal');
-        shareOrDownloadPartyPdf(false, useRep, incDesc);
+        shareOrDownloadPartyPdf(false, useRep, incDesc, sinceSettled);
+      });
+
+      // 1-Tap "Hisaab Barabar" (Settle) Button
+      document.getElementById('btnQuickSettle').addEventListener('click', () => {
+        const party = state.parties.find((p) => p.id === state.activePartyId);
+        if (!party) return;
+        const chrono = getPartyTransactionsChrono(party.id);
+        const net = chrono.length ? chrono[chrono.length - 1].runBal : 0;
+        if (Math.abs(net) <= 0.004) {
+          showToast('Yeh khata pehle se ₹0 Settled hai');
+          return;
+        }
+        // net > 0 (Cr: You will give) -> settle by YOU GAVE (debit)
+        // net < 0 (Dr: You will get)  -> settle by YOU GOT  (credit)
+        const settleType = net > 0.004 ? 'debit' : 'credit';
+        openTxModal(settleType, null);
+        document.getElementById('inputTxAmount').value = String(round2(Math.abs(net)));
+        document.getElementById('inputTxNote').value = 'Hisaab barabar (Settled)';
+        updateCalcPreview();
       });
 
       // Unhide Sync Secret Password (protected by 4-digit Edit Passcode)
@@ -6116,18 +6290,25 @@ function runMonthlyBackup() {
 
       // 4-Digit Passcode Unlock Modal events
       const verifyUnlockPin = () => {
+        if (updatePinLockUI()) return;
         const inp = document.getElementById('inputUnlockPin');
         const err = document.getElementById('pinUnlockErr');
         const val = (inp.value || '').trim();
         if (val === getEditPin()) {
+          resetPinFailures();
           const cb = pendingPinAction;
           pendingPinAction = null;
           closeModal('pinModal');
           if (typeof cb === 'function') cb();
         } else {
-          err.textContent = 'Galat passcode! Dobara try karein.';
+          const res = recordPinFailure();
           inp.value = '';
-          inp.focus();
+          if (res.locked) {
+            updatePinLockUI();
+          } else {
+            err.textContent = `Galat passcode! (${res.leftAttempts} ${res.leftAttempts === 1 ? 'try' : 'tries'} bache)`;
+            inp.focus();
+          }
         }
       };
       document.getElementById('btnPinCancel').addEventListener('click', () => {
@@ -6167,10 +6348,19 @@ function runMonthlyBackup() {
         const newP = (document.getElementById('inputNewPin').value || '').trim();
         const confP = (document.getElementById('inputConfirmNewPin').value || '').trim();
         const errEl = document.getElementById('changePinErr');
-        if (oldP !== getEditPin()) {
-          errEl.textContent = 'Purana passcode galat hai!';
+        const lockRem = getPinLockRemainingMs();
+        if (lockRem > 0) {
+          errEl.textContent = `🔒 Locked! ${Math.ceil(lockRem / 1000)} sec baad try karein.`;
           return;
         }
+        if (oldP !== getEditPin()) {
+          const res = recordPinFailure();
+          errEl.textContent = res.locked
+            ? '🔒 5 galat attempts! 1 minute ke liye lock ho gaya.'
+            : `Purana passcode galat hai! (${res.leftAttempts} tries bache)`;
+          return;
+        }
+        resetPinFailures();
         if (!/^\d{4}$/.test(newP)) {
           errEl.textContent = 'Naya passcode exact 4 digits ka number hona chahiye.';
           return;
