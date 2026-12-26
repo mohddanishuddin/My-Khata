@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>My Khata — Personal Ledger</title>
+  <title>My Ledger</title>
   <meta name="theme-color" content="#1248A0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="My Khata" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="My Ledger" />
+  <link rel="manifest" href="./manifest.json?v=4.10" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4.10" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=4.10" />
 
   <!-- Offline-cached libraries for PDF & Excel export -->
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -2131,7 +2131,7 @@
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label>Your Name / Phone (PDF Header mein dikhega)</label>
-            <input type="text" id="inputOwnerLabel" class="form-control" placeholder="e.g. My Khata or Phone No." />
+            <input type="text" id="inputOwnerLabel" class="form-control" placeholder="e.g. My Ledger or Phone No." />
           </div>
         </div>
 
@@ -2170,7 +2170,7 @@
           <div class="set-card-hdr">
             <h4>6. App Version &amp; Update</h4>
             <div class="set-card-hdr-right">
-              <span class="ver-pill">v4.9</span>
+              <span class="ver-pill">v4.10</span>
               <button type="button" class="help-q-btn" data-help="update" title="Is setting ke baare mein jaanein">?</button>
             </div>
           </div>
@@ -2840,7 +2840,7 @@
         document.getElementById('metaCountLabel').textContent = '0 parties';
         container.innerHTML = `
           <div class="empty-box">
-            <h3>Welcome to My Khata</h3>
+            <h3>Welcome to My Ledger</h3>
             <p>Aapka ad-free personal ledger ready hai. Apna purana <strong>Transactions.csv</strong> 1-tap mein import karein ya naya party add karein.</p>
             <div class="btn-stack">
               <button class="btn-primary" onclick="openSettingsAndImport()">📥 Import Transactions.csv</button>
@@ -3415,7 +3415,7 @@
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13.5);
-      doc.text(pdfSafeText(state.ownerLabel || 'My Khata'), sideM, 28);
+      doc.text(pdfSafeText(state.ownerLabel || 'My Ledger'), sideM, 28);
       doc.text('All Accounts Report', pageW - sideM, 28, { align: 'right' });
 
       doc.setTextColor(0, 0, 0);
@@ -3537,7 +3537,7 @@
         doc.text(`Page ${p} of ${totalPages}`, pageW - sideM, pageH - 14, { align: 'right' });
       }
 
-      const fileName = `My_Khata_Transactions_${todayISO()}.pdf`;
+      const fileName = `My_Ledger_Transactions_${todayISO()}.pdf`;
       return { doc, fileName, data };
     }
 
@@ -3554,7 +3554,7 @@
             const netTxt = data.net > 0.004 ? `Rs. ${formatINR(data.net)} Cr` : (data.net < -0.004 ? `Rs. ${formatINR(data.net)} Dr` : 'Rs. 0');
             await navigator.share({
               files: [pdfFile],
-              title: 'My Khata Transactions Report',
+              title: 'My Ledger Transactions Report',
               text: `All Accounts Report (${data.filtered.length} entries) — Net: ${netTxt}`
             });
             return;
@@ -4903,8 +4903,8 @@
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13.5);
-      doc.text(pdfSafeText(state.ownerLabel || 'My Khata'), sideM, 28);
-      doc.text('My Khata Statement', pageW - sideM, 28, { align: 'right' });
+      doc.text(pdfSafeText(state.ownerLabel || 'My Ledger'), sideM, 28);
+      doc.text('My Ledger Statement', pageW - sideM, 28, { align: 'right' });
 
       // Party Title & Range
       doc.setTextColor(0, 0, 0);
@@ -5226,7 +5226,7 @@
       import: {
         title: '📥 Import Data (CSV / JSON Backup)',
         body: [
-          '• Purane Cashbook app ki "Transactions.csv" file ya My Khata ka ".json" full backup yahan se 1-tap mein load kar sakte hain.',
+          '• Purane Cashbook app ki "Transactions.csv" file ya My Ledger ka ".json" full backup yahan se 1-tap mein load kar sakte hain.',
           '• Import karne se pehle app aapko poora summary preview (parties, entries, debit, credit, net balance) dikhata hai aur confirmation leta hai.',
           '• CSV import karne par aapka purana Recycle Bin safe rehta hai.'
         ].join('\n')
@@ -5244,7 +5244,7 @@
       update: {
         title: '🔄 App Version & Safe Update',
         body: [
-          '• Yahan aapka current app version dikhta hai (jaise v4.9).',
+          '• Yahan aapka current app version dikhta hai (jaise v4.10).',
           '• Jab bhi GitHub par naya update upload ho aur phone par purana version dikhe, toh "Check / Reload Latest Update" button dabayein.',
           '• Yeh button sirf purana HTML/app cache saaf karta hai — aapka IndexedDB khata data 100% safe rehta hai.'
         ].join('\n')
@@ -5462,7 +5462,7 @@
       const ws2 = XLSX.utils.json_to_sheet(txRows);
       XLSX.utils.book_append_sheet(wb, ws1, 'Account Summary');
       XLSX.utils.book_append_sheet(wb, ws2, 'All Transactions');
-      XLSX.writeFile(wb, `My_Khata_Master_${todayISO()}.xlsx`);
+      XLSX.writeFile(wb, `My_Ledger_Master_${todayISO()}.xlsx`);
       recordBackupTimestamp();
       showToast('Excel (.xlsx) downloaded!');
     }
@@ -5487,7 +5487,7 @@
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(13.5);
-      doc.text(pdfSafeText(state.ownerLabel || 'My Khata'), sideM, 28);
+      doc.text(pdfSafeText(state.ownerLabel || 'My Ledger'), sideM, 28);
       doc.text('Account Summary', pageW - sideM, 28, { align: 'right' });
 
       doc.setTextColor(0, 0, 0);
@@ -5544,7 +5544,7 @@
         doc.text(`Generated: ${formatShortDate(todayISO())}`, sideM, pageH - 14);
         doc.text(`Page ${p} of ${totalPages}`, pageW - sideM, pageH - 14, { align: 'right' });
       }
-      doc.save(`My_Khata_Summary_${todayISO()}.pdf`);
+      doc.save(`My_Ledger_Summary_${todayISO()}.pdf`);
       showToast('Summary PDF downloaded!');
     }
 
@@ -5587,7 +5587,7 @@
 
     function exportJsonBackup() {
       const payload = {
-        app: 'My Khata PWA',
+        app: 'My Ledger PWA',
         exportedAt: new Date().toISOString(),
         parties: state.parties,
         transactions: state.transactions,
@@ -5595,7 +5595,7 @@
         deletedTransactions: state.deletedTransactions
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      triggerBlobDownload(blob, `My_Khata_Backup_${todayISO()}.json`);
+      triggerBlobDownload(blob, `My_Ledger_Backup_${todayISO()}.json`);
       recordBackupTimestamp();
       showToast('Full JSON backup saved!');
     }
@@ -7356,7 +7356,7 @@ function runMonthlyBackup() {
         try {
           if ('caches' in window) {
             const keys = await caches.keys();
-            const khataKeys = keys.filter((k) => /khata/i.test(k));
+            const khataKeys = keys.filter((k) => /khata|ledger/i.test(k));
             await Promise.all(khataKeys.map((k) => caches.delete(k)));
           }
           if ('serviceWorker' in navigator) {
