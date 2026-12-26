@@ -36,15 +36,15 @@
       --shadow: 0 2px 10px rgba(17, 24, 39, 0.06);
 
       /* Default Font Scale: LARGE */
-      --fs-base: 16px;
+      --fs-base: 16.5px;
       --fs-title: 21px;
       --fs-party: 18px;
       --fs-amt: 19px;
-      --fs-tx-amt: 16.5px;
-      --amt-col-w: 108px;
+      --fs-tx-amt: 16px;
+      --amt-col-w: 96px;
       --fs-summary: 22px;
-      --fs-sub: 13.5px;
-      --fs-note: 15px;
+      --fs-sub: 14px;
+      --fs-note: 15.5px;
     }
 
     body[data-font="normal"] {
@@ -52,35 +52,35 @@
       --fs-title: 18px;
       --fs-party: 15.5px;
       --fs-amt: 16.5px;
-      --fs-tx-amt: 15px;
-      --amt-col-w: 94px;
+      --fs-tx-amt: 14.5px;
+      --amt-col-w: 86px;
       --fs-summary: 19px;
-      --fs-sub: 12px;
+      --fs-sub: 12.5px;
       --fs-note: 13.5px;
     }
 
     body[data-font="large"] {
-      --fs-base: 16px;
+      --fs-base: 16.5px;
       --fs-title: 21px;
       --fs-party: 18px;
       --fs-amt: 19px;
-      --fs-tx-amt: 16.5px;
-      --amt-col-w: 108px;
+      --fs-tx-amt: 16px;
+      --amt-col-w: 96px;
       --fs-summary: 22px;
-      --fs-sub: 13.5px;
-      --fs-note: 15px;
+      --fs-sub: 14px;
+      --fs-note: 15.5px;
     }
 
     body[data-font="xl"] {
-      --fs-base: 18px;
+      --fs-base: 18.5px;
       --fs-title: 23px;
       --fs-party: 20.5px;
       --fs-amt: 21.5px;
-      --fs-tx-amt: 18px;
-      --amt-col-w: 118px;
+      --fs-tx-amt: 17.5px;
+      --amt-col-w: 106px;
       --fs-summary: 24px;
-      --fs-sub: 15px;
-      --fs-note: 17px;
+      --fs-sub: 15.5px;
+      --fs-note: 17.5px;
     }
 
     * {
@@ -288,6 +288,48 @@
       white-space: pre-line;
     }
 
+
+
+    .search-clear-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #E5E7EB;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-left: 4px;
+      padding: 0;
+    }
+    .search-clear-btn.show { display: inline-flex; }
+    .search-clear-btn:active { background: #D1D5DB; }
+
+    .search-entries-summary {
+      background: #fff;
+      border: 1px solid #DBEAFE;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: var(--fs-sub);
+      font-weight: 800;
+      box-shadow: 0 1px 4px rgba(18,72,160,0.06);
+      font-variant-numeric: tabular-nums;
+    }
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+    }
 
     /* Home Dual-Tab Search Bar (Parties | Entries) */
     .search-tabs-bar {
@@ -998,52 +1040,56 @@
     .tx-header-row div:nth-child(3) { text-align: right; padding-right: 6px; color: var(--green); }
 
     .tx-list {
-      padding: 4px 10px 108px;
+      padding: 2px 10px 104px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
     }
     .tx-date-sep {
       text-align: center;
-      font-size: 13.5px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       color: #6B7280;
-      padding: 10px 0 2px;
+      padding: 5px 0 1px;
       letter-spacing: 0.1px;
     }
     .tx-card {
       background: #fff;
-      border-radius: 12px;
+      border-radius: 11px;
       border: 1px solid #E5E7EB;
-      box-shadow: 0 2px 6px rgba(17,24,39,0.045);
+      box-shadow: 0 1px 5px rgba(17,24,39,0.045);
       overflow: hidden;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) var(--amt-col-w) var(--amt-col-w);
-      min-height: 96px;
+      display: flex;
+      flex-direction: column;
       cursor: pointer;
     }
     .tx-card:active { filter: brightness(0.97); }
+    .tx-top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--amt-col-w) var(--amt-col-w);
+      min-height: 54px;
+    }
     .tx-main {
-      padding: 14px 12px;
+      padding: 8px 10px;
       min-width: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
     .tx-date-line {
-      font-size: var(--fs-base);
+      font-size: calc(var(--fs-sub) - 0.5px);
       color: #111827;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
-      line-height: 1.3;
+      line-height: 1.25;
     }
     .mode-pill {
       background: #EEF2FF;
       color: #3730A3;
-      padding: 2px 6px;
+      padding: 1.5px 6px;
       border-radius: 5px;
       font-size: 11px;
       font-weight: 700;
@@ -1055,22 +1101,24 @@
     .tx-runbal {
       display: inline-block;
       align-self: flex-start;
-      margin-top: 7px;
-      font-size: 12.5px;
+      margin-top: 4px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 6px;
+      padding: 2px 7px;
+      border-radius: 5px;
       background: #F3F4F6;
       color: #374151;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
-    .tx-note {
-      font-size: calc(var(--fs-note) + 2px);
-      color: #4B5563;
+    .tx-note-row {
+      padding: 6px 10px 8px;
+      border-top: 1px dashed #E5E7EB;
+      background: #FAFBFE;
+      font-size: var(--fs-note);
+      color: #374151;
       font-weight: 500;
-      margin-top: 10px;
-      line-height: 1.4;
+      line-height: 1.35;
       word-break: break-word;
       white-space: pre-line;
     }
@@ -1078,13 +1126,13 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding: 14px 8px;
-      font-size: calc(var(--fs-tx-amt) + 2.5px);
-      font-weight: 700;
+      padding: 8px 7px;
+      font-size: calc(var(--fs-tx-amt) + 1.5px);
+      font-weight: 800;
       white-space: nowrap;
       word-break: normal;
       overflow: hidden;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.35px;
       font-variant-numeric: tabular-nums;
       text-align: right;
     }
@@ -1521,14 +1569,14 @@
     }
     .settings-card h4 {
       margin: 0 0 8px;
-      font-size: 16px;
+      font-size: calc(var(--fs-party) + 0.5px);
       color: var(--primary-dark);
     }
     .settings-card p {
       margin: 0 0 10px;
-      font-size: 13.5px;
+      font-size: var(--fs-note);
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.5;
     }
     .btn-stack {
       display: flex;
@@ -1545,10 +1593,10 @@
       background: #ECFDF5;
       border: 1px solid #A7F3D0;
       color: #065F46;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 12px;
-      font-size: 13px;
-      line-height: 1.45;
+      font-size: var(--fs-note);
+      line-height: 1.5;
       margin-bottom: 12px;
     }
 
@@ -1696,6 +1744,7 @@
           <div class="search-box">
             <span>🔍</span>
             <input type="text" id="searchParty" placeholder="Search party or entries..." autocomplete="off" />
+            <button type="button" id="btnClearHomeSearch" class="search-clear-btn" title="Clear search" aria-label="Clear search">✕</button>
           </div>
           <select id="sortSelect" class="sort-select" title="Sort Order (Fixed)">
             <option value="highest">Highest Amt</option>
@@ -1734,7 +1783,7 @@
     <div id="partyScreen" class="screen">
       <div class="topbar">
         <div class="topbar-left">
-          <button class="icon-btn" id="btnBackHome" style="padding:0 8px;">←</button>
+          <button class="icon-btn back-btn" id="btnBackHome" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
           <div id="detailPartyName" class="app-title">Party Name</div>
         </div>
         <div class="topbar-actions">
@@ -1791,7 +1840,7 @@
     <div id="reportScreen" class="screen">
       <div class="topbar">
         <div class="topbar-left">
-          <button class="icon-btn" id="btnBackFromReport" style="padding:0 8px;">←</button>
+          <button class="icon-btn back-btn" id="btnBackFromReport" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
           <div id="reportScreenTitle" class="app-title">Report</div>
         </div>
         <div class="topbar-actions">
@@ -1861,7 +1910,7 @@
     <div id="allReportScreen" class="screen">
       <div class="topbar">
         <div class="topbar-left">
-          <button class="icon-btn" id="btnBackFromAllReport" style="padding:0 8px;">←</button>
+          <button class="icon-btn back-btn" id="btnBackFromAllReport" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
           <div class="app-title">View Report</div>
         </div>
         <div class="topbar-actions">
@@ -2064,7 +2113,7 @@
             <button class="btn-outline" id="btnSheetHealthCheck">🩺 Health Check</button>
             <button class="btn-secondary" id="btnOpenSheetUrlModal">🔒 URL &amp; Script</button>
           </div>
-          <div id="syncStatusText" style="margin-top:8px;font-size:12.5px;color:var(--muted);"></div>
+          <div id="syncStatusText" style="margin-top:8px;font-size:var(--fs-sub);color:var(--muted);font-weight:600;"></div>
         </div>
 
         <div class="settings-card">
@@ -2075,9 +2124,9 @@
           <div class="form-group">
             <label>Font Size</label>
             <div class="toggle-group" style="grid-template-columns:1fr 1fr 1fr;">
-              <button type="button" class="toggle-btn font-opt" data-size="normal">Normal</button>
-              <button type="button" class="toggle-btn font-opt" data-size="large">Large</button>
-              <button type="button" class="toggle-btn font-opt" data-size="xl">XL</button>
+              <button type="button" class="toggle-btn font-opt" data-size="normal" style="padding:11px 6px;">Normal</button>
+              <button type="button" class="toggle-btn font-opt" data-size="large" style="padding:11px 6px;">Large</button>
+              <button type="button" class="toggle-btn font-opt" data-size="xl" style="padding:11px 6px;">Extra Large</button>
             </div>
           </div>
           <div class="form-group" style="margin-bottom:0;">
@@ -2121,7 +2170,7 @@
           <div class="set-card-hdr">
             <h4>6. App Version &amp; Update</h4>
             <div class="set-card-hdr-right">
-              <span class="ver-pill">v4.7</span>
+              <span class="ver-pill">v4.8</span>
               <button type="button" class="help-q-btn" data-help="update" title="Is setting ke baare mein jaanein">?</button>
             </div>
           </div>
@@ -2801,8 +2850,22 @@
           container.innerHTML = `<div class="empty-box"><p>Is search ke liye koi entry nahi mili.</p></div>`;
           return;
         }
+        let sGave = 0, sGot = 0;
+        for (const t of entryMatches) {
+          if (t.type === 'credit') sGot = round2(sGot + t.amount);
+          else sGave = round2(sGave + t.amount);
+        }
+        const sNet = round2(sGot - sGave);
+        const sNetClass = sNet > 0.004 ? 'val-green' : (sNet < -0.004 ? 'val-red' : 'val-muted');
+        const sNetTag = sNet > 0.004 ? ' Cr' : (sNet < -0.004 ? ' Dr' : '');
+        const summaryBarHtml = `
+          <div class="search-entries-summary">
+            <span class="val-red">Gave: ₹ ${formatINR(sGave)}</span>
+            <span class="val-green">Got: ₹ ${formatINR(sGot)}</span>
+            <span class="${sNetClass}">Net: ₹ ${formatINR(sNet)}${sNetTag}</span>
+          </div>`;
         const visible = entryMatches.slice(0, state.searchEntryLimit);
-        let htmlOut = visible.map((t) => {
+        let htmlOut = summaryBarHtml + visible.map((t) => {
           const isCr = t.type === 'credit';
           const amtClass = isCr ? 'val-green' : 'val-red';
           const typeTag = isCr ? 'You Got (+)' : 'You Gave (-)';
@@ -3619,16 +3682,18 @@
         const amtFmt = formatINR(t.amount);
         return `${sepHtml}
           <div class="tx-card" data-tx-id="${escapeHtml(t.id)}">
-            <div class="tx-main">
-              <div class="tx-date-line">
-                <span>${escapeHtml(dateTimeStr)}</span>
-                <span class="mode-pill">${escapeHtml(t.mode || 'Cash')}</span>
+            <div class="tx-top-grid">
+              <div class="tx-main">
+                <div class="tx-date-line">
+                  <span>${escapeHtml(dateTimeStr)}</span>
+                  <span class="mode-pill">${escapeHtml(t.mode || 'Cash')}</span>
+                </div>
+                <div class="tx-runbal" style="${rbColor}">Bal. ₹ ${formatINR(t.runBal)}${rbTag}</div>
               </div>
-              <div class="tx-runbal" style="${rbColor}">Bal. ₹ ${formatINR(t.runBal)}${rbTag}</div>
-              ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
+              <div class="tx-col tx-col-dr${t.type === 'debit' ? amtSizeClass(amtFmt) : ''}">${t.type === 'debit' ? '₹ ' + amtFmt : ''}</div>
+              <div class="tx-col tx-col-cr${t.type === 'credit' ? amtSizeClass(amtFmt) : ''}">${t.type === 'credit' ? '₹ ' + amtFmt : ''}</div>
             </div>
-            <div class="tx-col tx-col-dr${t.type === 'debit' ? amtSizeClass(amtFmt) : ''}">${t.type === 'debit' ? '₹ ' + amtFmt : ''}</div>
-            <div class="tx-col tx-col-cr${t.type === 'credit' ? amtSizeClass(amtFmt) : ''}">${t.type === 'credit' ? '₹ ' + amtFmt : ''}</div>
+            ${t.note ? `<div class="tx-note-row">${escapeHtml(t.note)}</div>` : ''}
           </div>`;
       }).join('');
     }
@@ -5171,7 +5236,7 @@
       update: {
         title: '🔄 App Version & Safe Update',
         body: [
-          '• Yahan aapka current app version dikhta hai (jaise v4.7).',
+          '• Yahan aapka current app version dikhta hai (jaise v4.8).',
           '• Jab bhi GitHub par naya update upload ho aur phone par purana version dikhe, toh "Check / Reload Latest Update" button dabayein.',
           '• Yeh button sirf purana HTML/app cache saaf karta hai — aapka IndexedDB khata data 100% safe rehta hai.'
         ].join('\n')
@@ -6731,8 +6796,22 @@ function runMonthlyBackup() {
         document.getElementById('installBar').classList.remove('show');
       });
 
+      const syncHomeSearchClearBtn = () => {
+        const val = document.getElementById('searchParty').value || '';
+        const clrBtn = document.getElementById('btnClearHomeSearch');
+        if (clrBtn) clrBtn.classList.toggle('show', val.length > 0);
+      };
       document.getElementById('searchParty').addEventListener('input', () => {
+        syncHomeSearchClearBtn();
         state.searchEntryLimit = 100;
+        renderHome();
+      });
+      document.getElementById('btnClearHomeSearch').addEventListener('click', () => {
+        const inp = document.getElementById('searchParty');
+        inp.value = '';
+        state.searchTab = 'parties';
+        state.searchEntryLimit = 100;
+        syncHomeSearchClearBtn();
         renderHome();
       });
       document.getElementById('searchTabsBar').addEventListener('click', (e) => {
