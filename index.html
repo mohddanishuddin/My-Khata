@@ -560,87 +560,121 @@
     .tx-header-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) var(--amt-col-w) var(--amt-col-w);
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
+      padding: 10px 14px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
       color: var(--muted);
       text-transform: uppercase;
+      letter-spacing: 0.4px;
       background: var(--bg);
-      border-bottom: 1px solid var(--border);
     }
-    .tx-header-row div:nth-child(2),
-    .tx-header-row div:nth-child(3) { text-align: right; padding-right: 4px; }
+    .tx-header-row div:nth-child(2) { text-align: right; padding-right: 6px; color: var(--red); }
+    .tx-header-row div:nth-child(3) { text-align: right; padding-right: 6px; color: var(--green); }
 
     .tx-list {
-      padding: 8px 10px 100px;
+      padding: 4px 10px 108px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+    }
+    .tx-date-sep {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #6B7280;
+      padding: 10px 0 2px;
+      letter-spacing: 0.1px;
     }
     .tx-card {
       background: #fff;
       border-radius: 12px;
-      border: 1px solid #EDF0F5;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 2px 6px rgba(17,24,39,0.045);
       overflow: hidden;
       display: grid;
       grid-template-columns: minmax(0, 1fr) var(--amt-col-w) var(--amt-col-w);
+      min-height: 96px;
       cursor: pointer;
     }
     .tx-card:active { filter: brightness(0.97); }
     .tx-main {
-      padding: 11px 10px;
+      padding: 14px 12px;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     .tx-date-line {
-      font-size: calc(var(--fs-sub) - 0.5px);
-      color: var(--muted);
+      font-size: var(--fs-base);
+      color: #111827;
       font-weight: 600;
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      line-height: 1.3;
     }
     .mode-pill {
       background: #EEF2FF;
       color: #3730A3;
-      padding: 1px 6px;
+      padding: 2px 6px;
       border-radius: 5px;
       font-size: 11px;
       font-weight: 700;
     }
-    .tx-note {
-      font-size: var(--fs-note);
-      color: var(--text);
-      margin-top: 4px;
-      line-height: 1.35;
-      word-break: break-word;
-      white-space: pre-line;
+    .lock-pill {
+      font-size: 12px;
+      opacity: 0.72;
     }
     .tx-runbal {
       display: inline-block;
-      margin-top: 6px;
-      font-size: 12px;
+      align-self: flex-start;
+      margin-top: 7px;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 3px 9px;
       border-radius: 6px;
       background: #F3F4F6;
       color: #374151;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
+    .tx-note {
+      font-size: calc(var(--fs-note) + 2px);
+      color: #4B5563;
+      font-weight: 500;
+      margin-top: 10px;
+      line-height: 1.4;
+      word-break: break-word;
+      white-space: pre-line;
+    }
     .tx-col {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding: 10px 6px;
-      font-size: var(--fs-tx-amt);
-      font-weight: 800;
+      padding: 14px 8px;
+      font-size: calc(var(--fs-tx-amt) + 2.5px);
+      font-weight: 700;
       white-space: nowrap;
       word-break: normal;
       overflow: hidden;
-      letter-spacing: -0.35px;
+      letter-spacing: -0.3px;
       font-variant-numeric: tabular-nums;
       text-align: right;
+    }
+    .pin-input {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 12px;
+      text-align: center;
+      padding: 12px;
+    }
+    .pin-err {
+      color: var(--red);
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 6px;
+      min-height: 18px;
     }
     .amt-compact {
       font-size: calc(var(--fs-tx-amt) - 2px) !important;
@@ -1191,7 +1225,7 @@
       <div class="topbar">
         <div class="topbar-left">
           <div id="onlineDot" class="status-dot" title="Online"></div>
-          <div id="headerTitle" class="app-title">My Khata</div>
+          <div id="headerTitle" class="app-title">Danish Uddin</div>
         </div>
         <div class="topbar-actions">
           <button class="icon-btn" id="btnFontCycle" title="Change Font Size">Aa</button>
@@ -1239,7 +1273,8 @@
         </div>
 
         <div class="chip-row" id="filterChips">
-          <button class="chip active" data-filter="all">All</button>
+          <button class="chip active" data-filter="unsettled">Unsettled</button>
+          <button class="chip" data-filter="all">All</button>
           <button class="chip" data-filter="get">You will get</button>
           <button class="chip" data-filter="give">You will give</button>
           <button class="chip" data-filter="settled">Settled</button>
@@ -1298,9 +1333,9 @@
       </div>
 
       <div class="tx-header-row">
-        <div>Entries &amp; Details</div>
-        <div>You Gave</div>
-        <div>You Got</div>
+        <div>ENTRIES</div>
+        <div>YOU GAVE</div>
+        <div>YOU GOT</div>
       </div>
 
       <div id="txList" class="tx-list"></div>
@@ -1606,9 +1641,15 @@
         </div>
 
         <div class="settings-card">
+          <h4>5. Edit Passcode (2+ Din Purani Entries)</h4>
+          <p>2 din se purani kisi bhi entry ko edit ya delete karne ke liye 4-digit passcode lagta hai. 2 din ke andar ki entries bina passcode ke edit ho sakti hain.</p>
+          <button class="btn-outline" id="btnOpenChangePin" style="width:100%;">🔐 Change 4-Digit Passcode</button>
+        </div>
+
+        <div class="settings-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h4 style="margin:0;">5. App Version &amp; Update</h4>
-            <span class="ver-pill">v3.0</span>
+            <h4 style="margin:0;">6. App Version &amp; Update</h4>
+            <span class="ver-pill">v3.1</span>
           </div>
           <p>GitHub par naya <code>index.html</code> upload karne ke baad agar purana design dikhe, toh yahan se safe refresh karein (data 100% safe rahega).</p>
           <button class="btn-secondary" id="btnForceRefreshApp" style="width:100%;">🔄 Check / Reload Latest Update</button>
@@ -1674,6 +1715,44 @@
       </div>
     </div>
 
+    <!-- ================= 4-DIGIT PASSCODE UNLOCK MODAL ================= -->
+    <div id="pinModal" class="confirm-backdrop">
+      <div class="confirm-box">
+        <div class="confirm-title">🔒 Passcode Required</div>
+        <div class="confirm-msg" style="margin-bottom:12px;">Yeh entry 2 din se purani hai. Edit ya delete karne ke liye 4-digit passcode daalein:</div>
+        <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="inputUnlockPin" class="form-control pin-input" placeholder="••••" autocomplete="off" />
+        <div id="pinUnlockErr" class="pin-err"></div>
+        <div class="confirm-actions" style="margin-top:10px;">
+          <button type="button" class="btn-outline" id="btnPinCancel">Cancel</button>
+          <button type="button" class="btn-primary" id="btnPinUnlock">Unlock</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CHANGE PASSCODE MODAL ================= -->
+    <div id="changePinModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">🔐 Change Edit Passcode</div>
+          <button class="close-btn" data-close="changePinModal">✕</button>
+        </div>
+        <div class="form-group">
+          <label>Purana Passcode (4 digits) *</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="inputOldPin" class="form-control pin-input" placeholder="••••" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Naya Passcode (4 digits) *</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="inputNewPin" class="form-control pin-input" placeholder="••••" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Confirm Naya Passcode (4 digits) *</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="inputConfirmNewPin" class="form-control pin-input" placeholder="••••" autocomplete="off" />
+        </div>
+        <div id="changePinErr" class="pin-err" style="margin-bottom:10px;"></div>
+        <button type="button" class="btn-primary" id="btnSaveNewPin" style="width:100%;">Save New Passcode</button>
+      </div>
+    </div>
+
     <!-- ================= IN-APP CONFIRM DIALOG (NO BROWSER URL POPUP) ================= -->
     <div id="confirmModal" class="confirm-backdrop">
       <div class="confirm-box">
@@ -1711,7 +1790,7 @@
       editingPartyId: null,
       editingTxId: null,
       txType: 'debit',
-      filter: 'all',
+      filter: 'unsettled',
       sort: localStorage.getItem('mk_sort') || 'highest',
       font: localStorage.getItem('mk_font') || 'large',
       ownerLabel: localStorage.getItem('mk_owner') || '',
@@ -2018,6 +2097,7 @@
       const q = (document.getElementById('searchParty').value || '').trim().toLowerCase();
       let list = stats.filter((p) => {
         if (q && !p.name.toLowerCase().includes(q)) return false;
+        if (state.filter === 'unsettled') return Math.abs(p.net) > 0.004;
         if (state.filter === 'get') return p.net < -0.004;
         if (state.filter === 'give') return p.net > 0.004;
         if (state.filter === 'settled') return Math.abs(p.net) <= 0.004;
@@ -2721,7 +2801,7 @@
         closeModal(topId, true);
         return;
       }
-      const fallbackModals = document.querySelectorAll('.modal-backdrop.open, #confirmModal.open');
+      const fallbackModals = document.querySelectorAll('.modal-backdrop.open, #confirmModal.open, #pinModal.open');
       if (fallbackModals.length > 0) {
         fallbackModals.forEach((m) => m.classList.remove('open'));
         return;
@@ -2805,21 +2885,36 @@
         return;
       }
 
+      let lastSepDate = '';
       txListEl.innerHTML = displayList.map((t) => {
-        const rbTag = t.runBal > 0.004 ? 'Cr' : (t.runBal < -0.004 ? 'Dr' : '');
-        const rbColor = t.runBal > 0.004 ? 'color:#15803D;background:#EAF7EE;' : (t.runBal < -0.004 ? 'color:#C81E1E;background:#FDECEC;' : '');
-        return `
+        const d10 = (t.date || '').slice(0, 10);
+        let sepHtml = '';
+        if (d10 !== lastSepDate) {
+          lastSepDate = d10;
+          const rel = formatRelative(t.date);
+          const showRel = rel === 'Today' || rel === 'Yesterday' || rel.endsWith('days ago');
+          const sepLabel = showRel ? `${formatCompactDate(t.date)} • ${rel}` : formatCompactDate(t.date);
+          sepHtml = `<div class="tx-date-sep">${escapeHtml(sepLabel)}</div>`;
+        }
+        const timeTxt = formatTime12h(t.date);
+        const dateTimeStr = formatCompactDate(t.date) + (timeTxt ? ' • ' + timeTxt : '');
+        const rbTag = t.runBal > 0.004 ? ' Cr' : (t.runBal < -0.004 ? ' Dr' : '');
+        const rbColor = t.runBal > 0.004 ? 'color:#15803D;background:#EAF7EE;' : (t.runBal < -0.004 ? 'color:#C81E1E;background:#FDF2F2;' : '');
+        const locked = isTxOlderThan2Days(t);
+        const amtFmt = formatINR(t.amount);
+        return `${sepHtml}
           <div class="tx-card" data-tx-id="${escapeHtml(t.id)}">
             <div class="tx-main">
               <div class="tx-date-line">
-                <span>${escapeHtml(formatShortDate(t.date))}</span>
+                <span>${escapeHtml(dateTimeStr)}</span>
                 <span class="mode-pill">${escapeHtml(t.mode || 'Cash')}</span>
+                ${locked ? '<span class="lock-pill" title="Passcode protected">🔒</span>' : ''}
               </div>
+              <div class="tx-runbal" style="${rbColor}">Bal. ₹ ${formatINR(t.runBal)}${rbTag}</div>
               ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
-              <div class="tx-runbal" style="${rbColor}">Bal: ₹ ${formatINR(t.runBal)} ${rbTag}</div>
             </div>
-            <div class="tx-col tx-col-dr${t.type === 'debit' ? amtSizeClass(formatINR(t.amount)) : ''}">${t.type === 'debit' ? '₹' + formatINR(t.amount) : ''}</div>
-            <div class="tx-col tx-col-cr${t.type === 'credit' ? amtSizeClass(formatINR(t.amount)) : ''}">${t.type === 'credit' ? '₹' + formatINR(t.amount) : ''}</div>
+            <div class="tx-col tx-col-dr${t.type === 'debit' ? amtSizeClass(amtFmt) : ''}">${t.type === 'debit' ? '₹ ' + amtFmt : ''}</div>
+            <div class="tx-col tx-col-cr${t.type === 'credit' ? amtSizeClass(amtFmt) : ''}">${t.type === 'credit' ? '₹ ' + amtFmt : ''}</div>
           </div>`;
       }).join('');
     }
@@ -2961,9 +3056,42 @@
       crBtn.className = 'toggle-btn' + (type === 'credit' ? ' active-green' : '');
     }
 
-    function openTxModal(type, txId = null) {
-      state.editingTxId = txId;
+    let pendingPinTx = null;
+
+    function getEditPin() {
+      const saved = (localStorage.getItem('mk_edit_pin') || '').trim();
+      return /^\d{4}$/.test(saved) ? saved : '7860';
+    }
+
+    function isTxOlderThan2Days(tx) {
+      if (!tx || !tx.date) return false;
+      const d10 = tx.date.slice(0, 10);
+      const [y, m, d] = d10.split('-').map(Number);
+      if (!y || !m || !d) return false;
+      const entryDate = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.floor((today - entryDate) / 86400000);
+      return diffDays > 2;
+    }
+
+    function requestPinForTx(type, txId) {
+      pendingPinTx = { type, txId };
+      const inp = document.getElementById('inputUnlockPin');
+      const err = document.getElementById('pinUnlockErr');
+      inp.value = '';
+      err.textContent = '';
+      openModal('pinModal');
+      setTimeout(() => inp.focus(), 100);
+    }
+
+    function openTxModal(type, txId = null, pinVerified = false) {
       const tx = txId ? state.transactions.find((t) => t.id === txId) : null;
+      if (tx && !pinVerified && isTxOlderThan2Days(tx)) {
+        requestPinForTx(type, txId);
+        return;
+      }
+      state.editingTxId = txId;
       const finalType = tx ? tx.type : type;
       setTxTypeUI(finalType);
 
@@ -3650,21 +3778,18 @@
     }
 
     function buildPartyWhatsAppSummary(party, chrono, net) {
-      const recent = (chrono || []).slice(-5).reverse();
-      const curYear = String(new Date().getFullYear());
-      const shortMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const list = chrono || [];
       const lines = [];
 
-      if (recent.length > 0) {
-        lines.push(`Last ${recent.length} ${recent.length === 1 ? 'Entry' : 'Entries'}:`);
-        for (const t of recent) {
-          const dPart = (t.date || '').slice(0, 10);
-          const [y, m, d] = dPart.split('-');
-          const mTxt = shortMonths[parseInt(m, 10) - 1] || m;
-          const dTxt = y === curYear ? `${d} ${mTxt}` : `${d} ${mTxt} ${String(y).slice(-2)}`;
-          const typeTxt = t.type === 'credit' ? 'Cr' : 'Dr';
-          lines.push(`• ${dTxt} (${typeTxt}): ₹${formatINR(t.amount, false)}`);
+      if (list.length > 0) {
+        const last = list[list.length - 1];
+        const typeTxt = last.type === 'credit' ? 'Cr' : 'Dr';
+        lines.push('*Last Entry:*');
+        lines.push(`Date: ${formatShortDate(last.date)}`);
+        if (last.note && last.note.trim()) {
+          lines.push(`Details: ${last.note.trim()}`);
         }
+        lines.push(`Amount: ₹${formatINR(last.amount, false)} (${typeTxt})`);
       } else {
         lines.push('No transactions yet.');
       }
@@ -4390,6 +4515,78 @@ function runMonthlyBackup() {
       });
 
       document.getElementById('btnOpenRecycleBin').addEventListener('click', openRecycleBin);
+      // 4-Digit Passcode Unlock Modal events
+      const verifyUnlockPin = () => {
+        const inp = document.getElementById('inputUnlockPin');
+        const err = document.getElementById('pinUnlockErr');
+        const val = (inp.value || '').trim();
+        if (val === getEditPin()) {
+          const target = pendingPinTx;
+          pendingPinTx = null;
+          closeModal('pinModal');
+          if (target) {
+            setTimeout(() => openTxModal(target.type, target.txId, true), 40);
+          }
+        } else {
+          err.textContent = 'Galat passcode! Dobara try karein.';
+          inp.value = '';
+          inp.focus();
+        }
+      };
+      document.getElementById('btnPinCancel').addEventListener('click', () => {
+        pendingPinTx = null;
+        closeModal('pinModal');
+      });
+      document.getElementById('btnPinUnlock').addEventListener('click', verifyUnlockPin);
+      document.getElementById('inputUnlockPin').addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+        document.getElementById('pinUnlockErr').textContent = '';
+        if (e.target.value.length === 4) verifyUnlockPin();
+      });
+      document.getElementById('inputUnlockPin').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyUnlockPin();
+      });
+      document.getElementById('pinModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) { pendingPinTx = null; closeModal('pinModal'); }
+      });
+
+      // Change Passcode Modal events (Settings)
+      document.getElementById('btnOpenChangePin').addEventListener('click', () => {
+        document.getElementById('inputOldPin').value = '';
+        document.getElementById('inputNewPin').value = '';
+        document.getElementById('inputConfirmNewPin').value = '';
+        document.getElementById('changePinErr').textContent = '';
+        openModal('changePinModal');
+        setTimeout(() => document.getElementById('inputOldPin').focus(), 100);
+      });
+      ['inputOldPin', 'inputNewPin', 'inputConfirmNewPin'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+          document.getElementById('changePinErr').textContent = '';
+        });
+      });
+      document.getElementById('btnSaveNewPin').addEventListener('click', () => {
+        const oldP = (document.getElementById('inputOldPin').value || '').trim();
+        const newP = (document.getElementById('inputNewPin').value || '').trim();
+        const confP = (document.getElementById('inputConfirmNewPin').value || '').trim();
+        const errEl = document.getElementById('changePinErr');
+        if (oldP !== getEditPin()) {
+          errEl.textContent = 'Purana passcode galat hai!';
+          return;
+        }
+        if (!/^\d{4}$/.test(newP)) {
+          errEl.textContent = 'Naya passcode exact 4 digits ka number hona chahiye.';
+          return;
+        }
+        if (newP !== confP) {
+          errEl.textContent = 'Naya passcode aur Confirm passcode match nahi kar rahe.';
+          return;
+        }
+        localStorage.setItem('mk_edit_pin', newP);
+        closeModal('changePinModal');
+        showToast('Passcode successfully change ho gaya!');
+      });
+
 
       // All-Accounts View Report events
       document.getElementById('btnBackFromAllReport').addEventListener('click', () => backFromAllReport(false));
