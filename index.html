@@ -168,6 +168,206 @@
     }
     .icon-btn:active { background: rgba(255,255,255,0.28); }
 
+
+
+    /* Settings Card Header with Help (?) Button */
+    .set-card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .set-card-hdr h4 {
+      margin: 0;
+    }
+    .set-card-hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .help-q-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      line-height: 1;
+    }
+    .help-q-btn:active {
+      background: var(--primary-light);
+    }
+
+    /* Secret Key Input + Eye Unhide Button */
+    .secret-input-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .secret-input-wrap input {
+      flex: 1;
+      min-width: 0;
+    }
+    .eye-btn {
+      height: 46px;
+      min-width: 48px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .eye-btn:active { background: #F3F4F6; }
+
+    /* Contact Picker Row & Phone Choice List */
+    .phone-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .phone-input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .pick-contact-btn {
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .pick-contact-btn:active { filter: brightness(0.95); }
+    .phone-choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .phone-choice-btn:active { background: var(--primary-light); border-color: var(--primary); }
+    .help-body-text {
+      font-size: 14.5px;
+      color: #374151;
+      line-height: 1.55;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    /* 7-Day Backup Alert Banner */
+    .backup-alert-bar {
+      background: #FEF2F2;
+      color: #991B1B;
+      padding: 10px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-bottom: 1px solid #FECACA;
+    }
+    .backup-alert-bar.show { display: flex; }
+    .backup-alert-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .backup-alert-bar .btn-alert-go {
+      background: #B91C1C;
+      color: #fff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .backup-alert-bar .btn-alert-close {
+      background: transparent;
+      color: #991B1B;
+      border: none;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    /* Inline Amount Calculator Bar */
+    .calc-preview {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 5px;
+      min-height: 20px;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-preview.err { color: var(--red); }
+    .calc-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .calc-key {
+      background: #F3F4F6;
+      color: #111827;
+      border: 1px solid #D1D5DB;
+      border-radius: 9px;
+      padding: 8px 0;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .calc-key:active { background: #E5E7EB; }
+    .calc-key.eq {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .calc-key.clr {
+      background: #FEF2F2;
+      color: var(--red);
+      border-color: #FECACA;
+    }
+
     /* Install Banner */
     .install-bar {
       background: #FEF3C7;
@@ -1238,6 +1438,14 @@
         <button id="btnInstallApp">Install App</button>
       </div>
 
+      <div id="backupAlertBar" class="backup-alert-bar">
+        <span id="backupAlertMsg">⚠️ 7+ din se backup nahi hua hai!</span>
+        <div class="backup-alert-actions">
+          <button type="button" class="btn-alert-go" id="btnBackupAlertGo">Backup Now</button>
+          <button type="button" class="btn-alert-close" id="btnBackupAlertDismiss" title="Snooze 24h">✕</button>
+        </div>
+      </div>
+
       <div class="hero-wrap">
         <div class="summary-card">
           <div class="summary-grid">
@@ -1274,10 +1482,10 @@
 
         <div class="chip-row" id="filterChips">
           <button class="chip active" data-filter="unsettled">Unsettled</button>
-          <button class="chip" data-filter="all">All</button>
+          <button class="chip" data-filter="settled">Settled</button>
           <button class="chip" data-filter="get">You will get</button>
           <button class="chip" data-filter="give">You will give</button>
-          <button class="chip" data-filter="settled">Settled</button>
+          <button class="chip" data-filter="all">All</button>
         </div>
       </div>
 
@@ -1322,10 +1530,11 @@
       </div>
 
       <div class="party-actions-bar">
-        <button class="btn-primary" id="btnOpenPartyReport" style="flex:1;padding:11px 10px;font-size:var(--fs-sub);">📊 Report</button>
-        <button class="btn-green" id="btnSharePartyPdf" style="flex:1.15;padding:11px 10px;font-size:var(--fs-sub);">📄 WhatsApp PDF</button>
-        <button class="btn-outline" id="btnDownloadPartyPdf" title="Download PDF">⬇️</button>
-        <button class="btn-outline" id="btnToggleTxSearch" title="Search notes">🔍</button>
+        <button class="btn-primary" id="btnOpenPartyReport" style="flex:0.9;padding:10px 8px;font-size:var(--fs-sub);">📊 Report</button>
+        <button class="btn-green" id="btnRemindWhatsApp" style="flex:1;padding:10px 8px;font-size:var(--fs-sub);background:#0F9D58;" title="1-Tap WhatsApp Reminder">💬 Remind</button>
+        <button class="btn-green" id="btnSharePartyPdf" style="flex:1.05;padding:10px 8px;font-size:var(--fs-sub);" title="Share PDF on WhatsApp">📄 PDF</button>
+        <button class="btn-outline" id="btnDownloadPartyPdf" title="Download PDF" style="padding:10px 9px;">⬇️</button>
+        <button class="btn-outline" id="btnToggleTxSearch" title="Search notes" style="padding:10px 9px;">🔍</button>
       </div>
 
       <div id="txSearchWrap" style="display:none;padding:8px 12px;background:#fff;border-bottom:1px solid var(--border);">
@@ -1501,8 +1710,12 @@
           <input type="text" id="inputPartyName" class="form-control" placeholder="e.g. Jamal Bhai, Godown ROI, ZAKAT" />
         </div>
         <div class="form-group">
-          <label>Phone Number (Optional)</label>
-          <input type="tel" id="inputPartyPhone" class="form-control" placeholder="+91 98XXXXXXXX" />
+          <label>Phone Number (Optional — multiple ke liye comma lagayein)</label>
+          <div class="phone-input-row">
+            <input type="text" id="inputPartyPhone" class="form-control" placeholder="+91 98XXXXXXXX" autocomplete="off" />
+            <button type="button" class="pick-contact-btn" id="btnPickContact" title="Phonebook se contact chunein">📇 Contact</button>
+          </div>
+          <input type="file" id="vcfImportInput" accept=".vcf,text/vcard" style="display:none;" />
         </div>
         <button class="btn-primary" id="btnSaveParty" style="width:100%;">Save Party</button>
       </div>
@@ -1525,8 +1738,17 @@
         </div>
 
         <div class="form-group">
-          <label>Amount (₹) *</label>
-          <input type="number" step="0.01" inputmode="decimal" id="inputTxAmount" class="form-control amount-input" placeholder="0" />
+          <label>Amount (₹) * <span style="font-weight:500;color:var(--muted);">(e.g. 500+250)</span></label>
+          <input type="text" inputmode="decimal" id="inputTxAmount" class="form-control amount-input" placeholder="0" autocomplete="off" />
+          <div id="calcPreview" class="calc-preview"></div>
+          <div class="calc-bar" id="calcBar">
+            <button type="button" class="calc-key" data-op="+">+</button>
+            <button type="button" class="calc-key" data-op="-">−</button>
+            <button type="button" class="calc-key" data-op="*">×</button>
+            <button type="button" class="calc-key" data-op="/">÷</button>
+            <button type="button" class="calc-key eq" data-op="=">=</button>
+            <button type="button" class="calc-key clr" data-op="C">C</button>
+          </div>
         </div>
 
         <div class="btn-row">
@@ -1598,17 +1820,24 @@
         </div>
 
         <div class="settings-card">
-          <h4>1. Import Data (Transactions.csv / Backup JSON)</h4>
-          <p>Apna Cashbook folder ka <strong>Transactions.csv</strong> (2,890 entries) ya purana <strong>.json</strong> backup 1-tap mein load karein.</p>
-          <input type="file" id="fileImportInput" accept=".csv,.json,text/csv,application/json" style="display:none;" />
-          <div class="btn-stack">
-            <button class="btn-primary" id="btnTriggerImport">📥 Import Transactions.csv / Backup</button>
+          <div class="set-card-hdr">
+            <h4>1. Google Sheets Cloud Auto-Backup</h4>
+            <button type="button" class="help-q-btn" data-help="cloud" title="Is setting ke baare mein jaanein">?</button>
           </div>
-          <div id="importPreviewBox" style="display:none;margin-top:10px;padding:10px;background:#fff;border:1px solid var(--border);border-radius:10px;font-size:13.5px;"></div>
+          <div id="sheetConnBadge" class="safe-badge" style="margin-bottom:10px;"></div>
+          <div class="btn-row" style="margin-bottom:8px;">
+            <button class="btn-green" id="btnPushSheet">☁️ Sync Now</button>
+            <button class="btn-outline" id="btnPullSheet">⬇️ Restore Sheet</button>
+          </div>
+          <button class="btn-secondary" id="btnOpenSheetUrlModal" style="width:100%;">🔒 Manage Sheet URL &amp; Script</button>
+          <div id="syncStatusText" style="margin-top:8px;font-size:12.5px;color:var(--muted);"></div>
         </div>
 
         <div class="settings-card">
-          <h4>2. Display &amp; PDF Header</h4>
+          <div class="set-card-hdr">
+            <h4>2. Display &amp; PDF Header</h4>
+            <button type="button" class="help-q-btn" data-help="display" title="Is setting ke baare mein jaanein">?</button>
+          </div>
           <div class="form-group">
             <label>Font Size</label>
             <div class="toggle-group" style="grid-template-columns:1fr 1fr 1fr;">
@@ -1624,35 +1853,46 @@
         </div>
 
         <div class="settings-card">
-          <h4>3. Google Sheets Cloud Auto-Backup</h4>
-          <div id="sheetConnBadge" class="safe-badge" style="margin-bottom:10px;"></div>
-          <div class="btn-row" style="margin-bottom:8px;">
-            <button class="btn-green" id="btnPushSheet">☁️ Sync Now</button>
-            <button class="btn-outline" id="btnPullSheet">⬇️ Restore Sheet</button>
+          <div class="set-card-hdr">
+            <h4>3. Import Data (Transactions.csv / Backup JSON)</h4>
+            <button type="button" class="help-q-btn" data-help="import" title="Is setting ke baare mein jaanein">?</button>
           </div>
-          <button class="btn-secondary" id="btnOpenSheetUrlModal" style="width:100%;">🔒 Manage Sheet URL &amp; Script</button>
-          <div id="syncStatusText" style="margin-top:8px;font-size:12.5px;color:var(--muted);"></div>
-        </div>
-
-        <div class="settings-card" style="border-color:#FED7AA;background:#FFFBEB;">
-          <h4 style="color:#9A3412;">4. Recycle Bin (30 Din Safe)</h4>
-          <p>Galti se delete hui entries aur parties yahan <strong>30 din</strong> tak safe rehti hain aur Google Sheet mein <strong>DELETED</strong> status ke saath backup hoti hain. 30 din baad apne aap permanently delete ho jayengi.</p>
-          <button class="btn-outline" id="btnOpenRecycleBin" style="width:100%;color:#9A3412;border-color:#FDBA74;">🗑️ Open Recycle Bin (<span id="recycleCountBadge">0</span>)</button>
+          <p>Apna Cashbook folder ka <strong>Transactions.csv</strong> ya purana <strong>.json</strong> backup 1-tap mein load karein.</p>
+          <input type="file" id="fileImportInput" accept=".csv,.json,text/csv,application/json" style="display:none;" />
+          <div class="btn-stack">
+            <button class="btn-primary" id="btnTriggerImport">📥 Import Transactions.csv / Backup</button>
+          </div>
+          <div id="importPreviewBox" style="display:none;margin-top:10px;padding:10px;background:#fff;border:1px solid var(--border);border-radius:10px;font-size:13.5px;"></div>
         </div>
 
         <div class="settings-card">
-          <h4>5. Edit Passcode (2+ Din Purani Entries)</h4>
-          <p>2 din se purani kisi bhi entry ko edit ya delete karne ke liye 4-digit passcode lagta hai. 2 din ke andar ki entries bina passcode ke edit ho sakti hain.</p>
+          <div class="set-card-hdr">
+            <h4>4. Edit Passcode (Har Entry Edit Par)</h4>
+            <button type="button" class="help-q-btn" data-help="passcode" title="Is setting ke baare mein jaanein">?</button>
+          </div>
+          <p>Kisi bhi saved entry ko edit/delete karne ya Sync Secret Key dekhne ke liye 4-digit passcode lagta hai (default: 7860).</p>
           <button class="btn-outline" id="btnOpenChangePin" style="width:100%;">🔐 Change 4-Digit Passcode</button>
         </div>
 
         <div class="settings-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <h4 style="margin:0;">6. App Version &amp; Update</h4>
-            <span class="ver-pill">v3.2</span>
+          <div class="set-card-hdr">
+            <h4>5. App Version &amp; Update</h4>
+            <div class="set-card-hdr-right">
+              <span class="ver-pill">v4.1</span>
+              <button type="button" class="help-q-btn" data-help="update" title="Is setting ke baare mein jaanein">?</button>
+            </div>
           </div>
           <p>GitHub par naya <code>index.html</code> upload karne ke baad agar purana design dikhe, toh yahan se safe refresh karein (data 100% safe rahega).</p>
           <button class="btn-secondary" id="btnForceRefreshApp" style="width:100%;">🔄 Check / Reload Latest Update</button>
+        </div>
+
+        <div class="settings-card" style="border-color:#FED7AA;background:#FFFBEB;">
+          <div class="set-card-hdr">
+            <h4 style="color:#9A3412;">6. Recycle Bin (30 Din Safe)</h4>
+            <button type="button" class="help-q-btn" data-help="recycle" style="border-color:#9A3412;color:#9A3412;" title="Is setting ke baare mein jaanein">?</button>
+          </div>
+          <p>Galti se delete hui entries aur parties yahan <strong>30 din</strong> tak safe rehti hain aur Google Sheet mein <strong>DELETED</strong> status ke saath backup hoti hain. 30 din baad apne aap permanently delete ho jayengi.</p>
+          <button class="btn-outline" id="btnOpenRecycleBin" style="width:100%;color:#9A3412;border-color:#FDBA74;">🗑️ Open Recycle Bin (<span id="recycleCountBadge">0</span>)</button>
         </div>
       </div>
     </div>
@@ -1688,7 +1928,10 @@
         </div>
         <div class="form-group">
           <label>Sync Secret Key / Password (Optional — Recommended)</label>
-          <input type="password" id="inputSheetSecret" class="form-control" placeholder="Apps Script mein set kiya gaya secret key" disabled style="background:#F3F4F6;color:#374151;" autocomplete="off" />
+          <div class="secret-input-wrap">
+            <input type="password" id="inputSheetSecret" class="form-control" placeholder="Apps Script mein set kiya gaya secret key" disabled style="background:#F3F4F6;color:#374151;" autocomplete="off" />
+            <button type="button" class="eye-btn" id="btnToggleSecretVis" title="Passcode daal kar password dekhein">👁️</button>
+          </div>
         </div>
         <div id="sheetUrlLockedBtns" class="btn-stack" style="margin-bottom:10px;">
           <button type="button" class="btn-secondary" id="btnCopySheetUrl" style="width:100%;">📋 Copy Saved URL</button>
@@ -1723,7 +1966,7 @@
     <div id="pinModal" class="confirm-backdrop">
       <div class="confirm-box">
         <div class="confirm-title">🔒 Passcode Required</div>
-        <div class="confirm-msg" style="margin-bottom:12px;">Yeh entry 2 din se purani hai. Edit ya delete karne ke liye 4-digit passcode daalein:</div>
+        <div id="pinModalMsg" class="confirm-msg" style="margin-bottom:12px;">Entry edit ya delete karne ke liye 4-digit passcode daalein:</div>
         <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="inputUnlockPin" class="form-control pin-input" placeholder="••••" autocomplete="off" />
         <div id="pinUnlockErr" class="pin-err"></div>
         <div class="confirm-actions" style="margin-top:10px;">
@@ -1754,6 +1997,29 @@
         </div>
         <div id="changePinErr" class="pin-err" style="margin-bottom:10px;"></div>
         <button type="button" class="btn-primary" id="btnSaveNewPin" style="width:100%;">Save New Passcode</button>
+      </div>
+    </div>
+
+    <!-- ================= SETTING HELP MODAL (?) ================= -->
+    <div id="helpModal" class="confirm-backdrop">
+      <div class="confirm-box" style="max-width:410px;">
+        <div id="helpModalTitle" class="confirm-title">Help</div>
+        <div id="helpModalBody" class="help-body-text"></div>
+        <div class="confirm-actions">
+          <button type="button" class="btn-primary" id="btnHelpClose" style="width:100%;">Samajh Gaya</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PHONE NUMBER PICKER MODAL (CONTACT / WHATSAPP) ================= -->
+    <div id="phonePickModal" class="confirm-backdrop">
+      <div class="confirm-box" style="max-width:390px;">
+        <div id="phonePickTitle" class="confirm-title">Number Chunein</div>
+        <div id="phonePickSub" class="confirm-msg" style="margin-bottom:12px;"></div>
+        <div id="phonePickList"></div>
+        <div class="confirm-actions" style="margin-top:6px;">
+          <button type="button" class="btn-outline" id="btnPhonePickCancel" style="width:100%;">Cancel</button>
+        </div>
       </div>
     </div>
 
@@ -2818,7 +3084,7 @@
         closeModal(topId, true);
         return;
       }
-      const fallbackModals = document.querySelectorAll('.modal-backdrop.open, #confirmModal.open, #pinModal.open');
+      const fallbackModals = document.querySelectorAll('.modal-backdrop.open, #confirmModal.open, #pinModal.open, #helpModal.open, #phonePickModal.open');
       if (fallbackModals.length > 0) {
         fallbackModals.forEach((m) => m.classList.remove('open'));
         return;
@@ -2917,7 +3183,6 @@
         const dateTimeStr = formatCompactDate(t.date) + (timeTxt ? ' • ' + timeTxt : '');
         const rbTag = t.runBal > 0.004 ? ' Cr' : (t.runBal < -0.004 ? ' Dr' : '');
         const rbColor = t.runBal > 0.004 ? 'color:#15803D;background:#EAF7EE;' : (t.runBal < -0.004 ? 'color:#C81E1E;background:#FDF2F2;' : '');
-        const locked = isTxOlderThan2Days(t);
         const amtFmt = formatINR(t.amount);
         return `${sepHtml}
           <div class="tx-card" data-tx-id="${escapeHtml(t.id)}">
@@ -2925,7 +3190,6 @@
               <div class="tx-date-line">
                 <span>${escapeHtml(dateTimeStr)}</span>
                 <span class="mode-pill">${escapeHtml(t.mode || 'Cash')}</span>
-                ${locked ? '<span class="lock-pill" title="Passcode protected">🔒</span>' : ''}
               </div>
               <div class="tx-runbal" style="${rbColor}">Bal. ₹ ${formatINR(t.runBal)}${rbTag}</div>
               ${t.note ? `<div class="tx-note">${escapeHtml(t.note)}</div>` : ''}
@@ -2954,6 +3218,7 @@
     function closeModal(id, fromPop = false) {
       const el = document.getElementById(id);
       if (el) el.classList.remove('open');
+      if (id === 'sheetUrlModal' && typeof hideSecretInput === 'function') hideSecretInput();
       const idx = modalStack.lastIndexOf(id);
       if (idx >= 0) modalStack.splice(idx, 1);
       if (!fromPop && history.state && history.state.modal === id) {
@@ -3087,27 +3352,17 @@
       crBtn.className = 'toggle-btn' + (type === 'credit' ? ' active-green' : '');
     }
 
-    let pendingPinTx = null;
+    let pendingPinAction = null;
 
     function getEditPin() {
       const saved = (localStorage.getItem('mk_edit_pin') || '').trim();
       return /^\d{4}$/.test(saved) ? saved : '7860';
     }
 
-    function isTxOlderThan2Days(tx) {
-      if (!tx || !tx.date) return false;
-      const d10 = tx.date.slice(0, 10);
-      const [y, m, d] = d10.split('-').map(Number);
-      if (!y || !m || !d) return false;
-      const entryDate = new Date(y, m - 1, d);
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diffDays = Math.floor((today - entryDate) / 86400000);
-      return diffDays > 2;
-    }
-
-    function requestPinForTx(type, txId) {
-      pendingPinTx = { type, txId };
+    function requestPin(message, onSuccess) {
+      pendingPinAction = onSuccess;
+      const msgEl = document.getElementById('pinModalMsg');
+      if (msgEl) msgEl.textContent = message || 'Continue karne ke liye 4-digit passcode daalein:';
       const inp = document.getElementById('inputUnlockPin');
       const err = document.getElementById('pinUnlockErr');
       inp.value = '';
@@ -3116,9 +3371,121 @@
       setTimeout(() => inp.focus(), 100);
     }
 
+    function requestPinForTx(type, txId) {
+      requestPin('Entry edit ya delete karne ke liye 4-digit passcode daalein:', () => {
+        setTimeout(() => openTxModal(type, txId, true), 40);
+      });
+    }
+
+    // Safe arithmetic evaluator for Amount box calculator (e.g. 500+250, 1200-150, 50*4, 1000/2)
+    function evalCalcExpr(raw) {
+      const s = String(raw || '').replace(/,/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').trim();
+      if (!s) return { ok: false, value: 0, isExpr: false };
+      if (/^\d+(?:\.\d+)?$/.test(s)) {
+        return { ok: true, value: round2(parseFloat(s)), isExpr: false };
+      }
+      if (!/^[0-9+\-*/().\s]+$/.test(s)) {
+        return { ok: false, value: NaN, isExpr: true };
+      }
+      // Tokenize & Shunting-yard / recursive descent parser (no eval)
+      const tokens = [];
+      let i = 0;
+      while (i < s.length) {
+        const ch = s[i];
+        if (/\s/.test(ch)) { i++; continue; }
+        if (/[0-9.]/.test(ch)) {
+          let numStr = '';
+          while (i < s.length && /[0-9.]/.test(s[i])) { numStr += s[i++]; }
+          if ((numStr.match(/\./g) || []).length > 1) return { ok: false, value: NaN, isExpr: true };
+          tokens.push({ type: 'num', val: parseFloat(numStr) });
+          continue;
+        }
+        if ('+-*/()'.includes(ch)) {
+          tokens.push({ type: 'op', val: ch });
+          i++;
+          continue;
+        }
+        return { ok: false, value: NaN, isExpr: true };
+      }
+      let pos = 0;
+      function parseExpr() {
+        let left = parseTerm();
+        while (pos < tokens.length && tokens[pos].type === 'op' && (tokens[pos].val === '+' || tokens[pos].val === '-')) {
+          const op = tokens[pos++].val;
+          const right = parseTerm();
+          left = op === '+' ? left + right : left - right;
+        }
+        return left;
+      }
+      function parseTerm() {
+        let left = parseFactor();
+        while (pos < tokens.length && tokens[pos].type === 'op' && (tokens[pos].val === '*' || tokens[pos].val === '/')) {
+          const op = tokens[pos++].val;
+          const right = parseFactor();
+          if (op === '/' && right === 0) return NaN;
+          left = op === '*' ? left * right : left / right;
+        }
+        return left;
+      }
+      function parseFactor() {
+        if (pos >= tokens.length) return NaN;
+        const tok = tokens[pos];
+        if (tok.type === 'op' && (tok.val === '+' || tok.val === '-')) {
+          pos++;
+          const val = parseFactor();
+          return tok.val === '-' ? -val : val;
+        }
+        if (tok.type === 'op' && tok.val === '(') {
+          pos++;
+          const val = parseExpr();
+          if (pos >= tokens.length || tokens[pos].val !== ')') return NaN;
+          pos++;
+          return val;
+        }
+        if (tok.type === 'num') {
+          pos++;
+          return tok.val;
+        }
+        return NaN;
+      }
+      const res = parseExpr();
+      if (pos !== tokens.length || !isFinite(res) || isNaN(res)) {
+        return { ok: false, value: NaN, isExpr: true };
+      }
+      return { ok: true, value: round2(res), isExpr: true };
+    }
+
+    function updateCalcPreview() {
+      const inp = document.getElementById('inputTxAmount');
+      const prev = document.getElementById('calcPreview');
+      if (!inp || !prev) return;
+      const raw = (inp.value || '').trim();
+      if (!raw) {
+        prev.textContent = '';
+        prev.className = 'calc-preview';
+        return;
+      }
+      const res = evalCalcExpr(raw);
+      if (!res.isExpr) {
+        prev.textContent = '';
+        prev.className = 'calc-preview';
+        return;
+      }
+      if (res.ok && res.value >= 0) {
+        prev.textContent = `= ₹ ${formatINR(res.value)}`;
+        prev.className = 'calc-preview';
+      } else if (res.ok && res.value < 0) {
+        prev.textContent = `= -₹ ${formatINR(res.value)} (Amount positive hona chahiye)`;
+        prev.className = 'calc-preview err';
+      } else {
+        prev.textContent = 'Expression poora karein...';
+        prev.className = 'calc-preview';
+      }
+    }
+
     function openTxModal(type, txId = null, pinVerified = false) {
       const tx = txId ? state.transactions.find((t) => t.id === txId) : null;
-      if (tx && !pinVerified && isTxOlderThan2Days(tx)) {
+      if (tx && !pinVerified) {
         requestPinForTx(type, txId);
         return;
       }
@@ -3135,6 +3502,7 @@
       document.getElementById('inputTxMode').value = tx ? (tx.mode || 'Cash') : 'Cash';
       document.getElementById('inputTxNote').value = tx ? (tx.note || '') : '';
       document.getElementById('btnDeleteTx').style.display = tx ? 'inline-flex' : 'none';
+      updateCalcPreview();
       openModal('txModal');
       if (!tx) setTimeout(() => document.getElementById('inputTxAmount').focus(), 120);
     }
@@ -3142,7 +3510,8 @@
     let isSavingTx = false;
     async function saveTx() {
       if (isSavingTx) return;
-      const amt = round2(parseFloat(document.getElementById('inputTxAmount').value));
+      const calcRes = evalCalcExpr(document.getElementById('inputTxAmount').value);
+      const amt = calcRes.ok ? round2(calcRes.value) : 0;
       const dStr = document.getElementById('inputTxDate').value || todayISO();
       const mode = document.getElementById('inputTxMode').value || 'Cash';
       const note = document.getElementById('inputTxNote').value.trim();
@@ -3939,6 +4308,228 @@
       return lines.join('\n');
     }
 
+
+    function parsePhoneList(raw) {
+      if (!raw) return [];
+      const parts = String(raw).split(/[,;/\n]+/).map((s) => s.trim()).filter(Boolean);
+      const seen = new Set();
+      const out = [];
+      for (const p of parts) {
+        const key = p.replace(/\D/g, '').slice(-10) || p;
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(p);
+        }
+      }
+      return out;
+    }
+
+    function openPhonePicker(title, subtitle, numbers, onSelect, allowSaveAll = false) {
+      document.getElementById('phonePickTitle').textContent = title;
+      document.getElementById('phonePickSub').textContent = subtitle;
+      const listEl = document.getElementById('phonePickList');
+      listEl.innerHTML = '';
+
+      numbers.forEach((num) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'phone-choice-btn';
+        btn.innerHTML = `<span>📞 ${escapeHtml(num)}</span><span style="color:var(--primary);font-size:13px;">Select →</span>`;
+        btn.onclick = () => {
+          closeModal('phonePickModal');
+          onSelect(num);
+        };
+        listEl.appendChild(btn);
+      });
+
+      if (allowSaveAll && numbers.length > 1) {
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'btn-secondary';
+        allBtn.style.width = '100%';
+        allBtn.style.marginTop = '4px';
+        allBtn.textContent = `✅ Sabhi ${numbers.length} Numbers Save Karein (WhatsApp pe choose karne ke liye)`;
+        allBtn.onclick = () => {
+          closeModal('phonePickModal');
+          onSelect(numbers.join(', '));
+        };
+        listEl.appendChild(allBtn);
+      }
+
+      openModal('phonePickModal');
+    }
+
+    function normalizeWaDigits(phone) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (digits.length === 10) digits = '91' + digits;
+      else if (digits.length === 11 && digits.startsWith('0')) digits = '91' + digits.slice(1);
+      return digits;
+    }
+
+    function launchWhatsAppToNumber(phone, msg) {
+      const digits = normalizeWaDigits(phone);
+      const waUrl = digits.length >= 10
+        ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener');
+    }
+
+    function sendWhatsAppReminder() {
+      const party = state.parties.find((p) => p.id === state.activePartyId);
+      if (!party) return;
+      const chrono = getPartyTransactionsChrono(party.id);
+      let totDr = 0, totCr = 0;
+      for (const t of chrono) {
+        if (t.type === 'credit') totCr = round2(totCr + t.amount);
+        else totDr = round2(totDr + t.amount);
+      }
+      const net = round2(totCr - totDr);
+      const msg = buildPartyWhatsAppSummary(party, chrono, net);
+
+      const numbers = parsePhoneList(party.phone);
+      if (numbers.length === 0) {
+        showToast('Phone number saved nahi hai — WhatsApp mein contact select karein');
+        launchWhatsAppToNumber('', msg);
+        return;
+      }
+      if (numbers.length === 1) {
+        launchWhatsAppToNumber(numbers[0], msg);
+        return;
+      }
+      openPhonePicker(
+        '💬 WhatsApp Number Chunein',
+        `${party.name} ke ${numbers.length} numbers saved hain. Kis number par message bhejna hai?`,
+        numbers,
+        (chosen) => launchWhatsAppToNumber(chosen, msg),
+        false
+      );
+    }
+
+    function applyPickedContact(contactName, rawNumbers) {
+      const uniqueNums = parsePhoneList((rawNumbers || []).join(', '));
+      const nameInp = document.getElementById('inputPartyName');
+      const phoneInp = document.getElementById('inputPartyPhone');
+      if (contactName && nameInp && !nameInp.value.trim()) {
+        nameInp.value = contactName.trim();
+      }
+      if (uniqueNums.length === 0) {
+        showToast('Is contact mein koi phone number nahi mila');
+        return;
+      }
+      if (uniqueNums.length === 1) {
+        phoneInp.value = uniqueNums[0];
+        showToast('Contact number select ho gaya!');
+        return;
+      }
+      openPhonePicker(
+        '📇 Phone Number Chunein',
+        `${contactName || 'Is contact'} mein ${uniqueNums.length} numbers hain. Ek number chunein ya sabhi save karein:`,
+        uniqueNums,
+        (chosen) => {
+          phoneInp.value = chosen;
+          showToast('Number update ho gaya! Ab Save Party dabayein.');
+        },
+        true
+      );
+    }
+
+    async function pickPartyContact() {
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        try {
+          const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (!picked || picked.length === 0) return;
+          const c = picked[0];
+          const cName = Array.isArray(c.name) ? (c.name[0] || '') : (c.name || '');
+          const cTels = Array.isArray(c.tel) ? c.tel : (c.tel ? [c.tel] : []);
+          applyPickedContact(cName, cTels);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      // Fallback for Desktop / unsupported browsers: allow importing a .vcf contact file
+      showToast('Direct phonebook Android Chrome/PWA mein chalta hai — aap .vcf contact file bhi select kar sakte hain.', null, null, 3800);
+      const vcfInp = document.getElementById('vcfImportInput');
+      if (vcfInp) vcfInp.click();
+    }
+
+    function handleVcfFileSelected(e) {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        const fnMatch = text.match(/^FN[^:]*:(.+)$/im);
+        const cName = fnMatch ? fnMatch[1].trim() : '';
+        const telMatches = Array.from(text.matchAll(/^TEL[^:]*:(.+)$/gim)).map((m) => m[1].trim());
+        applyPickedContact(cName, telMatches);
+      };
+      reader.readAsText(file);
+    }
+
+    const SETTING_HELP_DOCS = {
+      cloud: {
+        title: '☁️ Google Sheets Cloud Auto-Backup',
+        body: [
+          '• Isse aapka poora khata automatically aapki apni Google Sheet mein save hota rehta hai.',
+          '• Har entry add, edit ya delete hote hi background mein sync ho jata hai (agar phone offline ho, toh internet aate hi apne aap sync ho jayega).',
+          '• Google Sheet mein ab 4 saaf tabs bante hain: "Parties" (sirf party details, phone & balance) aur "MyKhataBackup", "WeeklyBackup", "MonthlyBackup" (sirf saaf transaction history).',
+          '• "Sync Now": Turant manual backup bhejne ke liye.',
+          '• "Restore Sheet": Naye phone ya browser clear hone par Google Sheet se poora data wapas laane ke liye.',
+          '• "Manage Sheet URL & Script": Apna Web App URL aur optional Sync Secret Password yahan locked rehta hai.'
+        ].join('\n')
+      },
+      display: {
+        title: '🔤 Display & PDF Header',
+        body: [
+          '• Font Size (Normal / Large / XL): Apni aankhon ke hisab se poori app ka text chhota ya bada kar sakte hain (Home screen par "Aa" button se bhi change hota hai).',
+          '• Your Name / Phone: Yahan jo naam ya number likhenge, wahi har PDF Statement ke upar blue header patti mein print hoga jab aap kisi ko hisaab bhejenge.'
+        ].join('\n')
+      },
+      import: {
+        title: '📥 Import Data (CSV / JSON Backup)',
+        body: [
+          '• Purane Cashbook app ki "Transactions.csv" file ya My Khata ka ".json" full backup yahan se 1-tap mein load kar sakte hain.',
+          '• Import karne se pehle app aapko poora summary preview (parties, entries, debit, credit, net balance) dikhata hai aur confirmation leta hai.',
+          '• CSV import karne par aapka purana Recycle Bin safe rehta hai.'
+        ].join('\n')
+      },
+      passcode: {
+        title: '🔐 Edit Passcode (4-Digit Lock)',
+        body: [
+          '• Galti se koi purani ya nayi entry badalne ya delete hone se bachane ke liye har saved entry ko edit/delete karne par 4-digit passcode lagta hai.',
+          '• Default passcode "7860" hai. Nayi entry add karne par passcode nahi maangta.',
+          '• Yahi passcode Cloud Sheet ka Secret Password unhide (👁️) karne ke liye bhi lagta hai.',
+          '• Passcode badalne ke liye pehle purana 4-digit passcode verify karna zaroori hai.'
+        ].join('\n')
+      },
+      update: {
+        title: '🔄 App Version & Safe Update',
+        body: [
+          '• Yahan aapka current app version dikhta hai (jaise v4.1).',
+          '• Jab bhi GitHub par naya update upload ho aur phone par purana version dikhe, toh "Check / Reload Latest Update" button dabayein.',
+          '• Yeh button sirf purana HTML/app cache saaf karta hai — aapka IndexedDB khata data 100% safe rehta hai.'
+        ].join('\n')
+      },
+      recycle: {
+        title: '🗑️ Recycle Bin (30 Din Safe)',
+        body: [
+          '• Jab aap koi entry ya ₹0 (Settled) party delete karte hain, toh wo turant gayab nahi hoti — pehle 30 din ke liye Recycle Bin mein jati hai.',
+          '• 30 din ke andar aap kisi bhi entry ya party ko 1-tap mein "Restore" karke wapas la sakte hain (aur balance wapas sahi ho jayega).',
+          '• Deleted items Google Sheet mein bhi "DELETED" status ke saath backup rehte hain aur 30 din baad apne aap permanently saaf ho jate hain.'
+        ].join('\n')
+      }
+    };
+
+    function openSettingHelp(key) {
+      const doc = SETTING_HELP_DOCS[key];
+      if (!doc) return;
+      document.getElementById('helpModalTitle').textContent = doc.title;
+      document.getElementById('helpModalBody').textContent = doc.body;
+      openModal('helpModal');
+    }
+
     async function shareOrDownloadPartyPdf(shareMode, useReportFilter = false) {
       const res = buildPartyPdf(state.activePartyId, useReportFilter);
       if (!res) return;
@@ -4007,6 +4598,54 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
+
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+    function recordBackupTimestamp() {
+      localStorage.setItem('mk_last_backup_ts', String(Date.now()));
+      localStorage.removeItem('mk_backup_alert_snooze');
+      updateBackupAlertBanner();
+    }
+
+    function updateBackupAlertBanner() {
+      const bar = document.getElementById('backupAlertBar');
+      const msgEl = document.getElementById('backupAlertMsg');
+      if (!bar || !msgEl) return;
+
+      if (state.transactions.length === 0) {
+        bar.classList.remove('show');
+        return;
+      }
+
+      const snoozeUntil = parseInt(localStorage.getItem('mk_backup_alert_snooze') || '0', 10);
+      if (snoozeUntil && Date.now() < snoozeUntil) {
+        bar.classList.remove('show');
+        return;
+      }
+
+      const lastTs = parseInt(localStorage.getItem('mk_last_backup_ts') || '0', 10);
+      if (!lastTs) {
+        // First time on v4.0: if user already synced earlier, start 7-day clock cleanly; else remind gently
+        if (state.lastSync) {
+          localStorage.setItem('mk_last_backup_ts', String(Date.now()));
+          bar.classList.remove('show');
+          return;
+        }
+        msgEl.textContent = '⚠️ Abhi tak koi backup/sync record nahi hai — Data safe rakhne ke liye Backup karein.';
+        bar.classList.add('show');
+        return;
+      }
+
+      const diffMs = Date.now() - lastTs;
+      if (diffMs >= SEVEN_DAYS_MS) {
+        const days = Math.floor(diffMs / 86400000);
+        msgEl.textContent = `⚠️ ${days} din se backup nahi hua hai — Data safe rakhne ke liye Backup / Sync karein.`;
+        bar.classList.add('show');
+      } else {
+        bar.classList.remove('show');
+      }
+    }
+
     function exportMasterExcel() {
       if (!window.XLSX) {
         showToast('Excel library load ho rahi hai — 1 baar internet on karke kholein.');
@@ -4042,6 +4681,7 @@
       XLSX.utils.book_append_sheet(wb, ws1, 'Account Summary');
       XLSX.utils.book_append_sheet(wb, ws2, 'All Transactions');
       XLSX.writeFile(wb, `My_Khata_Master_${todayISO()}.xlsx`);
+      recordBackupTimestamp();
       showToast('Excel (.xlsx) downloaded!');
     }
 
@@ -4159,6 +4799,7 @@
       });
       const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
       triggerBlobDownload(blob, `Transactions_${todayISO()}.csv`);
+      recordBackupTimestamp();
       showToast('Transactions.csv downloaded!');
     }
 
@@ -4173,6 +4814,7 @@
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       triggerBlobDownload(blob, `My_Khata_Backup_${todayISO()}.json`);
+      recordBackupTimestamp();
       showToast('Full JSON backup saved!');
     }
 
@@ -4180,7 +4822,7 @@
     // 10. GOOGLE SHEETS AUTO-SYNC (Optional Cloud Backup)
     // =========================================================
     const GAS_TEMPLATE = `var RECYCLE_DAYS = 30;
-// Optional Security: Yahan apna secret password dalein (e.g. 'MyKhata@786') aur wahi key App Settings -> Manage Sheet URL mein save karein.
+// Optional Security: Yahan apna secret password dalein (e.g. 'MyKhata@123') aur wahi key App Settings -> Manage Sheet URL mein save karein.
 var SYNC_SECRET = '';
 
 function isExpiredDeleted_(deletedAt) {
@@ -4196,9 +4838,29 @@ function safeCell_(val) {
   return s;
 }
 
+function cleanCell_(val) {
+  return String(val == null ? '' : val).trim();
+}
+
 function jsonOut_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function styleHeader_(sheet, numCols) {
+  try {
+    sheet.setFrozenRows(1);
+    var hdr = sheet.getRange(1, 1, 1, numCols);
+    hdr.setFontWeight('bold');
+    hdr.setBackground('#E8F0FE');
+    hdr.setFontColor('#0D357A');
+  } catch (e) {}
+}
+
+function formatReadableDate_(iso) {
+  var s = String(iso || '');
+  if (s.length >= 10) return s.slice(0, 10);
+  return s;
 }
 
 function doPost(e) {
@@ -4208,17 +4870,27 @@ function doPost(e) {
       return jsonOut_({ ok: false, error: 'UNAUTHORIZED', message: 'Invalid Sync Secret Key' });
     }
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName('MyKhataBackup') || ss.insertSheet('MyKhataBackup');
+    var txSheet = ss.getSheetByName('MyKhataBackup') || ss.insertSheet('MyKhataBackup');
+    var partySheet = ss.getSheetByName('Parties') || ss.insertSheet('Parties');
 
-    // Overwrite protection: prevent blank/new phone from wiping existing cloud backup
     var incomingTxs = Array.isArray(data.transactions) ? data.transactions : [];
     var incomingParties = Array.isArray(data.parties) ? data.parties : [];
-    var lastRow = sheet.getLastRow();
+    var incomingDelParties = Array.isArray(data.deletedParties) ? data.deletedParties : [];
+    var incomingDelTxs = Array.isArray(data.deletedTransactions) ? data.deletedTransactions : [];
+
+    // Overwrite protection: counts active transactions in BOTH old and new sheet layouts
+    var lastRow = txSheet.getLastRow();
     var existingTxCount = 0;
     if (lastRow >= 2) {
-      var typesCol = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-      for (var k = 0; k < typesCol.length; k++) {
-        if (typesCol[k][0] === 'TX') existingTxCount++;
+      var lastCol = Math.max(1, txSheet.getLastColumn());
+      var allVals = txSheet.getRange(1, 1, lastRow, Math.min(lastCol, 11)).getValues();
+      var isOldFormat = String(allVals[0][0] || '') === 'Type';
+      for (var k = 1; k < allVals.length; k++) {
+        if (isOldFormat) {
+          if (allVals[k][0] === 'TX') existingTxCount++;
+        } else {
+          if (String(allVals[k][7] || '') === 'ACTIVE') existingTxCount++;
+        }
       }
     }
     if (!data.forceOverwrite) {
@@ -4234,27 +4906,118 @@ function doPost(e) {
       }
     }
 
-    sheet.clearContents();
-    sheet.appendRow(['Type','Id','PartyId','NameOrDate','Amount','CrDr','Mode','Note','Status','DeletedAt','PartyName']);
-    var rows = [];
-    incomingParties.forEach(function(p){
-      rows.push(['PARTY', p.id, '', safeCell_(p.name), '', '', safeCell_(p.phone || ''), '', 'ACTIVE', '', '']);
+    // Build party stats & name map for clean readable tabs
+    var partyNameById = {};
+    var statsById = {};
+    incomingParties.forEach(function(p) {
+      partyNameById[p.id] = p.name || '';
+      statsById[p.id] = { dr: 0, cr: 0, count: 0 };
     });
-    incomingTxs.forEach(function(t){
-      rows.push(['TX', t.id, t.partyId, safeCell_(t.date), Number(t.amount) || 0, t.type, safeCell_(t.mode || 'Cash'), safeCell_(t.note || ''), 'ACTIVE', '', '']);
+    incomingDelParties.forEach(function(p) {
+      if (!partyNameById[p.id]) partyNameById[p.id] = p.name || '';
     });
-    (data.deletedParties || []).forEach(function(p){
+    incomingTxs.forEach(function(t) {
+      var st = statsById[t.partyId];
+      if (!st) return;
+      var a = Number(t.amount) || 0;
+      if (t.type === 'credit') st.cr = Math.round((st.cr + a) * 100) / 100;
+      else st.dr = Math.round((st.dr + a) * 100) / 100;
+      st.count++;
+    });
+
+    // 1. Write CLEAN Parties Tab (ONLY party details)
+    partySheet.clearContents();
+    partySheet.appendRow(['PartyName', 'Phone', 'NetBalance', 'BalanceType', 'TotalGave(-)', 'TotalGot(+)', 'Entries', 'Status', 'DeletedAt', 'PartyId']);
+    var partyRows = [];
+    incomingParties.forEach(function(p) {
+      var st = statsById[p.id] || { dr: 0, cr: 0, count: 0 };
+      var net = Math.round((st.cr - st.dr) * 100) / 100;
+      var balType = net > 0.004 ? 'You will give (Cr)' : (net < -0.004 ? 'You will get (Dr)' : 'Settled');
+      partyRows.push([
+        safeCell_(p.name),
+        safeCell_(p.phone || ''),
+        Math.abs(net),
+        balType,
+        st.dr,
+        st.cr,
+        st.count,
+        'ACTIVE',
+        '',
+        p.id
+      ]);
+    });
+    // Sort active parties by highest balance
+    partyRows.sort(function(a, b) { return (Number(b[2]) || 0) - (Number(a[2]) || 0); });
+    incomingDelParties.forEach(function(p) {
       if (!isExpiredDeleted_(p.deletedAt)) {
-        rows.push(['DELETED_PARTY', p.id, '', safeCell_(p.name), '', '', safeCell_(p.phone || ''), '', 'DELETED', p.deletedAt || '', safeCell_(p.name || '')]);
+        partyRows.push([
+          safeCell_(p.name),
+          safeCell_(p.phone || ''),
+          0,
+          'Deleted',
+          0,
+          0,
+          0,
+          'DELETED',
+          p.deletedAt || '',
+          p.id
+        ]);
       }
     });
-    (data.deletedTransactions || []).forEach(function(t){
+    if (partyRows.length > 0) {
+      partySheet.getRange(2, 1, partyRows.length, 10).setValues(partyRows);
+    }
+    styleHeader_(partySheet, 10);
+
+    // 2. Write CLEAN MyKhataBackup Tab (ONLY Transaction History, newest first!)
+    txSheet.clearContents();
+    txSheet.appendRow(['Date', 'PartyName', 'Type', 'Debit(-)', 'Credit(+)', 'Mode', 'Note', 'Status', 'DeletedAt', 'TxId', 'PartyId']);
+    var sortedActiveTxs = incomingTxs.slice().sort(function(a, b) {
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+    var txRows = [];
+    sortedActiveTxs.forEach(function(t) {
+      var amt = Number(t.amount) || 0;
+      var isCr = t.type === 'credit';
+      txRows.push([
+        safeCell_(t.date),
+        safeCell_(partyNameById[t.partyId] || ''),
+        isCr ? 'Credit (+)' : 'Debit (-)',
+        isCr ? '' : amt,
+        isCr ? amt : '',
+        safeCell_(t.mode || 'Cash'),
+        safeCell_(t.note || ''),
+        'ACTIVE',
+        '',
+        t.id,
+        t.partyId
+      ]);
+    });
+    incomingDelTxs.forEach(function(t) {
       if (!isExpiredDeleted_(t.deletedAt)) {
-        rows.push(['DELETED_TX', t.id, t.partyId, safeCell_(t.date), Number(t.amount) || 0, t.type, safeCell_(t.mode || 'Cash'), safeCell_(t.note || ''), 'DELETED', t.deletedAt || '', safeCell_(t.partyName || '')]);
+        var amt = Number(t.amount) || 0;
+        var isCr = t.type === 'credit';
+        txRows.push([
+          safeCell_(t.date),
+          safeCell_(t.partyName || partyNameById[t.partyId] || ''),
+          isCr ? 'Credit (+)' : 'Debit (-)',
+          isCr ? '' : amt,
+          isCr ? amt : '',
+          safeCell_(t.mode || 'Cash'),
+          safeCell_(t.note || ''),
+          'DELETED',
+          t.deletedAt || '',
+          t.id,
+          t.partyId
+        ]);
       }
     });
-    if (rows.length > 0) sheet.getRange(2, 1, rows.length, 11).setValues(rows);
-    return jsonOut_({ ok: true, count: rows.length, txCount: incomingTxs.length });
+    if (txRows.length > 0) {
+      txSheet.getRange(2, 1, txRows.length, 11).setValues(txRows);
+    }
+    styleHeader_(txSheet, 11);
+
+    return jsonOut_({ ok: true, partyCount: partyRows.length, txCount: incomingTxs.length });
   } catch (err) {
     return jsonOut_({ ok: false, error: 'SCRIPT_ERROR', message: String(err && err.message ? err.message : err) });
   }
@@ -4267,24 +5030,79 @@ function doGet(e) {
       return jsonOut_({ ok: false, error: 'UNAUTHORIZED', message: 'Invalid Sync Secret Key' });
     }
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName('MyKhataBackup');
-    if (!sheet) {
+    var txSheet = ss.getSheetByName('MyKhataBackup');
+    var partySheet = ss.getSheetByName('Parties');
+    if (!txSheet && !partySheet) {
       return jsonOut_({ ok: false, error: 'SHEET_NOT_FOUND', message: 'MyKhataBackup tab nahi mila' });
     }
-    var vals = sheet.getDataRange().getValues();
+
     var parties = [], transactions = [], deletedParties = [], deletedTransactions = [];
-    for (var i = 1; i < vals.length; i++) {
-      var r = vals[i];
-      if (r[0] === 'PARTY') {
-        parties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || '') });
-      } else if (r[0] === 'TX') {
-        transactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || '') });
-      } else if (r[0] === 'DELETED_PARTY' && !isExpiredDeleted_(r[9])) {
-        deletedParties.push({ id: String(r[1]), name: String(r[3]), phone: String(r[6] || ''), deletedAt: String(r[9] || '') });
-      } else if (r[0] === 'DELETED_TX' && !isExpiredDeleted_(r[9])) {
-        deletedTransactions.push({ id: String(r[1]), partyId: String(r[2]), date: String(r[3]), amount: Number(r[4]), type: String(r[5]), mode: String(r[6] || 'Cash'), note: String(r[7] || ''), deletedAt: String(r[9] || ''), partyName: String(r[10] || '') });
+
+    // Check if new clean format (Parties tab exists OR MyKhataBackup header starts with 'Date')
+    var txVals = txSheet ? txSheet.getDataRange().getValues() : [];
+    var isLegacyMixed = txVals.length > 0 && String(txVals[0][0] || '') === 'Type';
+
+    if (isLegacyMixed) {
+      // Backward compatibility for old mixed MyKhataBackup format
+      for (var i = 1; i < txVals.length; i++) {
+        var r = txVals[i];
+        if (r[0] === 'PARTY') {
+          parties.push({ id: String(r[1]), name: cleanCell_(r[3]), phone: cleanCell_(r[6]) });
+        } else if (r[0] === 'TX') {
+          transactions.push({ id: String(r[1]), partyId: String(r[2]), date: cleanCell_(r[3]), amount: Number(r[4]), type: cleanCell_(r[5]), mode: cleanCell_(r[6] || 'Cash'), note: cleanCell_(r[7]) });
+        } else if (r[0] === 'DELETED_PARTY' && !isExpiredDeleted_(r[9])) {
+          deletedParties.push({ id: String(r[1]), name: cleanCell_(r[3]), phone: cleanCell_(r[6]), deletedAt: cleanCell_(r[9]) });
+        } else if (r[0] === 'DELETED_TX' && !isExpiredDeleted_(r[9])) {
+          deletedTransactions.push({ id: String(r[1]), partyId: String(r[2]), date: cleanCell_(r[3]), amount: Number(r[4]), type: cleanCell_(r[5]), mode: cleanCell_(r[6] || 'Cash'), note: cleanCell_(r[7]), deletedAt: cleanCell_(r[9]), partyName: cleanCell_(r[10]) });
+        }
+      }
+    } else {
+      // New clean separate-tabs format
+      if (partySheet) {
+        var pVals = partySheet.getDataRange().getValues();
+        for (var p = 1; p < pVals.length; p++) {
+          var pr = pVals[p];
+          var pStatus = cleanCell_(pr[7]);
+          var pObj = { id: cleanCell_(pr[9]), name: cleanCell_(pr[0]), phone: cleanCell_(pr[1]) };
+          if (!pObj.id && !pObj.name) continue;
+          if (pStatus === 'DELETED') {
+            if (!isExpiredDeleted_(pr[8])) {
+              pObj.deletedAt = cleanCell_(pr[8]);
+              deletedParties.push(pObj);
+            }
+          } else {
+            parties.push(pObj);
+          }
+        }
+      }
+      for (var t = 1; t < txVals.length; t++) {
+        var tr = txVals[t];
+        var tStatus = cleanCell_(tr[7]);
+        var tTypeRaw = cleanCell_(tr[2]).toLowerCase();
+        var isCr = tTypeRaw.indexOf('credit') >= 0 || (Number(tr[4]) || 0) > 0;
+        var amt = isCr ? (Number(tr[4]) || 0) : (Number(tr[3]) || 0);
+        var tObj = {
+          id: cleanCell_(tr[9]),
+          partyId: cleanCell_(tr[10]),
+          date: cleanCell_(tr[0]),
+          amount: amt,
+          type: isCr ? 'credit' : 'debit',
+          mode: cleanCell_(tr[5] || 'Cash'),
+          note: cleanCell_(tr[6])
+        };
+        if (!tObj.id && amt <= 0) continue;
+        if (tStatus === 'DELETED') {
+          if (!isExpiredDeleted_(tr[8])) {
+            tObj.deletedAt = cleanCell_(tr[8]);
+            tObj.partyName = cleanCell_(tr[1]);
+            deletedTransactions.push(tObj);
+          }
+        } else {
+          transactions.push(tObj);
+        }
       }
     }
+
     return jsonOut_({ ok: true, parties: parties, transactions: transactions, deletedParties: deletedParties, deletedTransactions: deletedTransactions });
   } catch (err) {
     return jsonOut_({ ok: false, error: 'SCRIPT_ERROR', message: String(err && err.message ? err.message : err) });
@@ -4293,25 +5111,38 @@ function doGet(e) {
 
 function purgeExpiredFromLiveSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('MyKhataBackup');
-  if (!sheet) return;
-  var lastRow = sheet.getLastRow();
-  var lastCol = sheet.getLastColumn();
-  if (lastRow < 2 || lastCol < 10) return;
-  var vals = sheet.getRange(1, 1, lastRow, lastCol).getValues();
-  var kept = [vals[0]];
-  var removed = 0;
-  for (var i = 1; i < vals.length; i++) {
-    var r = vals[i];
-    if ((r[0] === 'DELETED_TX' || r[0] === 'DELETED_PARTY') && isExpiredDeleted_(r[9])) {
-      removed++;
-      continue;
+  var txSheet = ss.getSheetByName('MyKhataBackup');
+  if (txSheet && txSheet.getLastRow() >= 2 && txSheet.getLastColumn() >= 9) {
+    var vals = txSheet.getRange(1, 1, txSheet.getLastRow(), txSheet.getLastColumn()).getValues();
+    var isLegacy = String(vals[0][0] || '') === 'Type';
+    var kept = [vals[0]];
+    var removed = 0;
+    for (var i = 1; i < vals.length; i++) {
+      var r = vals[i];
+      var isDel = isLegacy ? (r[0] === 'DELETED_TX' || r[0] === 'DELETED_PARTY') : (String(r[7] || '') === 'DELETED');
+      var delAt = isLegacy ? r[9] : r[8];
+      if (isDel && isExpiredDeleted_(delAt)) { removed++; continue; }
+      kept.push(r);
     }
-    kept.push(r);
+    if (removed > 0) {
+      txSheet.clearContents();
+      txSheet.getRange(1, 1, kept.length, kept[0].length).setValues(kept);
+    }
   }
-  if (removed > 0) {
-    sheet.clearContents();
-    sheet.getRange(1, 1, kept.length, kept[0].length).setValues(kept);
+  var pSheet = ss.getSheetByName('Parties');
+  if (pSheet && pSheet.getLastRow() >= 2 && pSheet.getLastColumn() >= 9) {
+    var pVals = pSheet.getRange(1, 1, pSheet.getLastRow(), pSheet.getLastColumn()).getValues();
+    var pKept = [pVals[0]];
+    var pRemoved = 0;
+    for (var j = 1; j < pVals.length; j++) {
+      var pr = pVals[j];
+      if (String(pr[7] || '') === 'DELETED' && isExpiredDeleted_(pr[8])) { pRemoved++; continue; }
+      pKept.push(pr);
+    }
+    if (pRemoved > 0) {
+      pSheet.clearContents();
+      pSheet.getRange(1, 1, pKept.length, pKept[0].length).setValues(pKept);
+    }
   }
 }
 
@@ -4327,8 +5158,9 @@ function copyBackupToTab_(targetTabName) {
   var target = ss.getSheetByName(targetTabName) || ss.insertSheet(targetTabName);
   target.clearContents();
   target.getRange(1, 1, values.length, values[0].length).setValues(values);
+  styleHeader_(target, values[0].length);
   var timeStr = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm a');
-  target.getRange(1, 12).setValue('Snapshot Taken: ' + timeStr);
+  target.getRange(1, values[0].length + 1).setValue('Snapshot Taken: ' + timeStr);
 }
 
 function runWeeklyBackup() {
@@ -4410,6 +5242,7 @@ function runMonthlyBackup() {
 
         state.lastSync = new Date().toLocaleString('en-IN');
         localStorage.setItem('mk_last_sync', state.lastSync);
+        recordBackupTimestamp();
         markPendingSync(false);
         if (!silent) showToast('Google Sheet sync complete!');
       } catch (err) {
@@ -4522,7 +5355,15 @@ function runMonthlyBackup() {
       }
     }
 
+    function hideSecretInput() {
+      const secInp = document.getElementById('inputSheetSecret');
+      const eyeBtn = document.getElementById('btnToggleSecretVis');
+      if (secInp) secInp.type = 'password';
+      if (eyeBtn) { eyeBtn.textContent = '👁️'; eyeBtn.title = 'Passcode daal kar password dekhein'; }
+    }
+
     function openSheetUrlModal() {
+      hideSecretInput();
       const inp = document.getElementById('inputSheetUrl');
       const secInp = document.getElementById('inputSheetSecret');
       inp.value = state.sheetUrl || '';
@@ -4607,6 +5448,7 @@ function runMonthlyBackup() {
       await openDB();
       await loadAllData();
       renderHome();
+      updateBackupAlertBanner();
       if (state.pendingSync && state.sheetUrl && navigator.onLine) {
         pushToGoogleSheet(true);
       }
@@ -4687,6 +5529,61 @@ function runMonthlyBackup() {
       document.getElementById('btnReportPdfDownload').addEventListener('click', () => shareOrDownloadPartyPdf(false, true));
       document.getElementById('btnReportPdfShare').addEventListener('click', () => shareOrDownloadPartyPdf(true, true));
       document.getElementById('btnSharePartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(true, false));
+      // 7-Day Backup Alert Banner events
+      document.getElementById('btnBackupAlertGo').addEventListener('click', openSettings);
+      document.getElementById('btnBackupAlertDismiss').addEventListener('click', () => {
+        localStorage.setItem('mk_backup_alert_snooze', String(Date.now() + 24 * 60 * 60 * 1000));
+        updateBackupAlertBanner();
+      });
+
+      // 1-Tap WhatsApp Reminder
+      document.getElementById('btnRemindWhatsApp').addEventListener('click', sendWhatsAppReminder);
+
+      // Amount Box Calculator events
+      document.getElementById('inputTxAmount').addEventListener('input', updateCalcPreview);
+      document.getElementById('inputTxAmount').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const res = evalCalcExpr(e.target.value);
+          if (res.ok && res.isExpr && res.value >= 0) {
+            e.preventDefault();
+            e.target.value = String(res.value);
+            updateCalcPreview();
+          }
+        }
+      });
+      document.getElementById('calcBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.calc-key');
+        if (!btn) return;
+        const op = btn.dataset.op;
+        const inp = document.getElementById('inputTxAmount');
+        if (op === 'C') {
+          inp.value = '';
+          updateCalcPreview();
+          inp.focus();
+          return;
+        }
+        if (op === '=') {
+          const res = evalCalcExpr(inp.value);
+          if (res.ok && res.value >= 0) {
+            inp.value = String(res.value);
+            updateCalcPreview();
+          } else {
+            showToast('Sahi calculation likhein (e.g. 500+250)');
+          }
+          inp.focus();
+          return;
+        }
+        const cur = inp.value || '';
+        if (!cur && op !== '-') return;
+        if (/[+\-*/]$/.test(cur)) {
+          inp.value = cur.slice(0, -1) + op;
+        } else {
+          inp.value = cur + op;
+        }
+        updateCalcPreview();
+        inp.focus();
+      });
+
       document.getElementById('btnDownloadPartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(false, false));
       document.getElementById('btnToggleTxSearch').addEventListener('click', () => {
         const w = document.getElementById('txSearchWrap');
@@ -4794,18 +5691,56 @@ function runMonthlyBackup() {
       });
 
       document.getElementById('btnOpenRecycleBin').addEventListener('click', openRecycleBin);
+      // Unhide Sync Secret Password (protected by 4-digit Edit Passcode)
+      document.getElementById('btnToggleSecretVis').addEventListener('click', () => {
+        const secInp = document.getElementById('inputSheetSecret');
+        const eyeBtn = document.getElementById('btnToggleSecretVis');
+        if (!secInp || !eyeBtn) return;
+        if (secInp.type === 'text') {
+          hideSecretInput();
+          return;
+        }
+        if (!secInp.value) {
+          showToast('Abhi koi Sync Secret Password enter nahi hai');
+          return;
+        }
+        requestPin('Sync Secret Password dekhne ke liye 4-digit passcode daalein:', () => {
+          secInp.type = 'text';
+          eyeBtn.textContent = '🙈';
+          eyeBtn.title = 'Password chhupayein';
+        });
+      });
+
+      // Settings (?) Help Buttons
+      document.querySelectorAll('.help-q-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openSettingHelp(btn.dataset.help);
+        });
+      });
+      document.getElementById('btnHelpClose').addEventListener('click', () => closeModal('helpModal'));
+      document.getElementById('helpModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal('helpModal');
+      });
+
+      // Contact Picker & Phone Picker Modal
+      document.getElementById('btnPickContact').addEventListener('click', pickPartyContact);
+      document.getElementById('vcfImportInput').addEventListener('change', handleVcfFileSelected);
+      document.getElementById('btnPhonePickCancel').addEventListener('click', () => closeModal('phonePickModal'));
+      document.getElementById('phonePickModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal('phonePickModal');
+      });
+
       // 4-Digit Passcode Unlock Modal events
       const verifyUnlockPin = () => {
         const inp = document.getElementById('inputUnlockPin');
         const err = document.getElementById('pinUnlockErr');
         const val = (inp.value || '').trim();
         if (val === getEditPin()) {
-          const target = pendingPinTx;
-          pendingPinTx = null;
+          const cb = pendingPinAction;
+          pendingPinAction = null;
           closeModal('pinModal');
-          if (target) {
-            setTimeout(() => openTxModal(target.type, target.txId, true), 40);
-          }
+          if (typeof cb === 'function') cb();
         } else {
           err.textContent = 'Galat passcode! Dobara try karein.';
           inp.value = '';
@@ -4813,7 +5748,7 @@ function runMonthlyBackup() {
         }
       };
       document.getElementById('btnPinCancel').addEventListener('click', () => {
-        pendingPinTx = null;
+        pendingPinAction = null;
         closeModal('pinModal');
       });
       document.getElementById('btnPinUnlock').addEventListener('click', verifyUnlockPin);
@@ -4826,7 +5761,7 @@ function runMonthlyBackup() {
         if (e.key === 'Enter') verifyUnlockPin();
       });
       document.getElementById('pinModal').addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) { pendingPinTx = null; closeModal('pinModal'); }
+        if (e.target === e.currentTarget) { pendingPinAction = null; closeModal('pinModal'); }
       });
 
       // Change Passcode Modal events (Settings)
