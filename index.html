@@ -288,6 +288,157 @@
       white-space: pre-line;
     }
 
+
+    /* Home Dual-Tab Search Bar (Parties | Entries) */
+    .search-tabs-bar {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #E5E7EB;
+      padding: 4px;
+      border-radius: 12px;
+      margin-top: 2px;
+    }
+    .search-tabs-bar.show { display: grid; }
+    .search-tab-btn {
+      border: none;
+      background: transparent;
+      color: #374151;
+      padding: 9px 8px;
+      border-radius: 9px;
+      font-size: var(--fs-sub);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .search-tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .search-all-banner {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E40AF;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .search-all-banner button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .entry-search-card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(17,24,39,0.04);
+    }
+    .entry-search-card:active { background: #F8FAFF; }
+    .entry-search-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .entry-search-party {
+      font-size: var(--fs-party);
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .entry-party-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+    .entry-search-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .entry-search-note {
+      font-size: var(--fs-note);
+      color: #374151;
+      margin-top: 5px;
+      line-height: 1.35;
+      word-break: break-word;
+      white-space: pre-line;
+    }
+    .entry-search-amt {
+      text-align: right;
+      flex-shrink: 0;
+      font-size: var(--fs-amt);
+      font-weight: 800;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Share Options Modal */
+    .share-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .share-opt-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .wa-preview-box {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: #064E3B;
+      white-space: pre-line;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
     /* 7-Day Backup Alert Banner */
     .backup-alert-bar {
       background: #FEF2F2;
@@ -1469,7 +1620,7 @@
         <div class="search-row">
           <div class="search-box">
             <span>🔍</span>
-            <input type="text" id="searchParty" placeholder="Search party name..." autocomplete="off" />
+            <input type="text" id="searchParty" placeholder="Search party or entries..." autocomplete="off" />
           </div>
           <select id="sortSelect" class="sort-select" title="Sort Order (Fixed)">
             <option value="highest">Highest Amt</option>
@@ -1486,6 +1637,11 @@
           <button class="chip" data-filter="get">You will get</button>
           <button class="chip" data-filter="give">You will give</button>
           <button class="chip" data-filter="all">All</button>
+        </div>
+
+        <div class="search-tabs-bar" id="searchTabsBar">
+          <button type="button" class="search-tab-btn active" id="tabSearchParties" data-stab="parties">Parties (0)</button>
+          <button type="button" class="search-tab-btn" id="tabSearchEntries" data-stab="entries">Entries (0)</button>
         </div>
       </div>
 
@@ -1869,7 +2025,7 @@
             <h4>4. Edit Passcode (Har Entry Edit Par)</h4>
             <button type="button" class="help-q-btn" data-help="passcode" title="Is setting ke baare mein jaanein">?</button>
           </div>
-          <p>Kisi bhi saved entry ko edit/delete karne ya Sync Secret Key dekhne ke liye 4-digit passcode lagta hai (default: 7860).</p>
+          <p>Kisi bhi saved entry ko edit/delete karne, Sheet URL badalne, Restore/Import karne, ya Delete Forever ke liye 4-digit passcode lagta hai.</p>
           <button class="btn-outline" id="btnOpenChangePin" style="width:100%;">🔐 Change 4-Digit Passcode</button>
         </div>
 
@@ -1877,7 +2033,7 @@
           <div class="set-card-hdr">
             <h4>5. App Version &amp; Update</h4>
             <div class="set-card-hdr-right">
-              <span class="ver-pill">v4.2</span>
+              <span class="ver-pill">v4.3</span>
               <button type="button" class="help-q-btn" data-help="update" title="Is setting ke baare mein jaanein">?</button>
             </div>
           </div>
@@ -2022,6 +2178,26 @@
       </div>
     </div>
 
+    <!-- ================= WHATSAPP SHARE OPTIONS MODAL ================= -->
+    <div id="shareOptionsModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">Share Statement</div>
+          <button class="close-btn" data-close="shareOptionsModal">✕</button>
+        </div>
+        <label class="share-opt-row">
+          <input type="checkbox" id="chkShareDesc" checked />
+          <span>📝 Include Details / Description (Notes)<br><span style="font-size:12px;font-weight:500;color:var(--muted);">Uncheck karne par PDF aur WhatsApp message dono mein private notes hide ho jayenge</span></span>
+        </label>
+        <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">WhatsApp Message Preview:</div>
+        <div id="waSharePreview" class="wa-preview-box"></div>
+        <div class="btn-row">
+          <button type="button" class="btn-outline" id="btnShareOptDownload">⬇️ Download PDF</button>
+          <button type="button" class="btn-green" id="btnShareOptSend" style="flex:1.6;background:#16A34A;">Share on WhatsApp</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= IN-APP CONFIRM DIALOG (NO BROWSER URL POPUP) ================= -->
     <div id="confirmModal" class="confirm-backdrop">
       <div class="confirm-box">
@@ -2068,6 +2244,10 @@
       autoSync: true,
       lastSync: localStorage.getItem('mk_last_sync') || '',
       pendingSync: localStorage.getItem('mk_pending_sync') === '1',
+      searchTab: 'parties',
+      searchEntryLimit: 100,
+      shareIncludeDesc: localStorage.getItem('mk_share_notes') !== '0',
+      shareUseReportFilter: false,
       pendingImport: null
     };
 
@@ -2357,6 +2537,39 @@
     // =========================================================
     // 4. RENDER HOME SCREEN
     // =========================================================
+    function switchHomeFilterToAll() {
+      state.filter = 'all';
+      document.querySelectorAll('#filterChips .chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.filter === 'all');
+      });
+      renderHome();
+    }
+
+    function loadMoreSearchEntries(delta) {
+      state.searchEntryLimit += delta;
+      renderHome();
+    }
+
+    function getMatchingEntriesForHomeSearch(q) {
+      if (!q) return [];
+      const partyNameById = new Map(state.parties.map((p) => [p.id, p.name]));
+      const matches = [];
+      for (const t of state.transactions) {
+        const pName = partyNameById.get(t.partyId) || 'Unknown';
+        const hit = (t.note || '').toLowerCase().includes(q) ||
+                    pName.toLowerCase().includes(q) ||
+                    String(t.amount).includes(q) ||
+                    (t.mode || '').toLowerCase().includes(q) ||
+                    formatShortDate(t.date).toLowerCase().includes(q) ||
+                    formatCompactDate(t.date).toLowerCase().includes(q);
+        if (hit) {
+          matches.push({ ...t, partyName: pName });
+        }
+      }
+      matches.sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id)));
+      return matches;
+    }
+
     function renderHome() {
       const stats = computePartyStats();
       let totalGive = 0; // sum of positive net (Credit > Debit)
@@ -2370,14 +2583,31 @@
       document.getElementById('sumGet').textContent = '₹ ' + formatINR(totalGet);
 
       const q = (document.getElementById('searchParty').value || '').trim().toLowerCase();
-      let list = stats.filter((p) => {
-        if (q && !p.name.toLowerCase().includes(q)) return false;
+      const tabsBar = document.getElementById('searchTabsBar');
+      const tabP = document.getElementById('tabSearchParties');
+      const tabE = document.getElementById('tabSearchEntries');
+
+      const allMatchingParties = q ? stats.filter((p) => p.name.toLowerCase().includes(q)) : stats;
+      let list = allMatchingParties.filter((p) => {
         if (state.filter === 'unsettled') return Math.abs(p.net) > 0.004;
         if (state.filter === 'get') return p.net < -0.004;
         if (state.filter === 'give') return p.net > 0.004;
         if (state.filter === 'settled') return Math.abs(p.net) <= 0.004;
         return true;
       });
+
+      const entryMatches = q ? getMatchingEntriesForHomeSearch(q) : [];
+
+      if (q) {
+        tabsBar.classList.add('show');
+        tabP.textContent = `Parties (${list.length})`;
+        tabE.textContent = `Entries (${entryMatches.length})`;
+        tabP.classList.toggle('active', state.searchTab === 'parties');
+        tabE.classList.toggle('active', state.searchTab === 'entries');
+      } else {
+        tabsBar.classList.remove('show');
+        state.searchTab = 'parties';
+      }
 
       const s = state.sort;
       list.sort((a, b) => {
@@ -2403,6 +2633,64 @@
         return a.name.localeCompare(b.name);
       });
 
+      const container = document.getElementById('partyList');
+      if (stats.length === 0) {
+        document.getElementById('metaSortLabel').textContent = 'Sorted: Highest Amount (Fixed)';
+        document.getElementById('metaCountLabel').textContent = '0 parties';
+        container.innerHTML = `
+          <div class="empty-box">
+            <h3>Welcome to My Khata</h3>
+            <p>Aapka ad-free personal ledger ready hai. Apna purana <strong>Transactions.csv</strong> 1-tap mein import karein ya naya party add karein.</p>
+            <div class="btn-stack">
+              <button class="btn-primary" onclick="openSettingsAndImport()">📥 Import Transactions.csv</button>
+              <button class="btn-secondary" onclick="openPartyModal(null)">+ Add First Party</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // Entries Search Tab View
+      if (q && state.searchTab === 'entries') {
+        document.getElementById('metaSortLabel').textContent = 'Matching Entries (Newest First)';
+        document.getElementById('metaCountLabel').textContent = `${entryMatches.length} ${entryMatches.length === 1 ? 'entry' : 'entries'}`;
+        if (entryMatches.length === 0) {
+          container.innerHTML = `<div class="empty-box"><p>Is search ke liye koi entry nahi mili.</p></div>`;
+          return;
+        }
+        const visible = entryMatches.slice(0, state.searchEntryLimit);
+        let htmlOut = visible.map((t) => {
+          const isCr = t.type === 'credit';
+          const amtClass = isCr ? 'val-green' : 'val-red';
+          const typeTag = isCr ? 'You Got (+)' : 'You Gave (-)';
+          return `
+            <div class="entry-search-card" data-search-tx-id="${escapeHtml(t.id)}">
+              <div class="entry-search-left">
+                <div class="entry-search-party">
+                  <span>${escapeHtml(t.partyName)}</span>
+                  <button type="button" class="entry-party-link" data-open-party="${escapeHtml(t.partyId)}">Open Party →</button>
+                </div>
+                <div class="entry-search-meta">
+                  <span>${escapeHtml(formatShortDate(t.date))}</span>
+                  <span class="mode-pill">${escapeHtml(t.mode || 'Cash')}</span>
+                  <span>${typeTag}</span>
+                </div>
+                ${t.note ? `<div class="entry-search-note">${escapeHtml(t.note)}</div>` : ''}
+              </div>
+              <div class="entry-search-amt ${amtClass}">₹ ${formatINR(t.amount)}</div>
+            </div>`;
+        }).join('');
+        const rem = entryMatches.length - visible.length;
+        if (rem > 0) {
+          htmlOut += `
+            <div class="load-more-wrap" style="background:transparent;">
+              <button type="button" class="btn-secondary" onclick="loadMoreSearchEntries(150)">Load More (${rem} left)</button>
+              <button type="button" class="btn-outline" onclick="loadMoreSearchEntries(999999)">Show All</button>
+            </div>`;
+        }
+        container.innerHTML = htmlOut;
+        return;
+      }
+
       const sortNames = {
         highest: 'Highest Amount (Fixed)',
         recent: 'Most Recent',
@@ -2413,26 +2701,24 @@
       document.getElementById('metaSortLabel').textContent = 'Sorted: ' + (sortNames[s] || 'Highest Amount');
       document.getElementById('metaCountLabel').textContent = `${list.length} of ${stats.length} parties`;
 
-      const container = document.getElementById('partyList');
-      if (stats.length === 0) {
-        container.innerHTML = `
+      const hiddenInAllCount = (q && state.filter !== 'all') ? (allMatchingParties.length - list.length) : 0;
+      const searchAllBannerHtml = hiddenInAllCount > 0
+        ? `<div class="search-all-banner">
+            <span>🔍 ${hiddenInAllCount} aur ${hiddenInAllCount === 1 ? 'party' : 'parties'} "All" mein mili (Settled/Other)</span>
+            <button type="button" onclick="switchHomeFilterToAll()">Search in All</button>
+          </div>`
+        : '';
+
+      if (list.length === 0) {
+        container.innerHTML = searchAllBannerHtml + `
           <div class="empty-box">
-            <h3>Welcome to My Khata</h3>
-            <p>Aapka ad-free personal ledger ready hai. Apna purana <strong>Transactions.csv</strong> (2,890 entries) 1-tap mein import karein ya naya party add karein.</p>
-            <div class="btn-stack">
-              <button class="btn-primary" onclick="openSettingsAndImport()">📥 Import Transactions.csv</button>
-              <button class="btn-secondary" onclick="openPartyModal(null)">+ Add First Party</button>
-            </div>
+            <p style="margin-bottom:${hiddenInAllCount > 0 ? '12px' : '0'};">Koi matching party nahi mili${state.filter !== 'all' ? ' is filter mein' : ''}.</p>
+            ${hiddenInAllCount > 0 ? '<button type="button" class="btn-primary" onclick="switchHomeFilterToAll()">🔍 Search in All Parties</button>' : ''}
           </div>`;
         return;
       }
 
-      if (list.length === 0) {
-        container.innerHTML = `<div class="empty-box"><p>Koi matching party nahi mili.</p></div>`;
-        return;
-      }
-
-      const html = list.map((p) => {
+      const html = searchAllBannerHtml + list.map((p) => {
         const isGive = p.net > 0.004;
         const isGet = p.net < -0.004;
         const balClass = isGive ? 'val-green' : (isGet ? 'val-red' : 'val-muted');
@@ -3681,13 +3967,21 @@
       if (idx < 0) return;
       const delTx = state.deletedTransactions[idx];
 
-      // Ensure parent party exists (restore from deletedParties if needed, or recreate)
+      // Ensure parent party matches BOTH id and name (prevents cross-party restore after CSV re-import)
+      const delNameLower = (delTx.partyName || '').trim().toLowerCase();
       let parentParty = state.parties.find((p) => p.id === delTx.partyId);
+      if (parentParty && delNameLower && (parentParty.name || '').trim().toLowerCase() !== delNameLower) {
+        parentParty = null;
+      }
+      if (!parentParty && delNameLower) {
+        parentParty = state.parties.find((p) => (p.name || '').trim().toLowerCase() === delNameLower);
+      }
       if (!parentParty) {
-        const dpIdx = state.deletedParties.findIndex((p) => p.id === delTx.partyId);
+        const dpIdx = state.deletedParties.findIndex((p) => p.id === delTx.partyId && (!delNameLower || (p.name || '').trim().toLowerCase() === delNameLower));
         if (dpIdx >= 0) {
           const dp = state.deletedParties[dpIdx];
-          const restoredP = { ...dp };
+          const idTaken = state.parties.some((p) => p.id === dp.id);
+          const restoredP = { ...dp, id: idTaken ? makeId('p') : dp.id };
           delete restoredP.deletedAt;
           await dbPut('parties', restoredP);
           await dbDelete('deletedParties', dp.id);
@@ -3696,7 +3990,8 @@
           parentParty = restoredP;
         } else {
           const now = new Date().toISOString();
-          const newP = { id: delTx.partyId || makeId('p'), name: delTx.partyName || 'Restored Party', phone: '', createdAt: now, updatedAt: now };
+          const idTaken = !delTx.partyId || state.parties.some((p) => p.id === delTx.partyId);
+          const newP = { id: idTaken ? makeId('p') : delTx.partyId, name: delTx.partyName || 'Restored Party', phone: '', createdAt: now, updatedAt: now };
           await dbPut('parties', newP);
           state.parties.push(newP);
           parentParty = newP;
@@ -3726,12 +4021,18 @@
       const dpIdx = state.deletedParties.findIndex((p) => p.id === partyId);
       if (dpIdx < 0) return;
       const dp = state.deletedParties[dpIdx];
-      const restoredP = { ...dp };
-      delete restoredP.deletedAt;
+      const dpNameLower = (dp.name || '').trim().toLowerCase();
 
-      await dbPut('parties', restoredP);
+      // Prevent overwriting an active party with the same ID!
+      let targetParty = state.parties.find((p) => (p.name || '').trim().toLowerCase() === dpNameLower);
+      if (!targetParty) {
+        const idConflict = state.parties.some((p) => p.id === dp.id);
+        targetParty = { ...dp, id: idConflict ? makeId('p') : dp.id };
+        delete targetParty.deletedAt;
+        await dbPut('parties', targetParty);
+        state.parties.push(targetParty);
+      }
       await dbDelete('deletedParties', dp.id);
-      state.parties.push(restoredP);
       state.deletedParties.splice(dpIdx, 1);
 
       // Restore ONLY transactions that were deleted together with this party (not earlier individually deleted ones)
@@ -3740,7 +4041,7 @@
       const toRestore = state.deletedTransactions.filter(isLinkedToPartyDelete);
       const restoredIds = new Set();
       for (const dt of toRestore) {
-        const restoredTx = { ...dt };
+        const restoredTx = { ...dt, partyId: targetParty.id };
         delete restoredTx.deletedAt;
         delete restoredTx.partyName;
         delete restoredTx.deletedWithParty;
@@ -3750,6 +4051,7 @@
         restoredIds.add(dt.id);
       }
       state.deletedTransactions = state.deletedTransactions.filter((t) => !restoredIds.has(t.id));
+      const restoredP = targetParty;
 
       updateRecycleBadge();
       renderRecycleBin();
@@ -3761,12 +4063,14 @@
     async function permanentlyDeleteTx(txId) {
       const ok = await customConfirm('Delete Forever?', 'Yeh entry Recycle Bin se hamesha ke liye delete ho jayegi.', 'Delete', true);
       if (!ok) return;
-      await dbDelete('deletedTransactions', txId);
-      state.deletedTransactions = state.deletedTransactions.filter((t) => t.id !== txId);
-      updateRecycleBadge();
-      renderRecycleBin();
-      showToast('Permanently deleted');
-      maybeAutoSync();
+      requestPin('Entry hamesha ke liye delete karne ke liye 4-digit passcode daalein:', async () => {
+        await dbDelete('deletedTransactions', txId);
+        state.deletedTransactions = state.deletedTransactions.filter((t) => t.id !== txId);
+        updateRecycleBadge();
+        renderRecycleBin();
+        showToast('Permanently deleted');
+        maybeAutoSync();
+      });
     }
 
     async function permanentlyDeleteParty(partyId) {
@@ -3779,14 +4083,16 @@
         : 'Yeh party Recycle Bin se hamesha ke liye delete ho jayegi.';
       const ok = await customConfirm('Delete Party Forever?', msg, 'Delete', true);
       if (!ok) return;
-      for (const dt of linked) await dbDelete('deletedTransactions', dt.id);
-      await dbDelete('deletedParties', partyId);
-      state.deletedTransactions = state.deletedTransactions.filter((t) => !linkedIds.has(t.id));
-      state.deletedParties = state.deletedParties.filter((p) => p.id !== partyId);
-      updateRecycleBadge();
-      renderRecycleBin();
-      showToast('Party permanently deleted');
-      maybeAutoSync();
+      requestPin('Party hamesha ke liye delete karne ke liye 4-digit passcode daalein:', async () => {
+        for (const dt of linked) await dbDelete('deletedTransactions', dt.id);
+        await dbDelete('deletedParties', partyId);
+        state.deletedTransactions = state.deletedTransactions.filter((t) => !linkedIds.has(t.id));
+        state.deletedParties = state.deletedParties.filter((p) => p.id !== partyId);
+        updateRecycleBadge();
+        renderRecycleBin();
+        showToast('Party permanently deleted');
+        maybeAutoSync();
+      });
     }
 
     // =========================================================
@@ -3946,6 +4252,32 @@
         throw new Error('CSV mein Account Name / Date column nahi mila');
       }
 
+      // Preserve existing party IDs & saved phone numbers, and avoid ID collisions with Recycle Bin!
+      const existingPartyByLower = new Map();
+      const reservedPartyIds = new Set();
+      for (const ep of state.parties) {
+        existingPartyByLower.set((ep.name || '').trim().toLowerCase(), ep);
+        reservedPartyIds.add(ep.id);
+      }
+      for (const dp of state.deletedParties) reservedPartyIds.add(dp.id);
+      for (const dt of state.deletedTransactions) reservedPartyIds.add(dt.partyId);
+
+      const reservedTxIds = new Set(state.deletedTransactions.map((dt) => dt.id));
+      let nextPartyNum = 1;
+      const allocPartyId = () => {
+        while (reservedPartyIds.has('p_' + nextPartyNum)) nextPartyNum++;
+        const id = 'p_' + nextPartyNum++;
+        reservedPartyIds.add(id);
+        return id;
+      };
+      let nextTxNum = 1;
+      const allocTxId = () => {
+        while (reservedTxIds.has('t_' + nextTxNum)) nextTxNum++;
+        const id = 't_' + nextTxNum++;
+        reservedTxIds.add(id);
+        return id;
+      };
+
       const partyMap = new Map();
       const parties = [];
       const transactions = [];
@@ -3957,10 +4289,22 @@
         const pName = (cols[iName] || '').trim();
         if (!pName) continue;
 
-        let pObj = partyMap.get(pName);
+        const pKey = pName.toLowerCase();
+        let pObj = partyMap.get(pKey);
         if (!pObj) {
-          pObj = { id: 'p_' + (parties.length + 1), name: pName, phone: '', createdAt: now, updatedAt: now };
-          partyMap.set(pName, pObj);
+          const existing = existingPartyByLower.get(pKey);
+          if (existing) {
+            pObj = {
+              id: existing.id,
+              name: pName,
+              phone: existing.phone || '',
+              createdAt: existing.createdAt || now,
+              updatedAt: now
+            };
+          } else {
+            pObj = { id: allocPartyId(), name: pName, phone: '', createdAt: now, updatedAt: now };
+          }
+          partyMap.set(pKey, pObj);
           parties.push(pObj);
         }
 
@@ -3980,7 +4324,7 @@
         if (amount <= 0) continue;
 
         transactions.push({
-          id: 't_' + r,
+          id: allocTxId(),
           partyId: pObj.id,
           date: normalizeDateStr(cols[iDate], dateStats),
           amount,
@@ -4048,31 +4392,38 @@
         );
         if (!ok) return;
       }
-      const finalDelP = isJson ? deletedParties : state.deletedParties;
-      const finalDelT = isJson ? deletedTransactions : state.deletedTransactions;
-      try {
-        await dbBulkReplace(parties, transactions, finalDelP, finalDelT);
-        state.parties = parties;
-        state.transactions = transactions;
-        state.deletedParties = finalDelP;
-        state.deletedTransactions = finalDelT;
-        await purgeExpiredRecycleBin();
-        state.pendingImport = null;
-        box.style.display = 'none';
-        closeModal('settingsModal');
-        renderHome();
-        showToast(`Imported ${parties.length} parties & ${transactions.length} entries!`);
-        maybeAutoSync();
-      } catch (err) {
-        console.error(err);
-        showToast('Import save failed: ' + (err.message || 'Storage error'));
+      const doReplaceImport = async () => {
+        const finalDelP = isJson ? deletedParties : state.deletedParties;
+        const finalDelT = isJson ? deletedTransactions : state.deletedTransactions;
+        try {
+          await dbBulkReplace(parties, transactions, finalDelP, finalDelT);
+          state.parties = parties;
+          state.transactions = transactions;
+          state.deletedParties = finalDelP;
+          state.deletedTransactions = finalDelT;
+          await purgeExpiredRecycleBin();
+          state.pendingImport = null;
+          box.style.display = 'none';
+          closeModal('settingsModal');
+          renderHome();
+          showToast(`Imported ${parties.length} parties & ${transactions.length} entries!`);
+          maybeAutoSync();
+        } catch (err) {
+          console.error(err);
+          showToast('Import save failed: ' + (err.message || 'Storage error'));
+        }
+      };
+      if (state.parties.length > 0 || state.transactions.length > 0) {
+        requestPin('Existing data replace karne ke liye 4-digit passcode daalein:', doReplaceImport);
+      } else {
+        await doReplaceImport();
       }
     }
 
     // =========================================================
     // 8. KHATABOOK-STYLE PARTY PDF + WHATSAPP SHARE
     // =========================================================
-    function buildPartyPdf(partyId, useReportFilter = false) {
+    function buildPartyPdf(partyId, useReportFilter = false, includeDesc = true) {
       if (!window.jspdf || !window.jspdf.jsPDF) {
         showToast('PDF library load ho rahi hai — 1 baar internet on karke app kholein.');
         return null;
@@ -4222,7 +4573,7 @@
         const mIdx = parseInt(t.date.slice(5, 7), 10) - 1;
         const balSuffix = t.runBal > 0.004 ? ' Cr' : (t.runBal < -0.004 ? ' Dr' : '');
         const balColor = t.runBal > 0.004 ? [10, 118, 46] : (t.runBal < -0.004 ? [185, 15, 15] : [0, 0, 0]);
-        const detailText = pdfSafeText((t.note || '-') + (t.mode && t.mode !== 'Cash' ? ` [${t.mode}]` : '')) || '-';
+        const detailText = includeDesc ? (pdfSafeText((t.note || '-') + (t.mode && t.mode !== 'Cash' ? ` [${t.mode}]` : '')) || '-') : (t.mode || 'Cash');
 
         bodyRows.push([
           `${day} ${shortMonths[mIdx]}`,
@@ -4276,7 +4627,7 @@
       return { doc, fileName, party, net: partyNet, chrono: allChrono };
     }
 
-    function buildPartyWhatsAppSummary(party, chrono, net) {
+    function buildPartyWhatsAppSummary(party, chrono, net, includeDesc = true) {
       const list = chrono || [];
       const lines = [];
 
@@ -4285,7 +4636,7 @@
         const typeTxt = last.type === 'credit' ? 'Cr' : 'Dr';
         lines.push('*Last Entry:*');
         lines.push(`Date: ${formatShortDate(last.date)}`);
-        if (last.note && last.note.trim()) {
+        if (includeDesc && last.note && last.note.trim()) {
           lines.push(`Details: ${last.note.trim()}`);
         }
         lines.push(`Amount: ₹${formatINR(last.amount, false)} (${typeTxt})`);
@@ -4356,52 +4707,6 @@
       }
 
       openModal('phonePickModal');
-    }
-
-    function normalizeWaDigits(phone) {
-      let digits = String(phone || '').replace(/\D/g, '');
-      if (digits.length === 10) digits = '91' + digits;
-      else if (digits.length === 11 && digits.startsWith('0')) digits = '91' + digits.slice(1);
-      return digits;
-    }
-
-    function launchWhatsAppToNumber(phone, msg) {
-      const digits = normalizeWaDigits(phone);
-      const waUrl = digits.length >= 10
-        ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`
-        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, '_blank', 'noopener');
-    }
-
-    function sendWhatsAppReminder() {
-      const party = state.parties.find((p) => p.id === state.activePartyId);
-      if (!party) return;
-      const chrono = getPartyTransactionsChrono(party.id);
-      let totDr = 0, totCr = 0;
-      for (const t of chrono) {
-        if (t.type === 'credit') totCr = round2(totCr + t.amount);
-        else totDr = round2(totDr + t.amount);
-      }
-      const net = round2(totCr - totDr);
-      const msg = buildPartyWhatsAppSummary(party, chrono, net);
-
-      const numbers = parsePhoneList(party.phone);
-      if (numbers.length === 0) {
-        showToast('Phone number saved nahi hai — WhatsApp mein contact select karein');
-        launchWhatsAppToNumber('', msg);
-        return;
-      }
-      if (numbers.length === 1) {
-        launchWhatsAppToNumber(numbers[0], msg);
-        return;
-      }
-      openPhonePicker(
-        '💬 WhatsApp Number Chunein',
-        `${party.name} ke ${numbers.length} numbers saved hain. Kis number par message bhejna hai?`,
-        numbers,
-        (chosen) => launchWhatsAppToNumber(chosen, msg),
-        false
-      );
     }
 
     function applyPickedContact(contactName, rawNumbers) {
@@ -4497,16 +4802,16 @@
       passcode: {
         title: '🔐 Edit Passcode (4-Digit Lock)',
         body: [
-          '• Galti se koi purani ya nayi entry badalne ya delete hone se bachane ke liye har saved entry ko edit/delete karne par 4-digit passcode lagta hai.',
-          '• Default passcode "7860" hai. Nayi entry add karne par passcode nahi maangta.',
-          '• Yahi passcode Cloud Sheet ka Secret Password unhide (👁️) karne ke liye bhi lagta hai.',
+          '• Galti se koi entry badalne, delete hone, ya unauthorized changes se bachane ke liye har sensitive action par 4-digit passcode lagta hai.',
+          '• Passcode lagta hai: Entry Edit/Delete, Sheet URL Unlock, Secret Password Unhide (👁️), Sheet Restore, Data Import, aur Recycle Bin Delete Forever par.',
+          '• Nayi entry add karne par passcode nahi maangta.',
           '• Passcode badalne ke liye pehle purana 4-digit passcode verify karna zaroori hai.'
         ].join('\n')
       },
       update: {
         title: '🔄 App Version & Safe Update',
         body: [
-          '• Yahan aapka current app version dikhta hai (jaise v4.2).',
+          '• Yahan aapka current app version dikhta hai (jaise v4.3).',
           '• Jab bhi GitHub par naya update upload ho aur phone par purana version dikhe, toh "Check / Reload Latest Update" button dabayein.',
           '• Yeh button sirf purana HTML/app cache saaf karta hai — aapka IndexedDB khata data 100% safe rehta hai.'
         ].join('\n')
@@ -4529,14 +4834,32 @@
       openModal('helpModal');
     }
 
-    async function shareOrDownloadPartyPdf(shareMode, useReportFilter = false) {
-      const res = buildPartyPdf(state.activePartyId, useReportFilter);
+    function updateShareModalPreview() {
+      const prevEl = document.getElementById('waSharePreview');
+      if (!prevEl) return;
+      const party = state.parties.find((p) => p.id === state.activePartyId);
+      if (!party) return;
+      const chrono = getPartyTransactionsChrono(party.id);
+      const net = chrono.length ? chrono[chrono.length - 1].runBal : 0;
+      prevEl.textContent = buildPartyWhatsAppSummary(party, chrono, net, state.shareIncludeDesc);
+    }
+
+    function openShareOptionsModal(useReportFilter = false) {
+      state.shareUseReportFilter = Boolean(useReportFilter);
+      const chk = document.getElementById('chkShareDesc');
+      if (chk) chk.checked = state.shareIncludeDesc;
+      updateShareModalPreview();
+      openModal('shareOptionsModal');
+    }
+
+    async function shareOrDownloadPartyPdf(shareMode, useReportFilter = false, includeDesc = true) {
+      const res = buildPartyPdf(state.activePartyId, useReportFilter, includeDesc);
       if (!res) return;
       const { doc, fileName, party, net, chrono } = res;
       const blob = doc.output('blob');
 
       if (shareMode) {
-        const summaryText = buildPartyWhatsAppSummary(party, chrono, net);
+        const summaryText = buildPartyWhatsAppSummary(party, chrono, net, includeDesc);
         // Fire-and-forget clipboard copy so even if WhatsApp strips text on PDF share, user can 1-tap Paste!
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(summaryText).catch(() => {});
@@ -4863,7 +5186,9 @@ function formatReadableDate_(iso) {
 }
 
 function doPost(e) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(15000);
     var data = JSON.parse(e.postData.contents);
     if (SYNC_SECRET && String(data.secret || '') !== SYNC_SECRET) {
       return jsonOut_({ ok: false, error: 'UNAUTHORIZED', message: 'Invalid Sync Secret Key' });
@@ -5019,6 +5344,8 @@ function doPost(e) {
     return jsonOut_({ ok: true, partyCount: partyRows.length, txCount: incomingTxs.length });
   } catch (err) {
     return jsonOut_({ ok: false, error: 'SCRIPT_ERROR', message: String(err && err.message ? err.message : err) });
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
   }
 }
 
@@ -5253,8 +5580,21 @@ function runMonthlyBackup() {
     async function pullFromGoogleSheet() {
       const url = (state.sheetUrl || '').trim();
       if (!url) { showToast('Pehle Google Apps Script URL paste karein'); return; }
-      const ok = await customConfirm('Restore from Google Sheet?', 'Google Sheet ka backup load hoga aur local data replace ho jayega.', 'Restore', false);
+      const hasLocal = state.parties.length > 0 || state.transactions.length > 0;
+      const warnTitle = state.pendingSync ? '⚠️ Unsynced Data Warning!' : 'Restore from Google Sheet?';
+      const warnMsg = state.pendingSync
+        ? 'DHYAN DEIN: Is phone par kuch offline/unsynced entries hain jo abhi Google Sheet par backup nahi hui hain! Restore karne se wo unsynced entries hamesha ke liye hat jayengi. Kya aap phir bhi Restore karna chahte hain?'
+        : 'Google Sheet ka backup load hoga aur is phone ka local data replace ho jayega.';
+      const ok = await customConfirm(warnTitle, warnMsg, 'Restore', Boolean(state.pendingSync));
       if (!ok) return;
+      if (hasLocal) {
+        requestPin('Google Sheet se Restore karne ke liye 4-digit passcode daalein:', () => executePullFromGoogleSheet(url));
+      } else {
+        executePullFromGoogleSheet(url);
+      }
+    }
+
+    async function executePullFromGoogleSheet(url) {
       try {
         showToast('Google Sheet se data la rahe hain...');
         const reqUrl = state.sheetSecret
@@ -5480,7 +5820,17 @@ function runMonthlyBackup() {
         document.getElementById('installBar').classList.remove('show');
       });
 
-      document.getElementById('searchParty').addEventListener('input', renderHome);
+      document.getElementById('searchParty').addEventListener('input', () => {
+        state.searchEntryLimit = 100;
+        renderHome();
+      });
+      document.getElementById('searchTabsBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.search-tab-btn');
+        if (!btn) return;
+        state.searchTab = btn.dataset.stab;
+        state.searchEntryLimit = 100;
+        renderHome();
+      });
       document.getElementById('sortSelect').addEventListener('change', (e) => {
         state.sort = e.target.value;
         localStorage.setItem('mk_sort', state.sort);
@@ -5496,6 +5846,17 @@ function runMonthlyBackup() {
       });
 
       document.getElementById('partyList').addEventListener('click', (e) => {
+        const openPBtn = e.target.closest('[data-open-party]');
+        if (openPBtn) {
+          e.stopPropagation();
+          openParty(openPBtn.dataset.openParty);
+          return;
+        }
+        const txCard = e.target.closest('[data-search-tx-id]');
+        if (txCard) {
+          openTxModal('debit', txCard.dataset.searchTxId);
+          return;
+        }
         const card = e.target.closest('.party-card');
         if (card) openParty(card.dataset.partyId);
       });
@@ -5526,8 +5887,8 @@ function runMonthlyBackup() {
         if (row) openTxModal('debit', row.dataset.txId);
       });
       document.getElementById('btnReportPdfDownload').addEventListener('click', () => shareOrDownloadPartyPdf(false, true));
-      document.getElementById('btnReportPdfShare').addEventListener('click', () => shareOrDownloadPartyPdf(true, true));
-      document.getElementById('btnSharePartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(true, false));
+      document.getElementById('btnReportPdfShare').addEventListener('click', () => openShareOptionsModal(true));
+      document.getElementById('btnSharePartyPdf').addEventListener('click', () => openShareOptionsModal(false));
       // 7-Day Backup Alert Banner events
       document.getElementById('btnBackupAlertGo').addEventListener('click', openSettings);
       document.getElementById('btnBackupAlertDismiss').addEventListener('click', () => {
@@ -5653,7 +6014,13 @@ function runMonthlyBackup() {
           showToast('Copy failed');
         }
       });
-      document.getElementById('btnUnlockSheetUrl').addEventListener('click', () => setSheetUrlEditMode(true));
+      document.getElementById('btnUnlockSheetUrl').addEventListener('click', () => {
+        if (state.sheetUrl) {
+          requestPin('Cloud Sheet URL / Secret Key badalne ke liye 4-digit passcode daalein:', () => setSheetUrlEditMode(true));
+        } else {
+          setSheetUrlEditMode(true);
+        }
+      });
       document.getElementById('btnCancelSheetUrl').addEventListener('click', () => {
         document.getElementById('inputSheetUrl').value = state.sheetUrl || '';
         const secInp = document.getElementById('inputSheetSecret');
@@ -5688,6 +6055,25 @@ function runMonthlyBackup() {
       });
 
       document.getElementById('btnOpenRecycleBin').addEventListener('click', openRecycleBin);
+      // Share Options Modal (With / Without Description)
+      document.getElementById('chkShareDesc').addEventListener('change', (e) => {
+        state.shareIncludeDesc = e.target.checked;
+        localStorage.setItem('mk_share_notes', state.shareIncludeDesc ? '1' : '0');
+        updateShareModalPreview();
+      });
+      document.getElementById('btnShareOptSend').addEventListener('click', () => {
+        const useRep = state.shareUseReportFilter;
+        const incDesc = state.shareIncludeDesc;
+        closeModal('shareOptionsModal');
+        shareOrDownloadPartyPdf(true, useRep, incDesc);
+      });
+      document.getElementById('btnShareOptDownload').addEventListener('click', () => {
+        const useRep = state.shareUseReportFilter;
+        const incDesc = state.shareIncludeDesc;
+        closeModal('shareOptionsModal');
+        shareOrDownloadPartyPdf(false, useRep, incDesc);
+      });
+
       // Unhide Sync Secret Password (protected by 4-digit Edit Passcode)
       document.getElementById('btnToggleSecretVis').addEventListener('click', () => {
         const secInp = document.getElementById('inputSheetSecret');
