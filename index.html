@@ -421,6 +421,63 @@
     }
     .settle-pill-btn:active { filter: brightness(0.94); }
 
+
+    /* Merge Parties & Health Check Styles */
+    .merge-preview-box {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: #1E3A8A;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .health-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px;
+      font-size: 13.5px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .health-hdr {
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .health-cell {
+      padding: 4px 0;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .health-status-ok {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .health-status-warn {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
     /* Share Options Modal */
     .share-opt-row {
       display: flex;
@@ -2003,7 +2060,10 @@
             <button class="btn-green" id="btnPushSheet">☁️ Sync Now</button>
             <button class="btn-outline" id="btnPullSheet">⬇️ Restore Sheet</button>
           </div>
-          <button class="btn-secondary" id="btnOpenSheetUrlModal" style="width:100%;">🔒 Manage Sheet URL &amp; Script</button>
+          <div class="btn-row" style="margin-bottom:8px;">
+            <button class="btn-outline" id="btnSheetHealthCheck">🩺 Health Check</button>
+            <button class="btn-secondary" id="btnOpenSheetUrlModal">🔒 URL &amp; Script</button>
+          </div>
           <div id="syncStatusText" style="margin-top:8px;font-size:12.5px;color:var(--muted);"></div>
         </div>
 
@@ -2050,9 +2110,18 @@
 
         <div class="settings-card">
           <div class="set-card-hdr">
-            <h4>5. App Version &amp; Update</h4>
+            <h4>5. Merge Duplicate Parties</h4>
+            <button type="button" class="help-q-btn" data-help="merge" title="Is setting ke baare mein jaanein">?</button>
+          </div>
+          <p>Agar ek hi insaan ke 2 alag accounts ban gaye hon (jaise ek Settled aur ek Unsettled), toh unki saari entries 1 party mein merge karein aur apni pasand ka naam rakhein.</p>
+          <button class="btn-outline" id="btnOpenMergeParties" style="width:100%;">🔀 Merge Two Parties</button>
+        </div>
+
+        <div class="settings-card">
+          <div class="set-card-hdr">
+            <h4>6. App Version &amp; Update</h4>
             <div class="set-card-hdr-right">
-              <span class="ver-pill">v4.4</span>
+              <span class="ver-pill">v4.7</span>
               <button type="button" class="help-q-btn" data-help="update" title="Is setting ke baare mein jaanein">?</button>
             </div>
           </div>
@@ -2062,7 +2131,7 @@
 
         <div class="settings-card" style="border-color:#FED7AA;background:#FFFBEB;">
           <div class="set-card-hdr">
-            <h4 style="color:#9A3412;">6. Recycle Bin (30 Din Safe)</h4>
+            <h4 style="color:#9A3412;">7. Recycle Bin (30 Din Safe)</h4>
             <button type="button" class="help-q-btn" data-help="recycle" style="border-color:#9A3412;color:#9A3412;" title="Is setting ke baare mein jaanein">?</button>
           </div>
           <p>Galti se delete hui entries aur parties yahan <strong>30 din</strong> tak safe rehti hain aur Google Sheet mein <strong>DELETED</strong> status ke saath backup hoti hain. 30 din baad apne aap permanently delete ho jayengi.</p>
@@ -2222,6 +2291,56 @@
       </div>
     </div>
 
+    <!-- ================= MERGE DUPLICATE PARTIES MODAL ================= -->
+    <div id="mergeModal" class="modal-backdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">🔀 Merge Two Parties</div>
+          <button class="close-btn" data-close="mergeModal">✕</button>
+        </div>
+
+        <div class="form-group">
+          <label>Filter Parties (Optional Search)</label>
+          <input type="text" id="mergeSearchInput" class="form-control" placeholder="Naam search karein (e.g. Jamal, Godown)..." autocomplete="off" />
+        </div>
+
+        <div class="form-group">
+          <label>Party 1 *</label>
+          <select id="mergePartyA" class="form-control"></select>
+        </div>
+
+        <div class="form-group">
+          <label>Party 2 *</label>
+          <select id="mergePartyB" class="form-control"></select>
+        </div>
+
+        <div class="form-group" id="mergeNameChoiceWrap" style="display:none;">
+          <label>Merge hone ke baad kaunsa naam rakhna hai? *</label>
+          <div class="toggle-group">
+            <button type="button" id="btnKeepNameA" class="toggle-btn active-blue">Party 1</button>
+            <button type="button" id="btnKeepNameB" class="toggle-btn">Party 2</button>
+          </div>
+        </div>
+
+        <div id="mergePreviewBox" class="merge-preview-box" style="display:none;"></div>
+
+        <button type="button" class="btn-primary" id="btnExecuteMerge" style="width:100%;" disabled>🔀 Merge Parties</button>
+      </div>
+    </div>
+
+    <!-- ================= SHEET HEALTH CHECK MODAL ================= -->
+    <div id="healthModal" class="confirm-backdrop">
+      <div class="confirm-box" style="max-width:420px;">
+        <div class="confirm-title">🩺 Backup Health Check</div>
+        <div id="healthModalBody"></div>
+        <div class="confirm-actions">
+          <button type="button" class="btn-green" id="btnHealthRestoreNow" style="display:none;">⬇️ Restore Sheet</button>
+          <button type="button" class="btn-outline" id="btnHealthSyncNow" style="display:none;">☁️ Sync Now</button>
+          <button type="button" class="btn-primary" id="btnHealthClose">Close</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= IN-APP CONFIRM DIALOG (NO BROWSER URL POPUP) ================= -->
     <div id="confirmModal" class="confirm-backdrop">
       <div class="confirm-box">
@@ -2268,6 +2387,7 @@
       autoSync: true,
       lastSync: localStorage.getItem('mk_last_sync') || '',
       pendingSync: localStorage.getItem('mk_pending_sync') === '1',
+      cloudVersion: parseInt(localStorage.getItem('mk_cloud_version') || '0', 10) || 0,
       searchTab: 'parties',
       searchEntryLimit: 100,
       shareIncludeDesc: localStorage.getItem('mk_share_notes') !== '0',
@@ -2582,7 +2702,6 @@
       for (const t of state.transactions) {
         const pName = partyNameById.get(t.partyId) || 'Unknown';
         const hit = (t.note || '').toLowerCase().includes(q) ||
-                    pName.toLowerCase().includes(q) ||
                     String(t.amount).includes(q) ||
                     (t.mode || '').toLowerCase().includes(q) ||
                     formatShortDate(t.date).toLowerCase().includes(q) ||
@@ -3394,7 +3513,7 @@
         closeModal(topId, true);
         return;
       }
-      const fallbackModals = document.querySelectorAll('.modal-backdrop.open, #confirmModal.open, #pinModal.open, #helpModal.open, #phonePickModal.open');
+      const fallbackModals = document.querySelectorAll('.modal-backdrop.open, #confirmModal.open, #pinModal.open, #helpModal.open, #phonePickModal.open, #healthModal.open');
       if (fallbackModals.length > 0) {
         fallbackModals.forEach((m) => m.classList.remove('open'));
         return;
@@ -3577,6 +3696,13 @@
       try {
         const now = new Date().toISOString();
         if (state.editingPartyId) {
+          const dupParty = state.parties.find(
+            (p) => p.id !== state.editingPartyId && (p.name || '').trim().toLowerCase() === name.toLowerCase()
+          );
+          if (dupParty) {
+            showToast(`"${dupParty.name}" naam ki party pehle se maujood hai! Dono ko milane ke liye Settings → Merge Parties use karein.`, null, null, 4200);
+            return;
+          }
           const idx = state.parties.findIndex((p) => p.id === state.editingPartyId);
           if (idx >= 0) {
             const oldName = state.parties[idx].name;
@@ -4034,8 +4160,8 @@
               <div style="font-weight:800;font-size:17px;">${escapeHtml(p.name)}</div>
               <div style="font-size:13px;color:var(--muted);">Saath mein ${item.linkedCount} deleted entries hain</div>
               <div class="recycle-actions">
-                <button class="btn-green" style="flex:1;" onclick="restoreDeletedParty('${escapeHtml(p.id)}')">♻️ Restore Party</button>
-                <button class="btn-outline" style="color:var(--red);border-color:#FCA5A5;" onclick="permanentlyDeleteParty('${escapeHtml(p.id)}')">Delete Forever</button>
+                <button type="button" class="btn-green" style="flex:1;" data-recycle-action="restore-party" data-id="${escapeHtml(p.id)}">♻️ Restore Party</button>
+                <button type="button" class="btn-outline" style="color:var(--red);border-color:#FCA5A5;" data-recycle-action="perm-del-party" data-id="${escapeHtml(p.id)}">Delete Forever</button>
               </div>
             </div>`;
         } else {
@@ -4057,8 +4183,8 @@
               <div style="font-size:13px;color:var(--muted);">${escapeHtml(formatShortDate(t.date))} • ${amtLabel} • ${escapeHtml(t.mode || 'Cash')}</div>
               ${t.note ? `<div style="font-size:14px;color:var(--text);white-space:pre-line;">${escapeHtml(t.note)}</div>` : ''}
               <div class="recycle-actions">
-                <button class="btn-green" style="flex:1;" onclick="restoreDeletedTx('${escapeHtml(t.id)}')">♻️ Restore Entry</button>
-                <button class="btn-outline" style="color:var(--red);border-color:#FCA5A5;" onclick="permanentlyDeleteTx('${escapeHtml(t.id)}')">Delete Forever</button>
+                <button type="button" class="btn-green" style="flex:1;" data-recycle-action="restore-tx" data-id="${escapeHtml(t.id)}">♻️ Restore Entry</button>
+                <button type="button" class="btn-outline" style="color:var(--red);border-color:#FCA5A5;" data-recycle-action="perm-del-tx" data-id="${escapeHtml(t.id)}">Delete Forever</button>
               </div>
             </div>`;
         }
@@ -4314,19 +4440,123 @@
       return `${todayISO()}T09:00:00.000`;
     }
 
+    function sanitizeImportedDataset(rawParties, rawTxs, rawDelParties = [], rawDelTxs = []) {
+      const now = new Date().toISOString();
+      const dateStats = { badDates: 0 };
+      let skipped = 0;
+
+      const parties = [];
+      const seenPartyIds = new Set();
+      for (const p of (Array.isArray(rawParties) ? rawParties : [])) {
+        if (!p || typeof p !== 'object') { skipped++; continue; }
+        const name = String(p.name == null ? '' : p.name).trim();
+        if (!name) { skipped++; continue; }
+        let id = String(p.id == null ? '' : p.id).trim() || makeId('p');
+        if (seenPartyIds.has(id)) { skipped++; continue; }
+        seenPartyIds.add(id);
+        parties.push({
+          id,
+          name,
+          phone: String(p.phone == null ? '' : p.phone).trim(),
+          createdAt: typeof p.createdAt === 'string' && p.createdAt ? p.createdAt : now,
+          updatedAt: typeof p.updatedAt === 'string' && p.updatedAt ? p.updatedAt : now
+        });
+      }
+
+      const transactions = [];
+      const seenTxIds = new Set();
+      for (const t of (Array.isArray(rawTxs) ? rawTxs : [])) {
+        if (!t || typeof t !== 'object') { skipped++; continue; }
+        const partyId = String(t.partyId == null ? '' : t.partyId).trim();
+        if (!partyId || !seenPartyIds.has(partyId)) { skipped++; continue; }
+        const amtNum = typeof t.amount === 'number'
+          ? t.amount
+          : parseFloat(String(t.amount == null ? '' : t.amount).replace(/,/g, ''));
+        if (!isFinite(amtNum) || isNaN(amtNum) || amtNum <= 0) { skipped++; continue; }
+        const typeRaw = String(t.type == null ? '' : t.type).trim().toLowerCase();
+        const type = (typeRaw === 'credit' || typeRaw === 'cr' || typeRaw === '1') ? 'credit'
+          : ((typeRaw === 'debit' || typeRaw === 'dr' || typeRaw === '0') ? 'debit' : '');
+        if (!type) { skipped++; continue; }
+        const dateStr = (typeof t.date === 'string' && t.date.trim())
+          ? normalizeDateStr(t.date, dateStats)
+          : (() => { dateStats.badDates++; return `${todayISO()}T09:00:00.000`; })();
+        let id = String(t.id == null ? '' : t.id).trim() || makeId('t');
+        if (seenTxIds.has(id)) id = makeId('t');
+        seenTxIds.add(id);
+        transactions.push({
+          id,
+          partyId,
+          date: dateStr,
+          amount: round2(amtNum),
+          type,
+          mode: String(t.mode == null || !String(t.mode).trim() ? 'Cash' : t.mode).trim(),
+          note: String(t.note == null ? '' : t.note).trim(),
+          createdAt: typeof t.createdAt === 'string' && t.createdAt ? t.createdAt : now,
+          updatedAt: typeof t.updatedAt === 'string' && t.updatedAt ? t.updatedAt : now
+        });
+      }
+
+      const deletedParties = [];
+      const seenDelPartyIds = new Set();
+      for (const dp of (Array.isArray(rawDelParties) ? rawDelParties : [])) {
+        if (!dp || typeof dp !== 'object') continue;
+        const name = String(dp.name == null ? '' : dp.name).trim();
+        const id = String(dp.id == null ? '' : dp.id).trim();
+        if (!name || !id || seenDelPartyIds.has(id)) continue;
+        seenDelPartyIds.add(id);
+        deletedParties.push({
+          id,
+          name,
+          phone: String(dp.phone == null ? '' : dp.phone).trim(),
+          deletedAt: typeof dp.deletedAt === 'string' && dp.deletedAt ? dp.deletedAt : now
+        });
+      }
+
+      const deletedTransactions = [];
+      const seenDelTxIds = new Set();
+      for (const dt of (Array.isArray(rawDelTxs) ? rawDelTxs : [])) {
+        if (!dt || typeof dt !== 'object') continue;
+        const amtNum = typeof dt.amount === 'number'
+          ? dt.amount
+          : parseFloat(String(dt.amount == null ? '' : dt.amount).replace(/,/g, ''));
+        if (!isFinite(amtNum) || isNaN(amtNum) || amtNum <= 0) continue;
+        const typeRaw = String(dt.type == null ? '' : dt.type).trim().toLowerCase();
+        const type = (typeRaw === 'credit' || typeRaw === 'cr' || typeRaw === '1') ? 'credit' : 'debit';
+        const id = String(dt.id == null ? '' : dt.id).trim() || makeId('dt');
+        if (seenDelTxIds.has(id)) continue;
+        seenDelTxIds.add(id);
+        deletedTransactions.push({
+          id,
+          partyId: String(dt.partyId == null ? '' : dt.partyId).trim(),
+          partyName: String(dt.partyName == null ? '' : dt.partyName).trim(),
+          date: (typeof dt.date === 'string' && dt.date.trim()) ? normalizeDateStr(dt.date) : `${todayISO()}T09:00:00.000`,
+          amount: round2(amtNum),
+          type,
+          mode: String(dt.mode == null || !String(dt.mode).trim() ? 'Cash' : dt.mode).trim(),
+          note: String(dt.note == null ? '' : dt.note).trim(),
+          deletedAt: typeof dt.deletedAt === 'string' && dt.deletedAt ? dt.deletedAt : now,
+          deletedWithParty: dt.deletedWithParty ? String(dt.deletedWithParty) : undefined
+        });
+      }
+
+      return { parties, transactions, deletedParties, deletedTransactions, badDates: dateStats.badDates, skipped };
+    }
+
     function parseImportedFile(fileName, content) {
       if (fileName.toLowerCase().endsWith('.json')) {
         const data = JSON.parse(content);
-        if (!Array.isArray(data.parties) || !Array.isArray(data.transactions)) {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.parties) || !Array.isArray(data.transactions)) {
           throw new Error('Invalid JSON backup format');
         }
+        const clean = sanitizeImportedDataset(data.parties, data.transactions, data.deletedParties, data.deletedTransactions);
         return {
           isJson: true,
-          badDates: 0,
-          parties: data.parties,
-          transactions: data.transactions,
-          deletedParties: Array.isArray(data.deletedParties) ? data.deletedParties : [],
-          deletedTransactions: Array.isArray(data.deletedTransactions) ? data.deletedTransactions : []
+          badDates: clean.badDates,
+          skipped: clean.skipped,
+          parties: clean.parties,
+          transactions: clean.transactions,
+          deletedParties: clean.deletedParties,
+          deletedTransactions: clean.deletedTransactions
         };
       }
 
@@ -4467,6 +4697,7 @@
             <div>Total Credit: <strong>₹ ${formatINR(cr, true)}</strong></div>
             <div style="margin-bottom:8px;">Net Balance: <strong>₹ ${formatINR(net, true)} ${net >= 0 ? 'Cr' : 'Dr'}</strong></div>
             ${parsed.badDates > 0 ? `<div style="color:#B91C1C;font-weight:700;margin-bottom:8px;">⚠️ ${parsed.badDates} entries ki date samajh nahi aayi (aaj ki date lagayi gayi hai).</div>` : ''}
+            ${parsed.skipped > 0 ? `<div style="color:#B91C1C;font-weight:700;margin-bottom:8px;">⚠️ ${parsed.skipped} kharab/invalid rows skip ki gayi hain.</div>` : ''}
             <div class="btn-row">
               <button class="btn-primary" onclick="confirmImport('replace')">Replace All Data</button>
               <button class="btn-outline" onclick="confirmImport('cancel')">Cancel</button>
@@ -4905,7 +5136,8 @@
         body: [
           '• Isse aapka poora khata automatically aapki apni Google Sheet mein save hota rehta hai.',
           '• Har entry add, edit ya delete hote hi background mein sync ho jata hai (agar phone offline ho, toh internet aate hi apne aap sync ho jayega).',
-          '• Google Sheet mein ab 4 saaf tabs bante hain: "Parties" (sirf party details, phone & balance) aur "MyKhataBackup", "WeeklyBackup", "MonthlyBackup" (sirf saaf transaction history).',
+          '• Google Sheet mein saaf tabs bante hain: "Parties" (party details), "MyKhataBackup" (live transactions), "PreviousBackup" (har sync se pehle ka auto-undo snapshot), aur "WeeklyBackup" / "MonthlyBackup".',
+          '• "Health Check": Phone aur Google Sheet ki entries aur balance match karke confirm karta hai ki backup 100% up-to-date hai.',
           '• "Sync Now": Turant manual backup bhejne ke liye.',
           '• "Restore Sheet": Naye phone ya browser clear hone par Google Sheet se poora data wapas laane ke liye.',
           '• "Manage Sheet URL & Script": Apna Web App URL aur optional Sync Secret Password yahan locked rehta hai.'
@@ -4939,9 +5171,18 @@
       update: {
         title: '🔄 App Version & Safe Update',
         body: [
-          '• Yahan aapka current app version dikhta hai (jaise v4.4).',
+          '• Yahan aapka current app version dikhta hai (jaise v4.7).',
           '• Jab bhi GitHub par naya update upload ho aur phone par purana version dikhe, toh "Check / Reload Latest Update" button dabayein.',
           '• Yeh button sirf purana HTML/app cache saaf karta hai — aapka IndexedDB khata data 100% safe rehta hai.'
+        ].join('\n')
+      },
+      merge: {
+        title: '🔀 Merge Duplicate Parties',
+        body: [
+          '• Agar ek hi party ke 2 accounts ban gaye hain (jaise ek Settled aur ek Unsettled, ya spelling alag ho), toh aap dono ko 1 party mein mila sakte hain.',
+          '• Merge karte waqt app aapse poochhega ki Party 1 ya Party 2 mein se kaunsa naam rakhna hai.',
+          '• Dono parties ki saari entries aur saved phone numbers safely ek saath jud jayengi, aur extra duplicate party hat jayegi.',
+          '• Safety ke liye Merge karne par confirmation aur 4-digit passcode dono lagte hain.'
         ].join('\n')
       },
       recycle: {
@@ -5290,8 +5531,13 @@
     // 10. GOOGLE SHEETS AUTO-SYNC (Optional Cloud Backup)
     // =========================================================
     const GAS_TEMPLATE = `var RECYCLE_DAYS = 30;
-// Optional Security: Yahan apna secret password dalein (e.g. 'MyKhata@123') aur wahi key App Settings -> Manage Sheet URL mein save karein.
+// 1. Optional Security: Yahan apna secret password dalein aur wahi key App Settings -> URL & Script mein save karein.
 var SYNC_SECRET = '';
+// 2. 2nd Mirror Excel/Sheet Backup (Google Drive):
+// Google Drive mein ek aur blank Google Sheet banayein, uska ID (URL mein /d/ aur /edit ke beech wala code) yahan paste karein.
+// Har sync par aapka poora data (Parties + Transactions + 7-Day Snapshots) automatically us 2nd Sheet mein bhi backup hoga!
+var MIRROR_SHEET_ID = '';
+var DAILY_SNAP_KEEP_DAYS = 7;
 
 function isExpiredDeleted_(deletedAt) {
   if (!deletedAt) return false;
@@ -5310,6 +5556,15 @@ function cleanCell_(val) {
   return String(val == null ? '' : val).trim();
 }
 
+function formatSheetDate_(val) {
+  if (val instanceof Date || Object.prototype.toString.call(val) === '[object Date]') {
+    if (!isNaN(val.getTime())) {
+      return Utilities.formatDate(val, 'Asia/Kolkata', "yyyy-MM-dd'T'HH:mm:ss'.000'");
+    }
+  }
+  return cleanCell_(val);
+}
+
 function jsonOut_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
@@ -5325,10 +5580,126 @@ function styleHeader_(sheet, numCols) {
   } catch (e) {}
 }
 
-function formatReadableDate_(iso) {
-  var s = String(iso || '');
-  if (s.length >= 10) return s.slice(0, 10);
-  return s;
+function getCloudVersion_(ss) {
+  var meta = ss.getSheetByName('_SyncMeta');
+  if (!meta || meta.getLastRow() < 2) return 0;
+  var v = Number(meta.getRange(2, 1).getValue());
+  return (isFinite(v) && v > 0) ? Math.floor(v) : 0;
+}
+
+function setCloudVersion_(ss, ver, txCount, partyCount) {
+  var meta = ss.getSheetByName('_SyncMeta') || ss.insertSheet('_SyncMeta');
+  meta.clearContents();
+  meta.appendRow(['CloudVersion', 'LastSyncedIST', 'ActiveTxCount', 'ActivePartyCount']);
+  var timeStr = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm:ss a');
+  meta.appendRow([ver, timeStr, txCount, partyCount]);
+  styleHeader_(meta, 4);
+}
+
+function countActiveTx_(txSheet) {
+  if (!txSheet) return 0;
+  var lastRow = txSheet.getLastRow();
+  if (lastRow < 2) return 0;
+  var lastCol = Math.max(1, txSheet.getLastColumn());
+  var allVals = txSheet.getRange(1, 1, lastRow, Math.min(lastCol, 11)).getValues();
+  var isOldFormat = String(allVals[0][0] || '') === 'Type';
+  var count = 0;
+  for (var k = 1; k < allVals.length; k++) {
+    if (isOldFormat) {
+      if (allVals[k][0] === 'TX') count++;
+    } else {
+      if (String(allVals[k][7] || '') === 'ACTIVE') count++;
+    }
+  }
+  return count;
+}
+
+function copySheetValues_(ss, sourceSheet, targetName, stampLabel) {
+  if (!sourceSheet || sourceSheet.getLastRow() < 2) return;
+  var lastRow = sourceSheet.getLastRow();
+  var lastCol = Math.max(1, sourceSheet.getLastColumn());
+  var vals = sourceSheet.getRange(1, 1, lastRow, lastCol).getValues();
+  var target = ss.getSheetByName(targetName) || ss.insertSheet(targetName);
+  target.clearContents();
+  target.getRange(1, 1, vals.length, vals[0].length).setValues(vals);
+  styleHeader_(target, vals[0].length);
+  if (stampLabel) {
+    var timeStr = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm a');
+    target.getRange(1, vals[0].length + 1).setValue(stampLabel + ': ' + timeStr);
+  }
+}
+
+function pruneOldDailySnapshots_(ss, prefix, keepCount) {
+  try {
+    var sheets = ss.getSheets();
+    var matching = [];
+    for (var i = 0; i < sheets.length; i++) {
+      var nm = sheets[i].getName();
+      if (nm.indexOf(prefix) === 0) matching.push(nm);
+    }
+    matching.sort();
+    while (matching.length > keepCount) {
+      var oldest = matching.shift();
+      var sh = ss.getSheetByName(oldest);
+      if (sh) ss.deleteSheet(sh);
+    }
+  } catch (e) {}
+}
+
+function saveDailyAndUndoSnapshots_(ss, txSheet, partySheet) {
+  try {
+    copySheetValues_(ss, txSheet, 'PreviousBackup', 'Undo Snapshot');
+    copySheetValues_(ss, partySheet, 'PreviousParties', 'Undo Snapshot');
+
+    var todayStr = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
+    var txSnapName = 'SnapTx_' + todayStr;
+    var pSnapName = 'SnapParties_' + todayStr;
+    if (!ss.getSheetByName(txSnapName) && txSheet && txSheet.getLastRow() >= 2) {
+      copySheetValues_(ss, txSheet, txSnapName, 'Daily Snapshot');
+      pruneOldDailySnapshots_(ss, 'SnapTx_', DAILY_SNAP_KEEP_DAYS);
+    }
+    if (!ss.getSheetByName(pSnapName) && partySheet && partySheet.getLastRow() >= 2) {
+      copySheetValues_(ss, partySheet, pSnapName, 'Daily Snapshot');
+      pruneOldDailySnapshots_(ss, 'SnapParties_', DAILY_SNAP_KEEP_DAYS);
+    }
+  } catch (e) {}
+}
+
+function mirrorToSecondSheet_(partyHeader, partyRows, txHeader, txRows, incomingTxCount, newVersion, forceOverwrite) {
+  if (!MIRROR_SHEET_ID || !String(MIRROR_SHEET_ID).trim()) {
+    return { enabled: false, ok: true };
+  }
+  try {
+    var mss = SpreadsheetApp.openById(String(MIRROR_SHEET_ID).trim());
+    var mTx = mss.getSheetByName('MyKhataBackup') || mss.insertSheet('MyKhataBackup');
+    var mParty = mss.getSheetByName('Parties') || mss.insertSheet('Parties');
+
+    var mirrorExisting = countActiveTx_(mTx);
+    if (!forceOverwrite && mirrorExisting >= 5 && incomingTxCount < Math.floor(mirrorExisting * 0.5)) {
+      return { enabled: true, ok: false, error: 'MIRROR_PROTECTED' };
+    }
+
+    saveDailyAndUndoSnapshots_(mss, mTx, mParty);
+
+    mParty.clearContents();
+    mParty.appendRow(partyHeader);
+    if (partyRows.length > 0) {
+      mParty.getRange(2, 1, partyRows.length, partyHeader.length).setValues(partyRows);
+    }
+    styleHeader_(mParty, partyHeader.length);
+
+    mTx.clearContents();
+    mTx.appendRow(txHeader);
+    if (txRows.length > 0) {
+      mTx.getRange(2, 1, txRows.length, txHeader.length).setValues(txRows);
+    }
+    styleHeader_(mTx, txHeader.length);
+
+    setCloudVersion_(mss, newVersion, incomingTxCount, partyRows.length);
+    return { enabled: true, ok: true };
+  } catch (err) {
+    return { enabled: true, ok: false, error: String(err && err.message ? err.message : err) };
+  }
 }
 
 function doPost(e) {
@@ -5348,27 +5719,38 @@ function doPost(e) {
     var incomingDelParties = Array.isArray(data.deletedParties) ? data.deletedParties : [];
     var incomingDelTxs = Array.isArray(data.deletedTransactions) ? data.deletedTransactions : [];
 
-    // Overwrite protection: counts active transactions in BOTH old and new sheet layouts
-    var lastRow = txSheet.getLastRow();
-    var existingTxCount = 0;
-    if (lastRow >= 2) {
-      var lastCol = Math.max(1, txSheet.getLastColumn());
-      var allVals = txSheet.getRange(1, 1, lastRow, Math.min(lastCol, 11)).getValues();
-      var isOldFormat = String(allVals[0][0] || '') === 'Type';
-      for (var k = 1; k < allVals.length; k++) {
-        if (isOldFormat) {
-          if (allVals[k][0] === 'TX') existingTxCount++;
-        } else {
-          if (String(allVals[k][7] || '') === 'ACTIVE') existingTxCount++;
-        }
-      }
-    }
+    var existingTxCount = countActiveTx_(txSheet);
+    var cloudVersion = getCloudVersion_(ss);
+    var baseVersion = Number(data.baseVersion) || 0;
+
     if (!data.forceOverwrite) {
+      if (cloudVersion > 0 && baseVersion < cloudVersion) {
+        return jsonOut_({
+          ok: false,
+          error: 'CLOUD_NEWER',
+          cloudVersion: cloudVersion,
+          baseVersion: baseVersion,
+          existingCount: existingTxCount,
+          incomingCount: incomingTxs.length,
+          message: 'Cloud Sheet par naya data hai (v' + cloudVersion + ', ' + existingTxCount + ' entries) jabki is phone par purana version (v' + baseVersion + ', ' + incomingTxs.length + ' entries) hai.'
+        });
+      }
+      if (baseVersion === 0 && existingTxCount > 0 && incomingTxs.length < existingTxCount) {
+        return jsonOut_({
+          ok: false,
+          error: 'OVERWRITE_BLOCKED',
+          cloudVersion: cloudVersion,
+          existingCount: existingTxCount,
+          incomingCount: incomingTxs.length,
+          message: 'Cloud Sheet mein ' + existingTxCount + ' entries hain jabki is phone par sirf ' + incomingTxs.length + ' entries hain.'
+        });
+      }
       if ((existingTxCount > 0 && incomingTxs.length === 0) ||
           (existingTxCount >= 5 && incomingTxs.length < Math.floor(existingTxCount * 0.5))) {
         return jsonOut_({
           ok: false,
           error: 'OVERWRITE_BLOCKED',
+          cloudVersion: cloudVersion,
           existingCount: existingTxCount,
           incomingCount: incomingTxs.length,
           message: 'Cloud Sheet mein ' + existingTxCount + ' entries hain jabki is phone par sirf ' + incomingTxs.length + ' entries hain.'
@@ -5376,7 +5758,6 @@ function doPost(e) {
       }
     }
 
-    // Build party stats & name map for clean readable tabs
     var partyNameById = {};
     var statsById = {};
     incomingParties.forEach(function(p) {
@@ -5395,9 +5776,11 @@ function doPost(e) {
       st.count++;
     });
 
-    // 1. Write CLEAN Parties Tab (ONLY party details)
+    saveDailyAndUndoSnapshots_(ss, txSheet, partySheet);
+
+    var partyHeader = ['PartyName', 'Phone', 'NetBalance', 'BalanceType', 'TotalGave(-)', 'TotalGot(+)', 'Entries', 'Status', 'DeletedAt', 'PartyId'];
     partySheet.clearContents();
-    partySheet.appendRow(['PartyName', 'Phone', 'NetBalance', 'BalanceType', 'TotalGave(-)', 'TotalGot(+)', 'Entries', 'Status', 'DeletedAt', 'PartyId']);
+    partySheet.appendRow(partyHeader);
     var partyRows = [];
     incomingParties.forEach(function(p) {
       var st = statsById[p.id] || { dr: 0, cr: 0, count: 0 };
@@ -5416,7 +5799,6 @@ function doPost(e) {
         p.id
       ]);
     });
-    // Sort active parties by highest balance
     partyRows.sort(function(a, b) { return (Number(b[2]) || 0) - (Number(a[2]) || 0); });
     incomingDelParties.forEach(function(p) {
       if (!isExpiredDeleted_(p.deletedAt)) {
@@ -5439,9 +5821,9 @@ function doPost(e) {
     }
     styleHeader_(partySheet, 10);
 
-    // 2. Write CLEAN MyKhataBackup Tab (ONLY Transaction History, newest first!)
+    var txHeader = ['Date', 'PartyName', 'Type', 'Debit(-)', 'Credit(+)', 'Mode', 'Note', 'Status', 'DeletedAt', 'TxId', 'PartyId'];
     txSheet.clearContents();
-    txSheet.appendRow(['Date', 'PartyName', 'Type', 'Debit(-)', 'Credit(+)', 'Mode', 'Note', 'Status', 'DeletedAt', 'TxId', 'PartyId']);
+    txSheet.appendRow(txHeader);
     var sortedActiveTxs = incomingTxs.slice().sort(function(a, b) {
       return String(b.date || '').localeCompare(String(a.date || ''));
     });
@@ -5487,7 +5869,18 @@ function doPost(e) {
     }
     styleHeader_(txSheet, 11);
 
-    return jsonOut_({ ok: true, partyCount: partyRows.length, txCount: incomingTxs.length });
+    var newVersion = cloudVersion + 1;
+    setCloudVersion_(ss, newVersion, incomingTxs.length, incomingParties.length);
+
+    var mirrorRes = mirrorToSecondSheet_(partyHeader, partyRows, txHeader, txRows, incomingTxs.length, newVersion, Boolean(data.forceOverwrite));
+
+    return jsonOut_({
+      ok: true,
+      cloudVersion: newVersion,
+      partyCount: partyRows.length,
+      txCount: incomingTxs.length,
+      mirror: mirrorRes
+    });
   } catch (err) {
     return jsonOut_({ ok: false, error: 'SCRIPT_ERROR', message: String(err && err.message ? err.message : err) });
   } finally {
@@ -5509,27 +5902,25 @@ function doGet(e) {
     }
 
     var parties = [], transactions = [], deletedParties = [], deletedTransactions = [];
+    var cloudVersion = getCloudVersion_(ss);
 
-    // Check if new clean format (Parties tab exists OR MyKhataBackup header starts with 'Date')
     var txVals = txSheet ? txSheet.getDataRange().getValues() : [];
     var isLegacyMixed = txVals.length > 0 && String(txVals[0][0] || '') === 'Type';
 
     if (isLegacyMixed) {
-      // Backward compatibility for old mixed MyKhataBackup format
       for (var i = 1; i < txVals.length; i++) {
         var r = txVals[i];
         if (r[0] === 'PARTY') {
           parties.push({ id: String(r[1]), name: cleanCell_(r[3]), phone: cleanCell_(r[6]) });
         } else if (r[0] === 'TX') {
-          transactions.push({ id: String(r[1]), partyId: String(r[2]), date: cleanCell_(r[3]), amount: Number(r[4]), type: cleanCell_(r[5]), mode: cleanCell_(r[6] || 'Cash'), note: cleanCell_(r[7]) });
+          transactions.push({ id: String(r[1]), partyId: String(r[2]), date: formatSheetDate_(r[3]), amount: Number(r[4]), type: cleanCell_(r[5]), mode: cleanCell_(r[6] || 'Cash'), note: cleanCell_(r[7]) });
         } else if (r[0] === 'DELETED_PARTY' && !isExpiredDeleted_(r[9])) {
-          deletedParties.push({ id: String(r[1]), name: cleanCell_(r[3]), phone: cleanCell_(r[6]), deletedAt: cleanCell_(r[9]) });
+          deletedParties.push({ id: String(r[1]), name: cleanCell_(r[3]), phone: cleanCell_(r[6]), deletedAt: formatSheetDate_(r[9]) });
         } else if (r[0] === 'DELETED_TX' && !isExpiredDeleted_(r[9])) {
-          deletedTransactions.push({ id: String(r[1]), partyId: String(r[2]), date: cleanCell_(r[3]), amount: Number(r[4]), type: cleanCell_(r[5]), mode: cleanCell_(r[6] || 'Cash'), note: cleanCell_(r[7]), deletedAt: cleanCell_(r[9]), partyName: cleanCell_(r[10]) });
+          deletedTransactions.push({ id: String(r[1]), partyId: String(r[2]), date: formatSheetDate_(r[3]), amount: Number(r[4]), type: cleanCell_(r[5]), mode: cleanCell_(r[6] || 'Cash'), note: cleanCell_(r[7]), deletedAt: formatSheetDate_(r[9]), partyName: cleanCell_(r[10]) });
         }
       }
     } else {
-      // New clean separate-tabs format
       if (partySheet) {
         var pVals = partySheet.getDataRange().getValues();
         for (var p = 1; p < pVals.length; p++) {
@@ -5539,7 +5930,7 @@ function doGet(e) {
           if (!pObj.id && !pObj.name) continue;
           if (pStatus === 'DELETED') {
             if (!isExpiredDeleted_(pr[8])) {
-              pObj.deletedAt = cleanCell_(pr[8]);
+              pObj.deletedAt = formatSheetDate_(pr[8]);
               deletedParties.push(pObj);
             }
           } else {
@@ -5556,7 +5947,7 @@ function doGet(e) {
         var tObj = {
           id: cleanCell_(tr[9]),
           partyId: cleanCell_(tr[10]),
-          date: cleanCell_(tr[0]),
+          date: formatSheetDate_(tr[0]),
           amount: amt,
           type: isCr ? 'credit' : 'debit',
           mode: cleanCell_(tr[5] || 'Cash'),
@@ -5565,7 +5956,7 @@ function doGet(e) {
         if (!tObj.id && amt <= 0) continue;
         if (tStatus === 'DELETED') {
           if (!isExpiredDeleted_(tr[8])) {
-            tObj.deletedAt = cleanCell_(tr[8]);
+            tObj.deletedAt = formatSheetDate_(tr[8]);
             tObj.partyName = cleanCell_(tr[1]);
             deletedTransactions.push(tObj);
           }
@@ -5575,7 +5966,15 @@ function doGet(e) {
       }
     }
 
-    return jsonOut_({ ok: true, parties: parties, transactions: transactions, deletedParties: deletedParties, deletedTransactions: deletedTransactions });
+    return jsonOut_({
+      ok: true,
+      cloudVersion: cloudVersion,
+      mirrorEnabled: Boolean(MIRROR_SHEET_ID && String(MIRROR_SHEET_ID).trim()),
+      parties: parties,
+      transactions: transactions,
+      deletedParties: deletedParties,
+      deletedTransactions: deletedTransactions
+    });
   } catch (err) {
     return jsonOut_({ ok: false, error: 'SCRIPT_ERROR', message: String(err && err.message ? err.message : err) });
   }
@@ -5622,17 +6021,7 @@ function copyBackupToTab_(targetTabName) {
   purgeExpiredFromLiveSheet_();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var source = ss.getSheetByName('MyKhataBackup');
-  if (!source) return;
-  var lastRow = source.getLastRow();
-  var lastCol = source.getLastColumn();
-  if (lastRow < 2 || lastCol < 1) return;
-  var values = source.getRange(1, 1, lastRow, lastCol).getValues();
-  var target = ss.getSheetByName(targetTabName) || ss.insertSheet(targetTabName);
-  target.clearContents();
-  target.getRange(1, 1, values.length, values[0].length).setValues(values);
-  styleHeader_(target, values[0].length);
-  var timeStr = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm a');
-  target.getRange(1, values[0].length + 1).setValue('Snapshot Taken: ' + timeStr);
+  copySheetValues_(ss, source, targetTabName, 'Snapshot Taken');
 }
 
 function runWeeklyBackup() {
@@ -5648,6 +6037,14 @@ function runMonthlyBackup() {
       if (state.pendingSync) localStorage.setItem('mk_pending_sync', '1');
       else localStorage.removeItem('mk_pending_sync');
       updateSyncStatusUI();
+    }
+
+    function setCloudVersion(ver) {
+      const n = parseInt(ver, 10);
+      if (isFinite(n) && n >= 0) {
+        state.cloudVersion = n;
+        localStorage.setItem('mk_cloud_version', String(n));
+      }
     }
 
     async function pushToGoogleSheet(silent = false, forceOverwrite = false) {
@@ -5673,6 +6070,7 @@ function runMonthlyBackup() {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             secret: state.sheetSecret || '',
+            baseVersion: state.cloudVersion || 0,
             forceOverwrite: Boolean(forceOverwrite),
             parties: state.parties,
             transactions: state.transactions,
@@ -5689,34 +6087,43 @@ function runMonthlyBackup() {
           throw new Error('Galat Sheet URL ya Apps Script deployment (JSON response nahi mila)');
         }
         if (!result || result.ok !== true) {
-          if (result && result.error === 'OVERWRITE_BLOCKED') {
+          if (result && (result.error === 'CLOUD_NEWER' || result.error === 'OVERWRITE_BLOCKED')) {
             markPendingSync(true);
             if (!silent) {
-              const ok = await customConfirm(
-                'Overwrite Cloud Backup?',
-                `Google Sheet mein ${result.existingCount} entries hain jabki is phone par sirf ${result.incomingCount} entries hain. Naye phone par pehle "Restore Sheet" karein. Kya aap phir bhi Sheet overwrite karna chahte hain?`,
-                'Overwrite Anyway',
-                true
-              );
-              if (ok) return pushToGoogleSheet(false, true);
+              const title = result.error === 'CLOUD_NEWER' ? '🚨 Cloud par Naya Data Hai!' : '⚠️ Overwrite Cloud Backup?';
+              const msg = result.error === 'CLOUD_NEWER'
+                ? `Cloud Sheet par naya version (v${result.cloudVersion}, ${result.existingCount} entries) hai jabki is phone par purana version (v${result.baseVersion}, ${result.incomingCount} entries) hai. Purane phone se sync karne par naya data mit sakta hai! Pehle "Restore Sheet" karein. Kya aap phir bhi Cloud overwrite karna chahte hain?`
+                : `Google Sheet mein ${result.existingCount} entries hain jabki is phone par sirf ${result.incomingCount} entries hain. Naye/purane phone par pehle "Restore Sheet" karein. Kya aap phir bhi Sheet overwrite karna chahte hain?`;
+              const ok = await customConfirm(title, msg, 'Overwrite Anyway', true);
+              if (ok) {
+                requestPin('Cloud Sheet overwrite karne ke liye 4-digit passcode daalein:', () => pushToGoogleSheet(false, true));
+              }
             } else {
-              showToast('⚠️ Auto-sync roka gaya: Sheet par zyada data hai. Settings se Restore ya Sync check karein.', null, null, 4500);
+              showToast('🚨 Auto-sync roka gaya: Cloud Sheet par naya/zyada data hai! Health Check dekhein.', null, null, 5000);
             }
             return;
           }
           if (result && result.error === 'UNAUTHORIZED') {
             markPendingSync(true);
-            showToast('Sync Secret Key galat hai — Settings -> Manage Sheet URL check karein', null, null, 4000);
+            showToast('Sync Secret Key galat hai — Settings -> URL & Script check karein', null, null, 4000);
             return;
           }
           throw new Error((result && result.message) || 'Sheet sync rejected');
         }
 
+        if (typeof result.cloudVersion === 'number') {
+          setCloudVersion(result.cloudVersion);
+        }
         state.lastSync = new Date().toLocaleString('en-IN');
         localStorage.setItem('mk_last_sync', state.lastSync);
         recordBackupTimestamp();
         markPendingSync(false);
-        if (!silent) showToast('Google Sheet sync complete!');
+        if (!silent) {
+          const mirrorNote = result.mirror && result.mirror.enabled
+            ? (result.mirror.ok ? ' (+ 2nd Mirror Sheet ✅)' : ' (⚠️ 2nd Mirror Sheet error)')
+            : '';
+          showToast('Google Sheet sync complete!' + mirrorNote, null, null, 3200);
+        }
       } catch (err) {
         markPendingSync(true);
         if (!silent) showToast('Sync failed: ' + err.message, null, null, 4000);
@@ -5764,18 +6171,20 @@ function runMonthlyBackup() {
           showToast('Google Sheet backup khaali hai! Aapka local data safe rakha gaya hai.', null, null, 4000);
           return;
         }
-        const delP = Array.isArray(data.deletedParties) ? data.deletedParties : [];
-        const delT = Array.isArray(data.deletedTransactions) ? data.deletedTransactions : [];
-        await dbBulkReplace(data.parties, data.transactions, delP, delT);
-        state.parties = data.parties;
-        state.transactions = data.transactions;
-        state.deletedParties = delP;
-        state.deletedTransactions = delT;
+        const clean = sanitizeImportedDataset(data.parties, data.transactions, data.deletedParties, data.deletedTransactions);
+        await dbBulkReplace(clean.parties, clean.transactions, clean.deletedParties, clean.deletedTransactions);
+        state.parties = clean.parties;
+        state.transactions = clean.transactions;
+        state.deletedParties = clean.deletedParties;
+        state.deletedTransactions = clean.deletedTransactions;
+        if (typeof data.cloudVersion === 'number') {
+          setCloudVersion(data.cloudVersion);
+        }
         await purgeExpiredRecycleBin();
         markPendingSync(false);
         closeModal('settingsModal');
         renderHome();
-        showToast(`Restored ${data.parties.length} parties & ${data.transactions.length} entries!`);
+        showToast(`Restored ${clean.parties.length} parties & ${clean.transactions.length} entries!`);
       } catch (err) {
         showToast('Restore failed: ' + err.message, null, null, 4000);
       }
@@ -5858,6 +6267,362 @@ function runMonthlyBackup() {
       document.getElementById('btnUnlockSheetUrl').textContent = hasUrl ? '🔓 Unlock to Change URL / Key' : '➕ Add Google Sheet URL';
       setSheetUrlEditMode(!hasUrl);
       openModal('sheetUrlModal');
+    }
+
+
+    // =========================================================
+    // 10B. MERGE DUPLICATE PARTIES TOOL
+    // =========================================================
+    let mergeKeepSide = 'A'; // 'A' or 'B'
+
+    function populateMergeDropdowns() {
+      const q = (document.getElementById('mergeSearchInput').value || '').trim().toLowerCase();
+      const stats = computePartyStats().sort((a, b) => a.name.localeCompare(b.name));
+      const filtered = q ? stats.filter((p) => p.name.toLowerCase().includes(q)) : stats;
+
+      const selA = document.getElementById('mergePartyA');
+      const selB = document.getElementById('mergePartyB');
+      const prevA = selA.value;
+      const prevB = selB.value;
+
+      const buildListWithSelected = (selectedId) => {
+        if (!selectedId || filtered.some((p) => p.id === selectedId)) return filtered;
+        const found = stats.find((p) => p.id === selectedId);
+        return found ? [found, ...filtered] : filtered;
+      };
+
+      const makeOptions = (list) => {
+        let out = '<option value="">-- Party Chunein --</option>';
+        for (const p of list) {
+          const balTxt = Math.abs(p.net) <= 0.004
+            ? 'Settled ₹0'
+            : `₹${formatINR(p.net)} ${p.net > 0 ? 'Cr' : 'Dr'}`;
+          out += `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${p.count} entries • ${balTxt})</option>`;
+        }
+        return out;
+      };
+
+      const listA = buildListWithSelected(prevA);
+      const listB = buildListWithSelected(prevB);
+      selA.innerHTML = makeOptions(listA);
+      selB.innerHTML = makeOptions(listB);
+      if (listA.some((p) => p.id === prevA)) selA.value = prevA;
+      if (listB.some((p) => p.id === prevB)) selB.value = prevB;
+      updateMergePreview();
+    }
+
+    function openMergeModal() {
+      if (state.parties.length < 2) {
+        showToast('Merge karne ke liye kam se kam 2 parties honi chahiye');
+        return;
+      }
+      mergeKeepSide = 'A';
+      document.getElementById('mergeSearchInput').value = '';
+      document.getElementById('mergePartyA').value = '';
+      document.getElementById('mergePartyB').value = '';
+      populateMergeDropdowns();
+      openModal('mergeModal');
+    }
+
+    function updateMergePreview() {
+      const idA = document.getElementById('mergePartyA').value;
+      const idB = document.getElementById('mergePartyB').value;
+      const choiceWrap = document.getElementById('mergeNameChoiceWrap');
+      const prevBox = document.getElementById('mergePreviewBox');
+      const execBtn = document.getElementById('btnExecuteMerge');
+      const btnA = document.getElementById('btnKeepNameA');
+      const btnB = document.getElementById('btnKeepNameB');
+
+      if (!idA || !idB) {
+        choiceWrap.style.display = 'none';
+        prevBox.style.display = 'none';
+        execBtn.disabled = true;
+        return;
+      }
+      if (idA === idB) {
+        choiceWrap.style.display = 'none';
+        prevBox.style.display = 'block';
+        prevBox.innerHTML = '⚠️ Dono dropdown mein alag-alag parties select karein.';
+        execBtn.disabled = true;
+        return;
+      }
+
+      const stats = computePartyStats();
+      const pA = stats.find((p) => p.id === idA);
+      const pB = stats.find((p) => p.id === idB);
+      if (!pA || !pB) return;
+
+      choiceWrap.style.display = 'block';
+      btnA.textContent = pA.name;
+      btnB.textContent = pB.name;
+      btnA.className = 'toggle-btn' + (mergeKeepSide === 'A' ? ' active-blue' : '');
+      btnB.className = 'toggle-btn' + (mergeKeepSide === 'B' ? ' active-blue' : '');
+
+      const kept = mergeKeepSide === 'A' ? pA : pB;
+      const removed = mergeKeepSide === 'A' ? pB : pA;
+      const combinedCount = pA.count + pB.count;
+      const combinedNet = round2(pA.net + pB.net);
+      const netLabel = Math.abs(combinedNet) <= 0.004
+        ? '₹ 0 (Settled)'
+        : `₹ ${formatINR(combinedNet)} ${combinedNet > 0 ? 'Cr (You will give)' : 'Dr (You will get)'}`;
+      const mergedPhones = parsePhoneList([kept.phone || '', removed.phone || ''].join(', '));
+
+      prevBox.style.display = 'block';
+      prevBox.innerHTML = `
+        <div><strong>✅ Final Party Name:</strong> ${escapeHtml(kept.name)}</div>
+        <div><strong>🗑️ Extra Party Hat Jayegi:</strong> ${escapeHtml(removed.name)}</div>
+        <div><strong>📊 Total Entries After Merge:</strong> ${combinedCount} (${pA.count} + ${pB.count})</div>
+        <div><strong>💰 Combined Net Balance:</strong> ${netLabel}</div>
+        ${mergedPhones.length ? `<div><strong>📞 Phone:</strong> ${escapeHtml(mergedPhones.join(', '))}</div>` : ''}`;
+      execBtn.disabled = false;
+    }
+
+    async function executeMergeParties() {
+      const idA = document.getElementById('mergePartyA').value;
+      const idB = document.getElementById('mergePartyB').value;
+      if (!idA || !idB || idA === idB) return;
+
+      const pA = state.parties.find((p) => p.id === idA);
+      const pB = state.parties.find((p) => p.id === idB);
+      if (!pA || !pB) return;
+
+      const kept = mergeKeepSide === 'A' ? pA : pB;
+      const removed = mergeKeepSide === 'A' ? pB : pA;
+      const movedCount = state.transactions.filter((t) => t.partyId === removed.id).length;
+
+      const ok = await customConfirm(
+        'Merge Parties Confirm?',
+        `"${removed.name}" ki saari ${movedCount} entries "${kept.name}" mein shift ho jayengi aur "${removed.name}" list se hat jayega. Kya aap sure hain?`,
+        'Merge Now',
+        true
+      );
+      if (!ok) return;
+
+      requestPin('Dono parties ko merge karne ke liye 4-digit passcode daalein:', async () => {
+        try {
+          const now = new Date().toISOString();
+          const mergedPhones = parsePhoneList([kept.phone || '', removed.phone || ''].join(', ')).join(', ');
+          const updatedKept = { ...kept, phone: mergedPhones, updatedAt: now };
+
+          // 1. Move all active transactions of `removed` to `kept`
+          for (let i = 0; i < state.transactions.length; i++) {
+            if (state.transactions[i].partyId === removed.id) {
+              const movedTx = { ...state.transactions[i], partyId: kept.id, updatedAt: now };
+              await dbPut('transactions', movedTx);
+              state.transactions[i] = movedTx;
+            }
+          }
+
+          // 2. Also remap any Recycle Bin deletedTransactions of `removed` to `kept`
+          for (let j = 0; j < state.deletedTransactions.length; j++) {
+            if (state.deletedTransactions[j].partyId === removed.id) {
+              const updDel = { ...state.deletedTransactions[j], partyId: kept.id, partyName: kept.name };
+              await dbPut('deletedTransactions', updDel);
+              state.deletedTransactions[j] = updDel;
+            }
+          }
+
+          // 3. Save updated kept party & delete removed empty party
+          await dbPut('parties', updatedKept);
+          await dbDelete('parties', removed.id);
+
+          const keptIdx = state.parties.findIndex((p) => p.id === kept.id);
+          if (keptIdx >= 0) state.parties[keptIdx] = updatedKept;
+          state.parties = state.parties.filter((p) => p.id !== removed.id);
+
+          if (state.activePartyId === removed.id) {
+            state.activePartyId = kept.id;
+          }
+
+          closeModal('mergeModal');
+          closeModal('settingsModal');
+          renderHome();
+          if (state.activePartyId) renderPartyDetail();
+          showToast(`"${removed.name}" ko "${kept.name}" mein merge kar diya gaya!`);
+          maybeAutoSync();
+        } catch (err) {
+          console.error(err);
+          showToast('Merge failed: ' + (err.message || 'Storage error'));
+        }
+      });
+    }
+
+    // =========================================================
+    // 10C. GOOGLE SHEET BACKUP HEALTH CHECK
+    // =========================================================
+    async function runSheetHealthCheck() {
+      const url = (state.sheetUrl || '').trim();
+      if (!url) {
+        showToast('Pehle Google Sheet URL set karein');
+        return;
+      }
+      if (!navigator.onLine) {
+        showToast('Health Check ke liye internet ON karein');
+        return;
+      }
+      const bodyEl = document.getElementById('healthModalBody');
+      const syncBtn = document.getElementById('btnHealthSyncNow');
+      const restoreBtn = document.getElementById('btnHealthRestoreNow');
+      bodyEl.innerHTML = '<div style="padding:18px 0;text-align:center;color:var(--muted);font-weight:700;">⏳ Entry-by-entry Phone aur Google Sheet compare ho raha hai...</div>';
+      syncBtn.style.display = 'none';
+      if (restoreBtn) restoreBtn.style.display = 'none';
+      openModal('healthModal');
+
+      try {
+        const reqUrl = state.sheetSecret
+          ? url + (url.includes('?') ? '&' : '?') + 'secret=' + encodeURIComponent(state.sheetSecret)
+          : url;
+        const resp = await fetch(reqUrl, { redirect: 'follow' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const text = await resp.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch {
+          throw new Error('Galat Sheet URL ya Apps Script deployment');
+        }
+        if (data && data.ok === false) {
+          throw new Error(data.message || data.error || 'Sheet read failed');
+        }
+
+        const cParties = Array.isArray(data.parties) ? data.parties : [];
+        const cTxs = Array.isArray(data.transactions) ? data.transactions : [];
+        const cloudVer = Number(data.cloudVersion) || 0;
+        const localVer = state.cloudVersion || 0;
+        const cloudIsNewer = cloudVer > 0 && cloudVer > localVer;
+        const cloudHasMore = cTxs.length > state.transactions.length;
+
+        const calcTotals = (txs) => {
+          let dr = 0, cr = 0;
+          for (const t of txs) {
+            if (t.type === 'credit') cr = round2(cr + (Number(t.amount) || 0));
+            else dr = round2(dr + (Number(t.amount) || 0));
+          }
+          return { dr, cr, net: round2(cr - dr) };
+        };
+
+        const loc = calcTotals(state.transactions);
+        const cld = calcTotals(cTxs);
+
+        const locPartyMap = new Map(state.parties.map((p) => [String(p.id), p]));
+        const cldPartyMap = new Map(cParties.map((p) => [String(p.id), p]));
+        let onlyLocParties = 0, onlyCldParties = 0, modParties = 0;
+        const sampleDiffs = [];
+
+        for (const [id, lp] of locPartyMap.entries()) {
+          const cp = cldPartyMap.get(id);
+          if (!cp) {
+            onlyLocParties++;
+            if (sampleDiffs.length < 3) sampleDiffs.push(`Party sirf Phone par: ${lp.name}`);
+          } else {
+            const nameDiff = (lp.name || '').trim() !== (cp.name || '').trim();
+            const phoneDiff = (lp.phone || '').trim() !== (cp.phone || '').trim();
+            if (nameDiff || phoneDiff) {
+              modParties++;
+              if (sampleDiffs.length < 3) sampleDiffs.push(`Party alag (${lp.name}): ${nameDiff ? 'Name' : 'Phone'} mismatch`);
+            }
+          }
+        }
+        for (const [id, cp] of cldPartyMap.entries()) {
+          if (!locPartyMap.has(id)) {
+            onlyCldParties++;
+            if (sampleDiffs.length < 3) sampleDiffs.push(`Party sirf Sheet par: ${cp.name}`);
+          }
+        }
+
+        const normDate10 = (d) => normalizeDateStr(String(d || '')).slice(0, 10);
+        const locTxMap = new Map(state.transactions.map((t) => [String(t.id), t]));
+        const cldTxMap = new Map(cTxs.map((t) => [String(t.id), t]));
+        let onlyLocTxs = 0, onlyCldTxs = 0, modTxs = 0;
+
+        for (const [id, lt] of locTxMap.entries()) {
+          const ct = cldTxMap.get(id);
+          if (!ct) {
+            onlyLocTxs++;
+            if (sampleDiffs.length < 3) sampleDiffs.push(`Entry sirf Phone par: ₹${formatINR(lt.amount)} (${normDate10(lt.date)})`);
+          } else {
+            const diffs = [];
+            if (String(lt.partyId) !== String(ct.partyId)) diffs.push('Party');
+            if (normDate10(lt.date) !== normDate10(ct.date)) diffs.push('Date');
+            if (Math.abs(round2(lt.amount) - round2(ct.amount)) > 0.01) diffs.push('Amount');
+            if ((lt.type || '') !== (ct.type || '')) diffs.push('Type');
+            if ((lt.mode || 'Cash').trim() !== (ct.mode || 'Cash').trim()) diffs.push('Mode');
+            if ((lt.note || '').trim() !== (ct.note || '').trim()) diffs.push('Note');
+            if (diffs.length > 0) {
+              modTxs++;
+              if (sampleDiffs.length < 3) sampleDiffs.push(`Entry alag (₹${formatINR(lt.amount)}): ${diffs.join(', ')} mismatch`);
+            }
+          }
+        }
+        for (const [id, ct] of cldTxMap.entries()) {
+          if (!locTxMap.has(id)) {
+            onlyCldTxs++;
+            if (sampleDiffs.length < 3) sampleDiffs.push(`Entry sirf Sheet par: ₹${formatINR(ct.amount)} (${normDate10(ct.date)})`);
+          }
+        }
+
+        const totalDiffs = onlyLocParties + onlyCldParties + modParties + onlyLocTxs + onlyCldTxs + modTxs;
+        const partiesMatch = state.parties.length === cParties.length && onlyLocParties === 0 && onlyCldParties === 0 && modParties === 0;
+        const txsMatch = state.transactions.length === cTxs.length && onlyLocTxs === 0 && onlyCldTxs === 0 && modTxs === 0;
+        const netMatch = Math.abs(loc.net - cld.net) <= 0.01 && Math.abs(loc.dr - cld.dr) <= 0.01 && Math.abs(loc.cr - cld.cr) <= 0.01;
+        const allMatch = totalDiffs === 0 && netMatch && !state.pendingSync && !cloudIsNewer;
+        const preferRestore = cloudIsNewer || cloudHasMore;
+
+        const fmtNet = (n) => `₹${formatINR(n)}${n > 0.004 ? ' Cr' : (n < -0.004 ? ' Dr' : '')}`;
+        const mirrorBadge = data.mirrorEnabled
+          ? '<div style="font-size:12px;color:#065F46;font-weight:700;margin-bottom:8px;">🛡️ 2nd Mirror Sheet Backup: ENABLED ✅</div>'
+          : '<div style="font-size:12px;color:#92400E;font-weight:700;margin-bottom:8px;">ℹ️ 2nd Mirror Sheet abhi set nahi hai (Apps Script mein MIRROR_SHEET_ID daal kar ON kar sakte hain).</div>';
+
+        const statusMsg = allMatch
+          ? '✅ Entry-by-entry 100% Match! Har party, date, amount aur note Phone aur Sheet par bilkul same hai.'
+          : (preferRestore
+            ? '🚨 Cloud Sheet par NAYA ya ZYADA data hai! Galti se Sync mat dabayein — pehle Restore Sheet karein.'
+            : `⚠️ ${totalDiffs} farak mila hai (Note/Date/Name/Count mismatch). Neeche details dekhein.`);
+
+        const diffHtml = sampleDiffs.length > 0
+          ? `<div style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-bottom:10px;line-height:1.45;">
+              <strong>Mismatches (${totalDiffs}):</strong><br>${sampleDiffs.map((s) => '• ' + escapeHtml(s)).join('<br>')}
+              ${totalDiffs > sampleDiffs.length ? `<br><em>...aur ${totalDiffs - sampleDiffs.length} aur farak</em>` : ''}
+            </div>`
+          : '';
+
+        bodyEl.innerHTML = `
+          <div class="${allMatch ? 'health-status-ok' : 'health-status-warn'}">${statusMsg}</div>
+          ${mirrorBadge}
+          <div class="health-grid">
+            <div class="health-hdr">Metric</div>
+            <div class="health-hdr" style="text-align:right;">Phone</div>
+            <div class="health-hdr" style="text-align:right;">Sheet</div>
+
+            <div class="health-cell">Parties</div>
+            <div class="health-cell" style="text-align:right;">${state.parties.length}</div>
+            <div class="health-cell" style="text-align:right;color:${partiesMatch ? 'var(--green)' : 'var(--red)'};">${cParties.length} ${partiesMatch ? '✅' : '⚠️'}</div>
+
+            <div class="health-cell">Entries</div>
+            <div class="health-cell" style="text-align:right;">${state.transactions.length}</div>
+            <div class="health-cell" style="text-align:right;color:${txsMatch ? 'var(--green)' : 'var(--red)'};">${cTxs.length} ${txsMatch ? '✅' : '⚠️'}</div>
+
+            <div class="health-cell">Sync Ver.</div>
+            <div class="health-cell" style="text-align:right;">v${localVer}</div>
+            <div class="health-cell" style="text-align:right;color:${cloudIsNewer ? 'var(--red)' : 'var(--green)'};">v${cloudVer} ${cloudIsNewer ? '🚨' : '✅'}</div>
+
+            <div class="health-cell">Net Balance</div>
+            <div class="health-cell" style="text-align:right;">${fmtNet(loc.net)}</div>
+            <div class="health-cell" style="text-align:right;color:${netMatch ? 'var(--green)' : 'var(--red)'};">${fmtNet(cld.net)} ${netMatch ? '✅' : '⚠️'}</div>
+          </div>
+          ${diffHtml}
+          ${state.pendingSync ? '<div style="font-size:12.5px;color:var(--red);font-weight:700;margin-bottom:8px;">⏳ Pending offline sync detect hua hai.</div>' : ''}`;
+
+        if (!allMatch) {
+          if (preferRestore) {
+            if (restoreBtn) restoreBtn.style.display = 'inline-flex';
+            syncBtn.style.display = 'none';
+          } else {
+            syncBtn.style.display = 'inline-flex';
+            if (restoreBtn) restoreBtn.style.display = 'none';
+          }
+        }
+      } catch (err) {
+        bodyEl.innerHTML = `<div class="health-status-warn">❌ Health Check fail hua: ${escapeHtml(err.message || 'Unknown error')}</div>`;
+      }
     }
 
     // =========================================================
@@ -6203,6 +6968,47 @@ function runMonthlyBackup() {
       });
 
       document.getElementById('btnOpenRecycleBin').addEventListener('click', openRecycleBin);
+      // Sheet Health Check & Merge Duplicate Parties events
+      document.getElementById('btnSheetHealthCheck').addEventListener('click', runSheetHealthCheck);
+      document.getElementById('btnHealthClose').addEventListener('click', () => closeModal('healthModal'));
+      document.getElementById('btnHealthSyncNow').addEventListener('click', () => {
+        closeModal('healthModal');
+        pushToGoogleSheet(false);
+      });
+      document.getElementById('btnHealthRestoreNow').addEventListener('click', () => {
+        closeModal('healthModal');
+        pullFromGoogleSheet();
+      });
+      // Safe delegated Recycle Bin action listener (no inline onclick XSS)
+      document.getElementById('recycleList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-recycle-action]');
+        if (!btn) return;
+        const act = btn.dataset.recycleAction;
+        const id = btn.dataset.id;
+        if (!id) return;
+        if (act === 'restore-party') restoreDeletedParty(id);
+        else if (act === 'perm-del-party') permanentlyDeleteParty(id);
+        else if (act === 'restore-tx') restoreDeletedTx(id);
+        else if (act === 'perm-del-tx') permanentlyDeleteTx(id);
+      });
+      document.getElementById('healthModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal('healthModal');
+      });
+
+      document.getElementById('btnOpenMergeParties').addEventListener('click', openMergeModal);
+      document.getElementById('mergeSearchInput').addEventListener('input', populateMergeDropdowns);
+      document.getElementById('mergePartyA').addEventListener('change', updateMergePreview);
+      document.getElementById('mergePartyB').addEventListener('change', updateMergePreview);
+      document.getElementById('btnKeepNameA').addEventListener('click', () => {
+        mergeKeepSide = 'A';
+        updateMergePreview();
+      });
+      document.getElementById('btnKeepNameB').addEventListener('click', () => {
+        mergeKeepSide = 'B';
+        updateMergePreview();
+      });
+      document.getElementById('btnExecuteMerge').addEventListener('click', executeMergeParties);
+
       // Share Options Modal (With / Without Description & Since Last Settled)
       document.getElementById('chkShareDesc').addEventListener('change', (e) => {
         state.shareIncludeDesc = e.target.checked;
