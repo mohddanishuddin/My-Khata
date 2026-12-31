@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-khata-cache-v4.11';
+const CACHE_NAME = 'my-khata-cache-v4.12';
 const CORE_ASSETS = [
   './',
   './index.html',

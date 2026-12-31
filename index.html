@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="My Ledger" />
-  <link rel="manifest" href="./manifest.json?v=4.11" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4.11" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=4.11" />
+  <link rel="manifest" href="./manifest.json?v=4.12" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4.12" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=4.12" />
 
   <!-- Offline-cached libraries for PDF & Excel export -->
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -1689,6 +1689,65 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .note-suggest-wrap {
+      position: relative;
+    }
+    .note-suggest-list {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      margin-top: 6px;
+      max-height: 175px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .note-suggest-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: none;
+      border-bottom: 1px solid #EEF2F6;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: var(--fs-sub);
+      text-align: left;
+      cursor: pointer;
+    }
+    .note-suggest-item:last-child {
+      border-bottom: none;
+    }
+    .note-suggest-item:active,
+    .note-suggest-item:hover {
+      background: #F1F5FD;
+    }
+    .note-suggest-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .note-suggest-badge {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #EEF2F7;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .note-suggest-badge.same {
+      background: #E0ECFF;
+      color: var(--primary);
+    }
   </style>
 </head>
 <body data-font="large">
@@ -1814,6 +1873,7 @@
         <button class="btn-primary" id="btnOpenPartyReport" style="flex:1;padding:10px 10px;font-size:var(--fs-sub);">📊 Report</button>
         <button class="btn-green" id="btnSharePartyPdf" style="flex:1;padding:9px 10px;background:#16A34A;" title="WhatsApp par PDF aur Summary share karein" aria-label="Share on WhatsApp"><svg viewBox="0 0 32 32" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16c0 2.353.614 4.651 1.78 6.676L2.667 29.333l6.835-1.792A13.27 13.27 0 0 0 16.004 29.333c7.36 0 13.329-5.973 13.329-13.333S23.364 2.667 16.004 2.667zm0 24.42c-2.067 0-4.093-.555-5.86-1.605l-.42-.25-4.056 1.064 1.083-3.953-.273-.435A11.03 11.03 0 0 1 4.916 16c0-6.112 4.974-11.086 11.088-11.086 6.112 0 11.084 4.974 11.084 11.086 0 6.112-4.972 11.087-11.084 11.087zm6.082-8.303c-.333-.167-1.972-.973-2.278-1.084-.305-.111-.528-.167-.75.167-.223.333-.861 1.084-1.056 1.306-.194.222-.389.25-.722.083-.333-.167-1.407-.519-2.681-1.655-.991-.884-1.66-1.976-1.855-2.31-.194-.333-.021-.514.146-.68.15-.15.333-.389.5-.583.167-.195.223-.334.334-.556.111-.222.055-.417-.028-.583-.083-.167-.75-1.806-1.028-2.473-.27-.649-.545-.561-.75-.571l-.639-.011c-.222 0-.583.083-.889.417-.305.333-1.167 1.14-1.167 2.779 0 1.639 1.195 3.223 1.361 3.445.167.222 2.35 3.588 5.694 5.032.795.343 1.416.548 1.9.701.798.254 1.525.218 2.1.132.641-.096 1.972-.806 2.25-1.584.278-.778.278-1.445.195-1.584-.084-.139-.306-.222-.639-.389z"/></svg></button>
         <button class="btn-outline" id="btnDownloadPartyPdf" title="Download PDF" style="padding:10px 11px;">⬇️</button>
+        <button class="btn-outline" id="btnDownloadPartyExcel" title="Download Party Excel (.xlsx)" style="padding:10px 11px;">📗</button>
         <button class="btn-outline" id="btnToggleTxSearch" title="Search notes" style="padding:10px 11px;">🔍</button>
       </div>
 
@@ -1844,6 +1904,7 @@
           <div id="reportScreenTitle" class="app-title">Report</div>
         </div>
         <div class="topbar-actions">
+          <button class="icon-btn" id="btnExportPartyExcel" title="Download Party Excel" style="font-size:13px;">📗 Excel</button>
           <button class="icon-btn" id="btnResetReportFilters" title="Reset Filters" style="font-size:13px;">Reset</button>
         </div>
       </div>
@@ -2047,7 +2108,10 @@
 
         <div class="form-group">
           <label>Details / Description</label>
-          <textarea id="inputTxNote" class="form-control" rows="3" placeholder="e.g. cash diye, rent, gpay..."></textarea>
+          <div id="txNoteWrap" class="note-suggest-wrap">
+            <textarea id="inputTxNote" class="form-control" rows="3" placeholder="e.g. cash diye, rent, gpay..."></textarea>
+            <div id="txNoteSuggestions" class="note-suggest-list" style="display:none;"></div>
+          </div>
         </div>
 
         <div class="btn-row">
@@ -2170,7 +2234,7 @@
           <div class="set-card-hdr">
             <h4>6. App Version &amp; Update</h4>
             <div class="set-card-hdr-right">
-              <span class="ver-pill">v4.11</span>
+              <span class="ver-pill">v4.12</span>
               <button type="button" class="help-q-btn" data-help="update" title="Is setting ke baare mein jaanein">?</button>
             </div>
           </div>
@@ -2590,10 +2654,49 @@
       state.transactions = transactions;
       state.deletedParties = deletedParties;
       state.deletedTransactions = deletedTransactions;
+      await purgeOrphanedDeletedTransactions();
       const purged = await purgeExpiredRecycleBin();
       if (purged > 0) {
         maybeAutoSync();
       }
+    }
+
+    function getActiveTransactions(partyId = null) {
+      const deletedTxIds = new Set((state.deletedTransactions || []).map((t) => String(t.id)));
+      const deletedPartyIds = new Set((state.deletedParties || []).map((p) => String(p.id)));
+      return (state.transactions || []).filter((t) => {
+        if (!t) return false;
+        if (t.deletedAt) return false;
+        if (String(t.status || '').trim().toUpperCase() === 'DELETED') return false;
+        if (deletedTxIds.has(String(t.id))) return false;
+        if (deletedPartyIds.has(String(t.partyId))) return false;
+        if (partyId !== null && t.partyId !== partyId) return false;
+        return true;
+      });
+    }
+
+    async function purgeOrphanedDeletedTransactions() {
+      const deletedTxIds = new Set((state.deletedTransactions || []).map((t) => String(t.id)));
+      const toRemove = [];
+      const kept = [];
+      for (const t of (state.transactions || [])) {
+        const isDel = !t ||
+          Boolean(t.deletedAt) ||
+          String(t.status || '').trim().toUpperCase() === 'DELETED' ||
+          deletedTxIds.has(String(t.id));
+        if (isDel) {
+          if (t && t.id != null) toRemove.push(t.id);
+        } else {
+          kept.push(t);
+        }
+      }
+      if (toRemove.length > 0) {
+        state.transactions = kept;
+        for (const id of toRemove) {
+          try { await dbDelete('transactions', id); } catch (e) {}
+        }
+      }
+      return toRemove.length;
     }
 
     // =========================================================
@@ -2722,7 +2825,7 @@
           firstDate: ''
         });
       }
-      for (const t of state.transactions) {
+      for (const t of getActiveTransactions()) {
         const rec = map.get(t.partyId);
         if (!rec) continue;
         if (t.type === 'credit') rec.credit = round2(rec.credit + t.amount);
@@ -2757,7 +2860,7 @@
       if (!q) return [];
       const partyNameById = new Map(state.parties.map((p) => [p.id, p.name]));
       const matches = [];
-      for (const t of state.transactions) {
+      for (const t of getActiveTransactions()) {
         const pName = partyNameById.get(t.partyId) || 'Unknown';
         const hit = (t.note || '').toLowerCase().includes(q) ||
                     String(t.amount).includes(q) ||
@@ -3038,8 +3141,8 @@
 
     function getPartyDateRange(partyId) {
       let minD = '', maxD = '';
-      for (const t of state.transactions) {
-        if (t.partyId !== partyId || !t.date) continue;
+      for (const t of getActiveTransactions(partyId)) {
+        if (!t.date) continue;
         const d10 = t.date.slice(0, 10);
         if (!minD || d10 < minD) minD = d10;
         if (!maxD || d10 > maxD) maxD = d10;
@@ -3049,7 +3152,7 @@
 
     function getAllTransactionsDateRange() {
       let minD = '', maxD = '';
-      for (const t of state.transactions) {
+      for (const t of getActiveTransactions()) {
         if (!t.date) continue;
         const d10 = t.date.slice(0, 10);
         if (!minD || d10 < minD) minD = d10;
@@ -3301,7 +3404,7 @@
       const filterVal = document.getElementById('allRepQuickFilter').value || 'all';
 
       // Sort all transactions newest first (date desc, id desc)
-      const sorted = state.transactions.slice().sort((a, b) =>
+      const sorted = getActiveTransactions().slice().sort((a, b) =>
         (b.date || '').localeCompare(a.date || '') || String(b.id).localeCompare(String(a.id), undefined, { numeric: true })
       );
 
@@ -3607,8 +3710,7 @@
     });
 
     function getPartyTransactionsChrono(partyId) {
-      const txs = state.transactions
-        .filter((t) => t.partyId === partyId)
+      const txs = getActiveTransactions(partyId)
         .sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
       let run = 0;
       return txs.map((t) => {
@@ -3727,6 +3829,7 @@
       if (el) el.classList.remove('open');
       if (id === 'sheetUrlModal' && typeof hideSecretInput === 'function') hideSecretInput();
       if (id === 'pinModal' && typeof stopPinLockTimer === 'function') stopPinLockTimer();
+      if (id === 'txModal' && typeof hideNoteSuggestions === 'function') hideNoteSuggestions();
       const idx = modalStack.lastIndexOf(id);
       if (idx >= 0) modalStack.splice(idx, 1);
       if (!fromPop && history.state && history.state.modal === id) {
@@ -3743,6 +3846,7 @@
         if (el) el.classList.remove('open');
         if (id === 'sheetUrlModal' && typeof hideSecretInput === 'function') hideSecretInput();
         if (id === 'pinModal' && typeof stopPinLockTimer === 'function') stopPinLockTimer();
+        if (id === 'txModal' && typeof hideNoteSuggestions === 'function') hideNoteSuggestions();
         const idx = modalStack.lastIndexOf(id);
         if (idx >= 0) {
           modalStack.splice(idx, 1);
@@ -4101,8 +4205,92 @@
       }
     }
 
+    function hideNoteSuggestions() {
+      const box = document.getElementById('txNoteSuggestions');
+      if (box) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+      }
+    }
+
+    function renderNoteSuggestions() {
+      const inp = document.getElementById('inputTxNote');
+      const box = document.getElementById('txNoteSuggestions');
+      if (!inp || !box) return;
+      const raw = (inp.value || '').trim();
+      if (raw.length < 3) {
+        hideNoteSuggestions();
+        return;
+      }
+      const q = raw.toLowerCase();
+      const activeTx = state.editingTxId ? getActiveTransactions().find((t) => t.id === state.editingTxId) : null;
+      const activePartyId = state.activePartyId || (activeTx ? activeTx.partyId : null);
+      const map = new Map();
+
+      for (const t of getActiveTransactions()) {
+        const note = String(t.note || '').trim();
+        if (!note) continue;
+        const lower = note.toLowerCase();
+        if (!lower.includes(q) || lower === q) continue;
+        const isSameParty = Boolean(activePartyId && t.partyId === activePartyId);
+        let rec = map.get(lower);
+        if (!rec) {
+          rec = { note, isSameParty, sameCount: 0, totalCount: 0, lastDate: '', startsWith: lower.startsWith(q) };
+          map.set(lower, rec);
+        }
+        rec.totalCount += 1;
+        if (isSameParty) {
+          rec.isSameParty = true;
+          rec.sameCount += 1;
+        }
+        if ((t.date || '') > rec.lastDate) {
+          rec.lastDate = t.date || '';
+          if (isSameParty || !rec.isSameParty) rec.note = note;
+        }
+      }
+
+      const items = Array.from(map.values()).sort((a, b) => {
+        if (a.isSameParty !== b.isSameParty) return a.isSameParty ? -1 : 1;
+        if (a.startsWith !== b.startsWith) return a.startsWith ? -1 : 1;
+        const freqDiff = a.isSameParty ? (b.sameCount - a.sameCount) : (b.totalCount - a.totalCount);
+        if (freqDiff !== 0) return freqDiff;
+        if (b.totalCount !== a.totalCount) return b.totalCount - a.totalCount;
+        return (b.lastDate || '').localeCompare(a.lastDate || '');
+      }).slice(0, 10);
+
+      if (items.length === 0) {
+        hideNoteSuggestions();
+        return;
+      }
+
+      box.innerHTML = '';
+      for (const item of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'note-suggest-item';
+        const badgeText = item.isSameParty
+          ? (item.sameCount > 1 ? `This party • ${item.sameCount}x` : 'This party')
+          : (item.totalCount > 1 ? `Other • ${item.totalCount}x` : 'Other');
+        const txtSpan = document.createElement('span');
+        txtSpan.className = 'note-suggest-text';
+        txtSpan.textContent = item.note;
+        const badgeSpan = document.createElement('span');
+        badgeSpan.className = 'note-suggest-badge' + (item.isSameParty ? ' same' : '');
+        badgeSpan.textContent = badgeText;
+        btn.appendChild(txtSpan);
+        btn.appendChild(badgeSpan);
+        btn.addEventListener('click', () => {
+          inp.value = item.note;
+          hideNoteSuggestions();
+          inp.focus();
+        });
+        box.appendChild(btn);
+      }
+      box.style.display = 'block';
+    }
+
     function openTxModal(type, txId = null, pinVerified = false) {
-      const tx = txId ? state.transactions.find((t) => t.id === txId) : null;
+      const tx = txId ? getActiveTransactions().find((t) => t.id === txId) : null;
       if (tx && !pinVerified) {
         requestPinForTx(type, txId);
         return;
@@ -4120,6 +4308,7 @@
       document.getElementById('inputTxMode').value = tx ? (tx.mode || 'Cash') : 'Cash';
       document.getElementById('inputTxNote').value = tx ? (tx.note || '') : '';
       document.getElementById('btnDeleteTx').style.display = tx ? 'inline-flex' : 'none';
+      hideNoteSuggestions();
       updateCalcPreview();
       openModal('txModal');
       if (!tx) setTimeout(() => document.getElementById('inputTxAmount').focus(), 120);
@@ -4939,15 +5128,36 @@
 
       if (useReportFilter) {
         const rep = getFilteredPartyReportData(party.id);
-        chrono = rep.filtered;
         allChrono = rep.allChrono;
-        totDr = rep.totDr;
-        totCr = rep.totCr;
-        net = rep.net;
+        const baseRows = rep.filtered;
+        if (onlySinceSettled) {
+          const sliced = sliceSinceLastSettled(baseRows);
+          if (sliced.length < baseRows.length) {
+            chrono = sliced;
+            openingBal = 0;
+            totDr = 0; totCr = 0;
+            for (const t of chrono) {
+              if (t.type === 'credit') totCr = round2(totCr + t.amount);
+              else totDr = round2(totDr + t.amount);
+            }
+            net = rep.isSubsetFilter ? rep.partyNet : round2(totCr - totDr);
+          } else {
+            chrono = baseRows;
+            totDr = rep.totDr;
+            totCr = rep.totCr;
+            net = rep.net;
+            openingBal = rep.openingBal;
+          }
+        } else {
+          chrono = baseRows;
+          totDr = rep.totDr;
+          totCr = rep.totCr;
+          net = rep.net;
+          openingBal = rep.openingBal;
+        }
         partyNet = rep.partyNet;
         isSubsetFilter = rep.isSubsetFilter;
-        openingBal = rep.openingBal;
-        startDate = rep.startDate;
+        startDate = (onlySinceSettled && chrono.length < rep.filtered.length) ? '' : rep.startDate;
         endDate = rep.endDate;
       } else {
         allChrono = getPartyTransactionsChrono(party.id);
@@ -5316,7 +5526,7 @@
       update: {
         title: '🔄 App Version & Safe Update',
         body: [
-          '• Yahan aapka current app version dikhta hai (jaise v4.11).',
+          '• Yahan aapka current app version dikhta hai (jaise v4.12).',
           '• Jab bhi GitHub par naya update upload ho aur phone par purana version dikhe, toh "Check / Reload Latest Update" button dabayein.',
           '• Yeh button sirf purana HTML/app cache saaf karta hai — aapka IndexedDB khata data 100% safe rehta hai.'
         ].join('\n')
@@ -5364,7 +5574,14 @@
       if (scopeEl) {
         if (state.shareUseReportFilter) {
           const rep = getFilteredPartyReportData(party.id);
-          scopeEl.textContent = `📄 Filtered Report PDF: ${rep.filtered.length} of ${allChrono.length} entries`;
+          if (state.shareSinceSettled) {
+            const sliced = sliceSinceLastSettled(rep.filtered);
+            scopeEl.textContent = sliced.length < rep.filtered.length
+              ? `📄 Filtered Report PDF: ${sliced.length} of ${rep.filtered.length} entries (Last Settled ₹0 ke baad)`
+              : `📄 Filtered Report PDF: ${rep.filtered.length} of ${allChrono.length} entries`;
+          } else {
+            scopeEl.textContent = `📄 Filtered Report PDF: ${rep.filtered.length} of ${allChrono.length} entries`;
+          }
         } else if (state.shareSinceSettled) {
           const sliced = sliceSinceLastSettled(allChrono);
           scopeEl.textContent = sliced.length < allChrono.length
@@ -5382,7 +5599,7 @@
       if (chk) chk.checked = state.shareIncludeDesc;
       const settledRow = document.getElementById('shareSinceSettledRow');
       const chkSettled = document.getElementById('chkShareSinceSettled');
-      if (settledRow) settledRow.style.display = state.shareUseReportFilter ? 'none' : 'flex';
+      if (settledRow) settledRow.style.display = 'flex';
       if (chkSettled) chkSettled.checked = state.shareSinceSettled;
       updateShareModalPreview();
       openModal('shareOptionsModal');
@@ -5436,7 +5653,7 @@
       }
       const net = round2(cr - dr);
       document.getElementById('repParties').textContent = stats.length;
-      document.getElementById('repEntries').textContent = state.transactions.length;
+      document.getElementById('repEntries').textContent = getActiveTransactions().length;
       document.getElementById('repTotalDr').textContent = '₹ ' + formatINR(dr, true);
       document.getElementById('repTotalCr').textContent = '₹ ' + formatINR(cr, true);
       const netEl = document.getElementById('repNetBal');
@@ -5504,6 +5721,88 @@
       }
     }
 
+    function exportPartyExcel(partyId, useReportFilter = false) {
+      if (!window.XLSX) {
+        showToast('Excel library load ho rahi hai — 1 baar internet on karke kholein.');
+        return;
+      }
+      const party = state.parties.find((p) => p.id === partyId);
+      if (!party) return;
+
+      let rows = [], openingBal = 0, totDr = 0, totCr = 0, net = 0, startDate = '', endDate = '';
+      if (useReportFilter) {
+        const rep = getFilteredPartyReportData(party.id);
+        rows = rep.filtered;
+        openingBal = rep.openingBal;
+        totDr = rep.totDr;
+        totCr = rep.totCr;
+        net = rep.net;
+        startDate = rep.startDate;
+        endDate = rep.endDate;
+      } else {
+        rows = getPartyTransactionsChrono(party.id);
+        for (const t of rows) {
+          if (t.type === 'credit') totCr = round2(totCr + t.amount);
+          else totDr = round2(totDr + t.amount);
+        }
+        net = round2(totCr - totDr);
+      }
+
+      const firstD = startDate ? formatShortDate(startDate) : (rows.length ? formatShortDate(rows[0].date) : formatShortDate(todayISO()));
+      const lastD = endDate ? formatShortDate(endDate) : (rows.length ? formatShortDate(rows[rows.length - 1].date) : formatShortDate(todayISO()));
+
+      const aoa = [
+        ['Party Statement', party.name],
+        ['Date Range', `${firstD} to ${lastD}`],
+        ['Opening Balance', openingBal, openingBal > 0.004 ? 'Cr' : (openingBal < -0.004 ? 'Dr' : 'Settled')],
+        ['Total Debit (-)', totDr, 'Total Credit (+)', totCr, 'Net Balance', net, net > 0.004 ? 'Cr (You will give)' : (net < -0.004 ? 'Dr (You will get)' : 'Settled')],
+        [],
+        ['Sr No', 'Date', 'Details', 'Debit (-)', 'Credit (+)', 'Running Balance', 'Bal Type', 'Payment Mode']
+      ];
+
+      const descRows = rows.slice().reverse();
+      descRows.forEach((t, idx) => {
+        aoa.push([
+          idx + 1,
+          formatShortDate(t.date),
+          t.note || '',
+          t.type === 'debit' ? t.amount : '',
+          t.type === 'credit' ? t.amount : '',
+          Math.abs(t.runBal),
+          t.runBal > 0.004 ? 'Cr' : (t.runBal < -0.004 ? 'Dr' : 'Settled'),
+          t.mode || 'Cash'
+        ]);
+      });
+
+      aoa.push([
+        '',
+        'GRAND TOTAL',
+        `${rows.length} Entries`,
+        totDr,
+        totCr,
+        Math.abs(net),
+        net > 0.004 ? 'Cr' : (net < -0.004 ? 'Dr' : 'Settled'),
+        ''
+      ]);
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = [
+        { wch: 8 },
+        { wch: 15 },
+        { wch: 36 },
+        { wch: 14 },
+        { wch: 14 },
+        { wch: 16 },
+        { wch: 18 },
+        { wch: 14 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws, 'Statement');
+      const safeName = (party.name || 'Party').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Party';
+      XLSX.writeFile(wb, `${safeName}_Statement_${todayISO()}.xlsx`);
+      showToast('Party Excel (.xlsx) downloaded!');
+    }
+
     function exportMasterExcel() {
       if (!window.XLSX) {
         showToast('Excel library load ho rahi hai — 1 baar internet on karke kholein.');
@@ -5521,7 +5820,7 @@
         'Status': Math.abs(p.net) <= 0.004 ? 'Settled' : (p.net > 0 ? 'You will give (Cr)' : 'You will get (Dr)')
       }));
 
-      const chronoAll = state.transactions.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const chronoAll = getActiveTransactions().slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       const txRows = chronoAll.map((t, idx) => ({
         'Sr No': idx + 1,
         'Date': formatShortDate(t.date),
@@ -5573,7 +5872,8 @@
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(55, 65, 81);
-      doc.text(`Date: ${formatShortDate(todayISO())}  |  Parties: ${stats.length}  |  Entries: ${state.transactions.length}`, pageW / 2, 87, { align: 'center' });
+      const activeTxCount = getActiveTransactions().length;
+      doc.text(`Date: ${formatShortDate(todayISO())}  |  Parties: ${stats.length}  |  Entries: ${activeTxCount}`, pageW / 2, 87, { align: 'center' });
 
       const rows = stats.map((p) => {
         const netColor = p.net > 0.004 ? [10, 118, 46] : (p.net < -0.004 ? [185, 15, 15] : [0, 0, 0]);
@@ -5587,7 +5887,7 @@
       });
       rows.push([
         { content: 'GRAND TOTAL', styles: { fontStyle: 'bold', fontSize: 11.5, fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
-        { content: String(state.transactions.length), styles: { fontStyle: 'bold', fontSize: 11, halign: 'center', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
+        { content: String(activeTxCount), styles: { fontStyle: 'bold', fontSize: 11, halign: 'center', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
         { content: formatINR(totDr, false), styles: { fontStyle: 'bold', fontSize: 11, halign: 'right', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
         { content: formatINR(totCr, false), styles: { fontStyle: 'bold', fontSize: 11, halign: 'right', fillColor: [18, 72, 160], textColor: [255, 255, 255] } },
         { content: formatINR(net, false) + (net >= 0 ? ' Cr' : ' Dr'), styles: { fontStyle: 'bold', fontSize: 11, halign: 'right', fillColor: [18, 72, 160], textColor: [255, 255, 255] } }
@@ -5633,7 +5933,7 @@
     function exportCashbookCsv() {
       const partyNameById = new Map(state.parties.map((p) => [p.id, p.name]));
       const partyNumId = new Map(state.parties.map((p, idx) => [p.id, idx + 1]));
-      const chrono = state.transactions.slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const chrono = getActiveTransactions().slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
       const lines = [
         'Transaction Id,Transaction Date,Invoice No,Account Id,Account Name,Discount,Total Amount,Credit/Debit,Is Reminder,ReminderDate,Note,Current Due,Payment Mode'
@@ -6097,7 +6397,8 @@ function doGet(e) {
           var pStatus = cleanCell_(pr[7]);
           var pObj = { id: cleanCell_(pr[9]), name: cleanCell_(pr[0]), phone: cleanCell_(pr[1]) };
           if (!pObj.id && !pObj.name) continue;
-          if (pStatus === 'DELETED') {
+          var isDelParty = pStatus.toUpperCase() === 'DELETED' || cleanCell_(pr[8]) !== '';
+          if (isDelParty) {
             if (!isExpiredDeleted_(pr[8])) {
               pObj.deletedAt = formatSheetDate_(pr[8]);
               deletedParties.push(pObj);
@@ -6123,7 +6424,8 @@ function doGet(e) {
           note: cleanCell_(tr[6])
         };
         if (!tObj.id && amt <= 0) continue;
-        if (tStatus === 'DELETED') {
+        var isDelTx = tStatus.toUpperCase() === 'DELETED' || cleanCell_(tr[8]) !== '';
+        if (isDelTx) {
           if (!isExpiredDeleted_(tr[8])) {
             tObj.deletedAt = formatSheetDate_(tr[8]);
             tObj.partyName = cleanCell_(tr[1]);
@@ -6381,6 +6683,7 @@ function runMonthlyBackup() {
         if (typeof data.cloudVersion === 'number') {
           setCloudVersion(data.cloudVersion);
         }
+        await purgeOrphanedDeletedTransactions();
         await purgeExpiredRecycleBin();
         markPendingSync(false);
         closeModal('settingsModal');
@@ -7037,6 +7340,7 @@ function runMonthlyBackup() {
         if (row) openTxModal('debit', row.dataset.txId);
       });
       document.getElementById('btnReportPdfDownload').addEventListener('click', () => shareOrDownloadPartyPdf(false, true));
+      document.getElementById('btnExportPartyExcel').addEventListener('click', () => exportPartyExcel(state.activePartyId, true));
       document.getElementById('btnReportPdfShare').addEventListener('click', () => openShareOptionsModal(true));
       document.getElementById('btnSharePartyPdf').addEventListener('click', () => openShareOptionsModal(false));
       // 7-Day Backup Alert Banner events
@@ -7094,6 +7398,11 @@ function runMonthlyBackup() {
       });
 
       document.getElementById('btnDownloadPartyPdf').addEventListener('click', () => shareOrDownloadPartyPdf(false, false));
+      document.getElementById('btnDownloadPartyExcel').addEventListener('click', () => exportPartyExcel(state.activePartyId, false));
+      document.getElementById('inputTxNote').addEventListener('input', renderNoteSuggestions);
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#txNoteWrap')) hideNoteSuggestions();
+      });
       document.getElementById('btnToggleTxSearch').addEventListener('click', () => {
         const w = document.getElementById('txSearchWrap');
         w.style.display = w.style.display === 'none' ? 'block' : 'none';
@@ -7274,14 +7583,14 @@ function runMonthlyBackup() {
       document.getElementById('btnShareOptSend').addEventListener('click', () => {
         const useRep = state.shareUseReportFilter;
         const incDesc = state.shareIncludeDesc;
-        const sinceSettled = useRep ? false : state.shareSinceSettled;
+        const sinceSettled = state.shareSinceSettled;
         closeModal('shareOptionsModal');
         shareOrDownloadPartyPdf(true, useRep, incDesc, sinceSettled);
       });
       document.getElementById('btnShareOptDownload').addEventListener('click', () => {
         const useRep = state.shareUseReportFilter;
         const incDesc = state.shareIncludeDesc;
-        const sinceSettled = useRep ? false : state.shareSinceSettled;
+        const sinceSettled = state.shareSinceSettled;
         closeModal('shareOptionsModal');
         shareOrDownloadPartyPdf(false, useRep, incDesc, sinceSettled);
       });
