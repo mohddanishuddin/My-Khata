@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-khata-cache-v1';
+const CACHE_NAME = 'my-khata-cache-v4.11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -63,27 +63,46 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((resp) => {
           if (resp && resp.ok) {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            const cleanClone = resp.clone();
+            const reqClone = url.search ? resp.clone() : null;
+            const cleanReq = new Request(url.origin + url.pathname);
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(cleanReq, cleanClone);
+              if (reqClone) cache.put(req, reqClone);
+            });
           }
           return resp;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+        .catch(() =>
+          caches.match(req, { ignoreSearch: true }).then((cached) => {
+            if (cached) return cached;
+            const isHtmlNav =
+              req.mode === 'navigate' ||
+              url.pathname.endsWith('/') ||
+              url.pathname.endsWith('.html');
+            if (isHtmlNav) {
+              return caches.match('./index.html', { ignoreSearch: true });
+            }
+            return new Response('', { status: 503 });
+          })
+        )
     );
     return;
   }
 
   // Cache-first for icons and CDN libraries
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
-      return fetch(req).then((resp) => {
-        if (resp && resp.ok) {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-        }
-        return resp;
-      });
+      return fetch(req)
+        .then((resp) => {
+          if (resp && resp.ok) {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          return resp;
+        })
+        .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });
